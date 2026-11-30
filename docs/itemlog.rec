@@ -369,3 +369,8 @@ Item: local-bin-wiring-row
 Author: mcp-starter-template
 At: 2026-11-30T22:24:55Z
 Text: 2026-12-01: PR 143 merged as 845e6f5 on George's 'merge if green'; external.conf row requested from g-agent-skills (its file). Closes when their commit lands.
+
+Item: local-bin-wiring-row
+Author: mcp-starter-template
+At: 2026-11-30T22:26:15Z
+Text: g-agent-skills 2026-12-01 09:25: held, not refused; asking George directly as their needs-you item local-bin-wiring-global. I sent them the verbatim option text, which named the row.
