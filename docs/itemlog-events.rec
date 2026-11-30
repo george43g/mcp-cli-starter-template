@@ -1358,3 +1358,159 @@ At: 2026-10-20T12:00:58Z
 Agent: mcp-starter-template
 Field: Ended
 Value: 2026-10-20T12:00:58Z
+
+Item: pr-143-push
+At: 2026-11-30T20:17:49Z
+Agent: mcp-starter-template
+Field: Type
+Value: question
+
+Item: pr-143-push
+At: 2026-11-30T20:17:49Z
+Agent: mcp-starter-template
+Field: Status
+Value: next
+
+Item: pr-143-push
+At: 2026-11-30T20:17:49Z
+Agent: mcp-starter-template
+Field: Owner
+Value: mcp-starter-template
+
+Item: pr-143-push
+At: 2026-11-30T20:17:49Z
+Agent: mcp-starter-template
+Field: Title
+Value: Push the PR 143 branch (3 local commits) so its CI can re-run?
+
+Item: pr-143-push
+At: 2026-11-30T20:17:49Z
+Agent: mcp-starter-template
+Field: Definition
+Value: Executive's 10-21 hold covers pushes. PR 143's CI now runs (billing lock gone) and failed on golden drift (root skills.md) and the stale keymap plan; both fixed locally with full verify green. Unblocks PR 143 review and the local-bin-wiring-row item.
+
+Item: pr-143-push
+At: 2026-11-30T20:17:49Z
+Agent: mcp-starter-template
+Field: Created
+Value: 2026-11-30T20:17:49Z
+
+Item: pr-143-push
+At: 2026-11-30T20:17:49Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-11-30T20:17:49Z
+
+Item: pr-143-push
+At: 2026-11-30T20:17:49Z
+Agent: mcp-starter-template
+Field: Repo
+Value: mcp-cli-starter-template
+
+Item: pr-143-push
+At: 2026-11-30T20:17:49Z
+Agent: mcp-starter-template
+Field: BlockedOn
+Value: george
+
+Item: pr-143-push
+At: 2026-11-30T20:17:49Z
+Agent: mcp-starter-template
+Field: Asks
+Value: Approve pushing docs/local-bin-wiring-skill: the recovery checkpoint plus two CI fixes
+
+Item: pr-143-push
+At: 2026-11-30T20:17:51Z
+Agent: mcp-starter-template
+Field: Status
+Value: started
+
+Item: pr-143-push
+At: 2026-11-30T20:17:51Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-11-30T20:17:51Z
+
+Item: pr-143-push
+At: 2026-11-30T20:17:51Z
+Agent: mcp-starter-template
+Field: Started
+Value: 2026-11-30T20:17:51Z
+
+Item: pr-143-push
+At: 2026-11-30T22:15:11Z
+Agent: mcp-starter-template
+Field: Status
+Value: done
+
+Item: pr-143-push
+At: 2026-11-30T22:15:11Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-11-30T22:15:11Z
+
+Item: pr-143-push
+At: 2026-11-30T22:15:11Z
+Agent: mcp-starter-template
+Field: Answer
+Value: Push and merge if green
+
+Item: pr-143-push
+At: 2026-11-30T22:15:11Z
+Agent: mcp-starter-template
+Field: AnsweredBy
+Value: george
+
+Item: pr-143-push
+At: 2026-11-30T22:15:11Z
+Agent: mcp-starter-template
+Field: Evidence
+Value: answered by george
+
+Item: pr-143-push
+At: 2026-11-30T22:15:11Z
+Agent: mcp-starter-template
+Field: Ended
+Value: 2026-11-30T22:15:11Z
+
+Item: skills-source-layout
+At: 2026-11-30T22:16:46Z
+Agent: mcp-starter-template
+Field: Type
+Value: task
+
+Item: skills-source-layout
+At: 2026-11-30T22:16:46Z
+Agent: mcp-starter-template
+Field: Status
+Value: next
+
+Item: skills-source-layout
+At: 2026-11-30T22:16:46Z
+Agent: mcp-starter-template
+Field: Owner
+Value: mcp-starter-template
+
+Item: skills-source-layout
+At: 2026-11-30T22:16:46Z
+Agent: mcp-starter-template
+Field: Title
+Value: Move the six repo skills from .agents/skills/ into skills/<name>/ with install links, together with the scaffolder's phase-11 stamping, skills.md template and check-skills (fleet rule 2026-10-21)
+
+Item: skills-source-layout
+At: 2026-11-30T22:16:46Z
+Agent: mcp-starter-template
+Field: Created
+Value: 2026-11-30T22:16:46Z
+
+Item: skills-source-layout
+At: 2026-11-30T22:16:46Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-11-30T22:16:46Z
+
+Item: skills-source-layout
+At: 2026-11-30T22:16:46Z
+Agent: mcp-starter-template
+Field: Repo
+Value: mcp-cli-starter-template

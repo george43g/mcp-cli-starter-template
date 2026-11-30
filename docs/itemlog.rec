@@ -267,6 +267,32 @@ Evidence: Recovery-only audit completed for the exact history coverage and gaps 
 Started: 2026-10-20T11:51:02Z
 Ended: 2026-10-20T12:00:58Z
 
+Slug: pr-143-push
+Type: question
+Status: done
+Owner: mcp-starter-template
+Title: Push the PR 143 branch (3 local commits) so its CI can re-run?
+Definition: Executive's 10-21 hold covers pushes. PR 143's CI now runs (billing lock gone) and failed on golden drift (root skills.md) and the stale keymap plan; both fixed locally with full verify green. Unblocks PR 143 review and the local-bin-wiring-row item.
+Created: 2026-11-30T20:17:49Z
+Updated: 2026-11-30T22:15:11Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Approve pushing docs/local-bin-wiring-skill: the recovery checkpoint plus two CI fixes
+Answer: Push and merge if green
+AnsweredBy: george
+Evidence: answered by george
+Started: 2026-11-30T20:17:51Z
+Ended: 2026-11-30T22:15:11Z
+
+Slug: skills-source-layout
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Move the six repo skills from .agents/skills/ into skills/<name>/ with install links, together with the scaffolder's phase-11 stamping, skills.md template and check-skills (fleet rule 2026-10-21)
+Created: 2026-11-30T22:16:46Z
+Updated: 2026-11-30T22:16:46Z
+Repo: mcp-cli-starter-template
+
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
 %mandatory: Item Author At Text
