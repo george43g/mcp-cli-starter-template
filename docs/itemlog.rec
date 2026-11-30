@@ -205,6 +205,94 @@ Repo: mcp-cli-starter-template
 Evidence: told wm-stack on ag-in-wm-stack 2026-10-16
 Ended: 2026-10-15T16:29:35Z
 
+Slug: starter-cursor-restart
+Type: task
+Status: done
+Owner: mcp-starter-template
+Title: Prepare Cursor restart context and stop
+Created: 2026-10-18T06:52:45Z
+Updated: 2026-10-18T06:54:53Z
+Repo: mcp-cli-starter-template
+Evidence: Cursor restart prep finished 2026-10-18T06:52Z. Claude reader returned one turn (session 360d2c2d, updated 2026-10-03); used HANDOFF.md. Checkpoint note written. git status -sb: main level with origin at 8c2bc95, HANDOFF.md dirty, archive untracked. Fleet throttle left at minimal.
+Started: 2026-10-18T06:52:46Z
+Ended: 2026-10-18T06:54:53Z
+
+Slug: local-bin-wiring
+Type: task
+Status: done
+Owner: mcp-starter-template
+Title: Draft the local-bin launch skill and open a review PR
+Created: 2026-10-19T22:26:11Z
+Updated: 2026-10-19T22:37:49Z
+Repo: mcp-cli-starter-template
+Evidence: PR 143 opened, not merged: https://github.com/george43g/mcp-cli-starter-template/pull/143 commit ba2ec66
+Started: 2026-10-19T22:26:12Z
+Ended: 2026-10-19T22:37:49Z
+
+Slug: global-skill-registry
+Type: question
+Status: done
+Owner: mcp-starter-template
+Title: Which file is the global skill registry?
+Definition: George 2026-10-20: tool skills live beside the tool, and dotfiles mappings symlink the ones we want global. On disk, mappings.conf says skills are not mapped there. The linker that does the symlink is g-agent-skills external.conf, called from dotfiles make install. The stale lines are listed in the 2026-10-20 reply. Answer picks which file gets the correction.
+Created: 2026-10-19T22:30:27Z
+Updated: 2026-10-19T22:32:08Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Which file is the global skill registry to correct: dotfiles mappings.conf, or g-agent-skills external.conf?
+Answer: oh yes, its not in the literall file called mappings, its a different filename but regardless, its used to map external skills to the global store
+AnsweredBy: george
+Evidence: answered by george
+Ended: 2026-10-19T22:32:08Z
+
+Slug: local-bin-wiring-row
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: After PR 143 merges, add the external.conf row for local-bin-wiring
+Created: 2026-10-19T22:37:49Z
+Updated: 2026-10-19T22:37:49Z
+Repo: mcp-cli-starter-template
+
+Slug: codex-lead-recovery
+Type: task
+Status: done
+Owner: mcp-starter-template
+Title: Recover prior agent work and hand off before cleanup or PR 143 merge
+Definition: George's 2026-10-20 recovery order: preserve the four arrival paths; audit recent Claude, Grok, Cursor and own histories against Git, PR 143, bus and both ledgers; confirm the original 18 slugs, inventory shadows/worktrees, run proportionate checks, rotate/read/index the handoff, and make one path-scoped recovery commit. Stop for executive review before cleanup or PR merge.
+Created: 2026-10-20T11:51:02Z
+Updated: 2026-10-20T12:00:58Z
+Repo: mcp-cli-starter-template
+Evidence: Recovery-only audit completed for the exact history coverage and gaps in HANDOFF.md's 2026-10-20 block. All 18 arrival items, seven original comments, the full 209-event prefix and the 2026-10-16 archive are preserved; the arrival handoff block is archived verbatim. Both current and arrival blocks were read back; checkpoint index, itemlog, docs, skill links, stale plans, both wrapper syntax checks and whitespace checks passed. Six recovery paths are ready for the single local commit; PR 143 merge, cleanup, launch defaults and account actions remain held for executive review. No exhaustive all-history or live-consumer proof is claimed.
+Started: 2026-10-20T11:51:02Z
+Ended: 2026-10-20T12:00:58Z
+
+Slug: pr-143-push
+Type: question
+Status: done
+Owner: mcp-starter-template
+Title: Push the PR 143 branch (3 local commits) so its CI can re-run?
+Definition: Executive's 10-21 hold covers pushes. PR 143's CI now runs (billing lock gone) and failed on golden drift (root skills.md) and the stale keymap plan; both fixed locally with full verify green. Unblocks PR 143 review and the local-bin-wiring-row item.
+Created: 2026-11-30T20:17:49Z
+Updated: 2026-11-30T22:15:11Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Approve pushing docs/local-bin-wiring-skill: the recovery checkpoint plus two CI fixes
+Answer: Push and merge if green
+AnsweredBy: george
+Evidence: answered by george
+Started: 2026-11-30T20:17:51Z
+Ended: 2026-11-30T22:15:11Z
+
+Slug: skills-source-layout
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Move the six repo skills from .agents/skills/ into skills/<name>/ with install links, together with the scaffolder's phase-11 stamping, skills.md template and check-skills (fleet rule 2026-10-21)
+Created: 2026-11-30T22:16:46Z
+Updated: 2026-11-30T22:16:46Z
+Repo: mcp-cli-starter-template
+
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
 %mandatory: Item Author At Text
@@ -246,3 +334,33 @@ Item: wm-stack-process-leak
 Author: mcp-starter-template
 At: 2026-10-15T16:36:23Z
 Text: wm-stack 2026-10-16: already fixed in 75f35e2 (2026-10-08 16:21): single-flight lock plus a 2 s alarm on 'security'; measured 0 'security' processes. The 10-12 sentinel flag likely came from another caller, not traced.
+
+Item: global-skill-registry
+Author: mcp-starter-template
+At: 2026-10-19T22:32:08Z
+Text: The file that does this is g-agent-skills/external.conf. link-skills symlinks each present row into ~/.agents/skills and ~/.claude/skills. dotfiles make install calls that linker. mappings.conf excludes skills on purpose.
+
+Item: transcript-sweep
+Author: mcp-starter-template
+At: 2026-10-20T11:57:31Z
+Text: 2026-10-20 recovery audit: the 2026-10-15 sweep remains done for its recorded window, not an exhaustive all-history claim. Current fleet Claude reader yields only one old assistant entry plus unknown_records_skipped=426. A supplementary inert raw projection covers 2026-10-07T07:26:48.154Z through 2026-10-17T08:18:20.646Z (1488 records, 7 typed requests, 2 question answers, 66 assistant text blocks, 221 calls/results), plus both recent subagent finals. Grok, both Cursor sessions and prior Codex were read separately. Current Git/PR/bus/ledger checks found no additional unfiled repo work in that coverage. Earlier history and opaque/skipped payloads remain outside this claim; details in the 2026-10-20 HANDOFF block.
+
+Item: worktree-sweep
+Author: mcp-starter-template
+At: 2026-10-20T11:57:32Z
+Text: 2026-10-20 read-only inventory: one registered checkout; main 8c2bc95 and docs/local-bin-wiring-skill ba2ec66 are the only local/remote branches; no stash, sibling -wt directory, nested .git marker or live shadow found in the inspected repo surfaces. Ignored build artifacts, two config backups and the launch-file symlink remain untouched. No cleanup was performed; executive review is required before any retirement.
+
+Item: local-bin-wiring-row
+Author: mcp-starter-template
+At: 2026-10-20T11:57:32Z
+Text: 2026-10-20: PR 143 is OPEN, not draft, head ba2ec66, mergeStateStatus UNSTABLE. All five checks report failure because GitHub annotations say the jobs were not started due to an account billing lock. This is no code-test verdict. external.conf still has no local-bin-wiring row. Keep this item next; no row, merge, push, paid action or account change is authorized by the recovery pass.
+
+Item: codex-lead-recovery
+Author: mcp-starter-template
+At: 2026-10-20T11:57:32Z
+Text: Recovery-only boundary: all 18 arrival items and their original records/comments are preserved; a 19th item tracks this audit. The local launch file (dotfiles-owned) still has tool=claude although this lead is running Codex. Report that mismatch and PR 143's GitHub account-lock annotation to executive. Leave fleet settings, launch configuration, ignored files, branches and services untouched.
+
+Item: codex-lead-recovery
+Author: mcp-starter-template
+At: 2026-10-20T12:01:59Z
+Text: Verification qualification at the commit boundary: the initial unstaged whitespace check passed because untracked archives were not included. The full staged/commit check reports exactly three new-blank-line-at-EOF warnings, in the preserved 2026-10-16, 2026-10-18 and 2026-10-18-2 archives. Their verbatim bytes are intentionally retained. HANDOFF and both ledgers pass the normal whitespace check; the whole commit passes with only blank-at-eof disabled for that one command. No persistent Git setting changed. All other listed gates passed. This correction is recorded beside the recovery evidence and in HANDOFF.

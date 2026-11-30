@@ -22,7 +22,7 @@ usage = "3.3.0"
 # repo parses these files, so before this a malformed workflow was only
 # discoverable by pushing it. Validating release-packages.yml by hand once
 # required installing pyyaml into a scratch venv, which is the tell.
-actionlint = "1.7.7"
+actionlint = "1.7.12"
 
 [env]
 # Default to non-dev mode unless overridden. Test runs flip it via .env.test.

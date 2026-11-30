@@ -968,3 +968,549 @@ At: 2026-10-15T16:29:58Z
 Agent: mcp-starter-template
 Field: Ended
 Value: 2026-10-15T16:29:58Z
+
+Item: starter-cursor-restart
+At: 2026-10-18T06:52:45Z
+Agent: mcp-starter-template
+Field: Type
+Value: task
+
+Item: starter-cursor-restart
+At: 2026-10-18T06:52:45Z
+Agent: mcp-starter-template
+Field: Status
+Value: next
+
+Item: starter-cursor-restart
+At: 2026-10-18T06:52:45Z
+Agent: mcp-starter-template
+Field: Owner
+Value: mcp-starter-template
+
+Item: starter-cursor-restart
+At: 2026-10-18T06:52:45Z
+Agent: mcp-starter-template
+Field: Title
+Value: Prepare Cursor restart context and stop
+
+Item: starter-cursor-restart
+At: 2026-10-18T06:52:45Z
+Agent: mcp-starter-template
+Field: Created
+Value: 2026-10-18T06:52:45Z
+
+Item: starter-cursor-restart
+At: 2026-10-18T06:52:45Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-10-18T06:52:45Z
+
+Item: starter-cursor-restart
+At: 2026-10-18T06:52:45Z
+Agent: mcp-starter-template
+Field: Repo
+Value: mcp-cli-starter-template
+
+Item: starter-cursor-restart
+At: 2026-10-18T06:52:46Z
+Agent: mcp-starter-template
+Field: Status
+Value: started
+
+Item: starter-cursor-restart
+At: 2026-10-18T06:52:46Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-10-18T06:52:46Z
+
+Item: starter-cursor-restart
+At: 2026-10-18T06:52:46Z
+Agent: mcp-starter-template
+Field: Started
+Value: 2026-10-18T06:52:46Z
+
+Item: starter-cursor-restart
+At: 2026-10-18T06:54:53Z
+Agent: mcp-starter-template
+Field: Status
+Value: done
+
+Item: starter-cursor-restart
+At: 2026-10-18T06:54:53Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-10-18T06:54:53Z
+
+Item: starter-cursor-restart
+At: 2026-10-18T06:54:53Z
+Agent: mcp-starter-template
+Field: Evidence
+Value: Cursor restart prep finished 2026-10-18T06:52Z. Claude reader returned one turn (session 360d2c2d, updated 2026-10-03); used HANDOFF.md. Checkpoint note written. git status -sb: main level with origin at 8c2bc95, HANDOFF.md dirty, archive untracked. Fleet throttle left at minimal.
+
+Item: starter-cursor-restart
+At: 2026-10-18T06:54:53Z
+Agent: mcp-starter-template
+Field: Ended
+Value: 2026-10-18T06:54:53Z
+
+Item: local-bin-wiring
+At: 2026-10-19T22:26:11Z
+Agent: mcp-starter-template
+Field: Type
+Value: task
+
+Item: local-bin-wiring
+At: 2026-10-19T22:26:11Z
+Agent: mcp-starter-template
+Field: Status
+Value: next
+
+Item: local-bin-wiring
+At: 2026-10-19T22:26:11Z
+Agent: mcp-starter-template
+Field: Owner
+Value: mcp-starter-template
+
+Item: local-bin-wiring
+At: 2026-10-19T22:26:11Z
+Agent: mcp-starter-template
+Field: Title
+Value: Draft the local-bin launch skill and open a review PR
+
+Item: local-bin-wiring
+At: 2026-10-19T22:26:11Z
+Agent: mcp-starter-template
+Field: Created
+Value: 2026-10-19T22:26:11Z
+
+Item: local-bin-wiring
+At: 2026-10-19T22:26:11Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-10-19T22:26:11Z
+
+Item: local-bin-wiring
+At: 2026-10-19T22:26:11Z
+Agent: mcp-starter-template
+Field: Repo
+Value: mcp-cli-starter-template
+
+Item: local-bin-wiring
+At: 2026-10-19T22:26:12Z
+Agent: mcp-starter-template
+Field: Status
+Value: started
+
+Item: local-bin-wiring
+At: 2026-10-19T22:26:12Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-10-19T22:26:12Z
+
+Item: local-bin-wiring
+At: 2026-10-19T22:26:12Z
+Agent: mcp-starter-template
+Field: Started
+Value: 2026-10-19T22:26:12Z
+
+Item: global-skill-registry
+At: 2026-10-19T22:30:27Z
+Agent: mcp-starter-template
+Field: Type
+Value: question
+
+Item: global-skill-registry
+At: 2026-10-19T22:30:27Z
+Agent: mcp-starter-template
+Field: Status
+Value: next
+
+Item: global-skill-registry
+At: 2026-10-19T22:30:27Z
+Agent: mcp-starter-template
+Field: Owner
+Value: mcp-starter-template
+
+Item: global-skill-registry
+At: 2026-10-19T22:30:27Z
+Agent: mcp-starter-template
+Field: Title
+Value: Which file is the global skill registry?
+
+Item: global-skill-registry
+At: 2026-10-19T22:30:27Z
+Agent: mcp-starter-template
+Field: Definition
+Value: George 2026-10-20: tool skills live beside the tool, and dotfiles mappings symlink the ones we want global. On disk, mappings.conf says skills are not mapped there. The linker that does the symlink is g-agent-skills external.conf, called from dotfiles make install. The stale lines are listed in the 2026-10-20 reply. Answer picks which file gets the correction.
+
+Item: global-skill-registry
+At: 2026-10-19T22:30:27Z
+Agent: mcp-starter-template
+Field: Created
+Value: 2026-10-19T22:30:27Z
+
+Item: global-skill-registry
+At: 2026-10-19T22:30:27Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-10-19T22:30:27Z
+
+Item: global-skill-registry
+At: 2026-10-19T22:30:27Z
+Agent: mcp-starter-template
+Field: Repo
+Value: mcp-cli-starter-template
+
+Item: global-skill-registry
+At: 2026-10-19T22:30:27Z
+Agent: mcp-starter-template
+Field: BlockedOn
+Value: george
+
+Item: global-skill-registry
+At: 2026-10-19T22:30:27Z
+Agent: mcp-starter-template
+Field: Asks
+Value: Which file is the global skill registry to correct: dotfiles mappings.conf, or g-agent-skills external.conf?
+
+Item: global-skill-registry
+At: 2026-10-19T22:32:08Z
+Agent: mcp-starter-template
+Field: Status
+Value: done
+
+Item: global-skill-registry
+At: 2026-10-19T22:32:08Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-10-19T22:32:08Z
+
+Item: global-skill-registry
+At: 2026-10-19T22:32:08Z
+Agent: mcp-starter-template
+Field: Answer
+Value: oh yes, its not in the literall file called mappings, its a different filename but regardless, its used to map external skills to the global store
+
+Item: global-skill-registry
+At: 2026-10-19T22:32:08Z
+Agent: mcp-starter-template
+Field: AnsweredBy
+Value: george
+
+Item: global-skill-registry
+At: 2026-10-19T22:32:08Z
+Agent: mcp-starter-template
+Field: Evidence
+Value: answered by george
+
+Item: global-skill-registry
+At: 2026-10-19T22:32:08Z
+Agent: mcp-starter-template
+Field: Ended
+Value: 2026-10-19T22:32:08Z
+
+Item: local-bin-wiring
+At: 2026-10-19T22:37:49Z
+Agent: mcp-starter-template
+Field: Status
+Value: done
+
+Item: local-bin-wiring
+At: 2026-10-19T22:37:49Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-10-19T22:37:49Z
+
+Item: local-bin-wiring
+At: 2026-10-19T22:37:49Z
+Agent: mcp-starter-template
+Field: Evidence
+Value: PR 143 opened, not merged: https://github.com/george43g/mcp-cli-starter-template/pull/143 commit ba2ec66
+
+Item: local-bin-wiring
+At: 2026-10-19T22:37:49Z
+Agent: mcp-starter-template
+Field: Ended
+Value: 2026-10-19T22:37:49Z
+
+Item: local-bin-wiring-row
+At: 2026-10-19T22:37:49Z
+Agent: mcp-starter-template
+Field: Type
+Value: task
+
+Item: local-bin-wiring-row
+At: 2026-10-19T22:37:49Z
+Agent: mcp-starter-template
+Field: Status
+Value: next
+
+Item: local-bin-wiring-row
+At: 2026-10-19T22:37:49Z
+Agent: mcp-starter-template
+Field: Owner
+Value: mcp-starter-template
+
+Item: local-bin-wiring-row
+At: 2026-10-19T22:37:49Z
+Agent: mcp-starter-template
+Field: Title
+Value: After PR 143 merges, add the external.conf row for local-bin-wiring
+
+Item: local-bin-wiring-row
+At: 2026-10-19T22:37:49Z
+Agent: mcp-starter-template
+Field: Created
+Value: 2026-10-19T22:37:49Z
+
+Item: local-bin-wiring-row
+At: 2026-10-19T22:37:49Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-10-19T22:37:49Z
+
+Item: local-bin-wiring-row
+At: 2026-10-19T22:37:49Z
+Agent: mcp-starter-template
+Field: Repo
+Value: mcp-cli-starter-template
+
+Item: codex-lead-recovery
+At: 2026-10-20T11:51:02Z
+Agent: mcp-starter-template
+Field: Type
+Value: task
+
+Item: codex-lead-recovery
+At: 2026-10-20T11:51:02Z
+Agent: mcp-starter-template
+Field: Status
+Value: next
+
+Item: codex-lead-recovery
+At: 2026-10-20T11:51:02Z
+Agent: mcp-starter-template
+Field: Owner
+Value: mcp-starter-template
+
+Item: codex-lead-recovery
+At: 2026-10-20T11:51:02Z
+Agent: mcp-starter-template
+Field: Title
+Value: Recover prior agent work and hand off before cleanup or PR 143 merge
+
+Item: codex-lead-recovery
+At: 2026-10-20T11:51:02Z
+Agent: mcp-starter-template
+Field: Definition
+Value: George's 2026-10-20 recovery order: preserve the four arrival paths; audit recent Claude, Grok, Cursor and own histories against Git, PR 143, bus and both ledgers; confirm the original 18 slugs, inventory shadows/worktrees, run proportionate checks, rotate/read/index the handoff, and make one path-scoped recovery commit. Stop for executive review before cleanup or PR merge.
+
+Item: codex-lead-recovery
+At: 2026-10-20T11:51:02Z
+Agent: mcp-starter-template
+Field: Created
+Value: 2026-10-20T11:51:02Z
+
+Item: codex-lead-recovery
+At: 2026-10-20T11:51:02Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-10-20T11:51:02Z
+
+Item: codex-lead-recovery
+At: 2026-10-20T11:51:02Z
+Agent: mcp-starter-template
+Field: Repo
+Value: mcp-cli-starter-template
+
+Item: codex-lead-recovery
+At: 2026-10-20T11:51:02Z
+Agent: mcp-starter-template
+Field: Status
+Value: started
+
+Item: codex-lead-recovery
+At: 2026-10-20T11:51:02Z
+Agent: mcp-starter-template
+Field: Started
+Value: 2026-10-20T11:51:02Z
+
+Item: codex-lead-recovery
+At: 2026-10-20T12:00:58Z
+Agent: mcp-starter-template
+Field: Status
+Value: done
+
+Item: codex-lead-recovery
+At: 2026-10-20T12:00:58Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-10-20T12:00:58Z
+
+Item: codex-lead-recovery
+At: 2026-10-20T12:00:58Z
+Agent: mcp-starter-template
+Field: Evidence
+Value: Recovery-only audit completed for the exact history coverage and gaps in HANDOFF.md's 2026-10-20 block. All 18 arrival items, seven original comments, the full 209-event prefix and the 2026-10-16 archive are preserved; the arrival handoff block is archived verbatim. Both current and arrival blocks were read back; checkpoint index, itemlog, docs, skill links, stale plans, both wrapper syntax checks and whitespace checks passed. Six recovery paths are ready for the single local commit; PR 143 merge, cleanup, launch defaults and account actions remain held for executive review. No exhaustive all-history or live-consumer proof is claimed.
+
+Item: codex-lead-recovery
+At: 2026-10-20T12:00:58Z
+Agent: mcp-starter-template
+Field: Ended
+Value: 2026-10-20T12:00:58Z
+
+Item: pr-143-push
+At: 2026-11-30T20:17:49Z
+Agent: mcp-starter-template
+Field: Type
+Value: question
+
+Item: pr-143-push
+At: 2026-11-30T20:17:49Z
+Agent: mcp-starter-template
+Field: Status
+Value: next
+
+Item: pr-143-push
+At: 2026-11-30T20:17:49Z
+Agent: mcp-starter-template
+Field: Owner
+Value: mcp-starter-template
+
+Item: pr-143-push
+At: 2026-11-30T20:17:49Z
+Agent: mcp-starter-template
+Field: Title
+Value: Push the PR 143 branch (3 local commits) so its CI can re-run?
+
+Item: pr-143-push
+At: 2026-11-30T20:17:49Z
+Agent: mcp-starter-template
+Field: Definition
+Value: Executive's 10-21 hold covers pushes. PR 143's CI now runs (billing lock gone) and failed on golden drift (root skills.md) and the stale keymap plan; both fixed locally with full verify green. Unblocks PR 143 review and the local-bin-wiring-row item.
+
+Item: pr-143-push
+At: 2026-11-30T20:17:49Z
+Agent: mcp-starter-template
+Field: Created
+Value: 2026-11-30T20:17:49Z
+
+Item: pr-143-push
+At: 2026-11-30T20:17:49Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-11-30T20:17:49Z
+
+Item: pr-143-push
+At: 2026-11-30T20:17:49Z
+Agent: mcp-starter-template
+Field: Repo
+Value: mcp-cli-starter-template
+
+Item: pr-143-push
+At: 2026-11-30T20:17:49Z
+Agent: mcp-starter-template
+Field: BlockedOn
+Value: george
+
+Item: pr-143-push
+At: 2026-11-30T20:17:49Z
+Agent: mcp-starter-template
+Field: Asks
+Value: Approve pushing docs/local-bin-wiring-skill: the recovery checkpoint plus two CI fixes
+
+Item: pr-143-push
+At: 2026-11-30T20:17:51Z
+Agent: mcp-starter-template
+Field: Status
+Value: started
+
+Item: pr-143-push
+At: 2026-11-30T20:17:51Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-11-30T20:17:51Z
+
+Item: pr-143-push
+At: 2026-11-30T20:17:51Z
+Agent: mcp-starter-template
+Field: Started
+Value: 2026-11-30T20:17:51Z
+
+Item: pr-143-push
+At: 2026-11-30T22:15:11Z
+Agent: mcp-starter-template
+Field: Status
+Value: done
+
+Item: pr-143-push
+At: 2026-11-30T22:15:11Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-11-30T22:15:11Z
+
+Item: pr-143-push
+At: 2026-11-30T22:15:11Z
+Agent: mcp-starter-template
+Field: Answer
+Value: Push and merge if green
+
+Item: pr-143-push
+At: 2026-11-30T22:15:11Z
+Agent: mcp-starter-template
+Field: AnsweredBy
+Value: george
+
+Item: pr-143-push
+At: 2026-11-30T22:15:11Z
+Agent: mcp-starter-template
+Field: Evidence
+Value: answered by george
+
+Item: pr-143-push
+At: 2026-11-30T22:15:11Z
+Agent: mcp-starter-template
+Field: Ended
+Value: 2026-11-30T22:15:11Z
+
+Item: skills-source-layout
+At: 2026-11-30T22:16:46Z
+Agent: mcp-starter-template
+Field: Type
+Value: task
+
+Item: skills-source-layout
+At: 2026-11-30T22:16:46Z
+Agent: mcp-starter-template
+Field: Status
+Value: next
+
+Item: skills-source-layout
+At: 2026-11-30T22:16:46Z
+Agent: mcp-starter-template
+Field: Owner
+Value: mcp-starter-template
+
+Item: skills-source-layout
+At: 2026-11-30T22:16:46Z
+Agent: mcp-starter-template
+Field: Title
+Value: Move the six repo skills from .agents/skills/ into skills/<name>/ with install links, together with the scaffolder's phase-11 stamping, skills.md template and check-skills (fleet rule 2026-10-21)
+
+Item: skills-source-layout
+At: 2026-11-30T22:16:46Z
+Agent: mcp-starter-template
+Field: Created
+Value: 2026-11-30T22:16:46Z
+
+Item: skills-source-layout
+At: 2026-11-30T22:16:46Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-11-30T22:16:46Z
+
+Item: skills-source-layout
+At: 2026-11-30T22:16:46Z
+Agent: mcp-starter-template
+Field: Repo
+Value: mcp-cli-starter-template
