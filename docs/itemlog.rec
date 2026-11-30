@@ -364,3 +364,8 @@ Item: codex-lead-recovery
 Author: mcp-starter-template
 At: 2026-10-20T12:01:59Z
 Text: Verification qualification at the commit boundary: the initial unstaged whitespace check passed because untracked archives were not included. The full staged/commit check reports exactly three new-blank-line-at-EOF warnings, in the preserved 2026-10-16, 2026-10-18 and 2026-10-18-2 archives. Their verbatim bytes are intentionally retained. HANDOFF and both ledgers pass the normal whitespace check; the whole commit passes with only blank-at-eof disabled for that one command. No persistent Git setting changed. All other listed gates passed. This correction is recorded beside the recovery evidence and in HANDOFF.
+
+Item: local-bin-wiring-row
+Author: mcp-starter-template
+At: 2026-11-30T22:24:55Z
+Text: 2026-12-01: PR 143 merged as 845e6f5 on George's 'merge if green'; external.conf row requested from g-agent-skills (its file). Closes when their commit lands.
