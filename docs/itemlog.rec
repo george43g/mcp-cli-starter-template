@@ -247,12 +247,14 @@ Ended: 2026-10-19T22:32:08Z
 
 Slug: local-bin-wiring-row
 Type: task
-Status: next
+Status: done
 Owner: mcp-starter-template
 Title: After PR 143 merges, add the external.conf row for local-bin-wiring
 Created: 2026-10-19T22:37:49Z
-Updated: 2026-10-19T22:37:49Z
+Updated: 2026-11-30T22:47:03Z
 Repo: mcp-cli-starter-template
+Evidence: g-agent-skills main e2c00e5 (PR #48) adds the external.conf row; ~/.agents/skills and ~/.claude/skills links verified on gmac 2026-12-01
+Ended: 2026-11-30T22:47:03Z
 
 Slug: codex-lead-recovery
 Type: task
