@@ -2,7 +2,7 @@
 
 ## Status
 
-`active`. All the kit-side work is done; what remains is consumer migration in the consumers' own repos.
+`complete` (2026-12-01). All the kit-side work shipped; consumer adoption and the collector-fixture check are tracked in `docs/itemlog.rec` (`tui-kit-060-acks`, `keymap-life-stack-adoption`, `keymap-legend-fixture`, `keymap-docs-key-table-drift`), not here.
 
 - 2026-10-07: PR 1 (#136) merged as `0d95464`.
 - 2026-10-08: George bootstrap-published 0.1.0, tagged `keymap-v0.1.0` and set up the Trusted Publisher. #137 added the `release-packages.yml` job.
