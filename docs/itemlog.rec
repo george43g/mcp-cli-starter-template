@@ -333,6 +333,25 @@ Updated: 2026-12-06T06:05:38Z
 Repo: mcp-cli-starter-template
 Started: 2026-12-06T06:05:38Z
 
+Slug: skills-ownership-consolidation
+Type: task
+Status: circle-back
+Owner: mcp-starter-template
+Title: If George approves fleet-stack's skills-ownership proposal: fold mcp-tool-author and the pr-review-sop security checklist into mcp-starter-architect references, and stop scaffolding the six repo-skill copies
+Created: 2026-12-06T06:05:57Z
+Updated: 2026-12-06T06:05:58Z
+Repo: mcp-cli-starter-template
+Trigger: george("approves fleet-stack skills-ownership proposal")
+
+Slug: rename-g-agent-skills-refs
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Rename this repo's g-agent-skills references to fleet-stack (AGENTS.md external.conf rows, skills docs) when fleet-stack's PROPOSAL arrives; old inbox retires 2026-12-17
+Created: 2026-12-06T06:05:59Z
+Updated: 2026-12-06T06:05:59Z
+Repo: mcp-cli-starter-template
+
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
 %mandatory: Item Author At Text

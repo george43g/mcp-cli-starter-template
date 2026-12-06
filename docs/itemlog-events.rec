@@ -1756,3 +1756,105 @@ At: 2026-12-06T06:05:38Z
 Agent: mcp-starter-template
 Field: Started
 Value: 2026-12-06T06:05:38Z
+
+Item: skills-ownership-consolidation
+At: 2026-12-06T06:05:57Z
+Agent: mcp-starter-template
+Field: Type
+Value: task
+
+Item: skills-ownership-consolidation
+At: 2026-12-06T06:05:57Z
+Agent: mcp-starter-template
+Field: Status
+Value: next
+
+Item: skills-ownership-consolidation
+At: 2026-12-06T06:05:57Z
+Agent: mcp-starter-template
+Field: Owner
+Value: mcp-starter-template
+
+Item: skills-ownership-consolidation
+At: 2026-12-06T06:05:57Z
+Agent: mcp-starter-template
+Field: Title
+Value: If George approves fleet-stack's skills-ownership proposal: fold mcp-tool-author and the pr-review-sop security checklist into mcp-starter-architect references, and stop scaffolding the six repo-skill copies
+
+Item: skills-ownership-consolidation
+At: 2026-12-06T06:05:57Z
+Agent: mcp-starter-template
+Field: Created
+Value: 2026-12-06T06:05:57Z
+
+Item: skills-ownership-consolidation
+At: 2026-12-06T06:05:57Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-12-06T06:05:57Z
+
+Item: skills-ownership-consolidation
+At: 2026-12-06T06:05:57Z
+Agent: mcp-starter-template
+Field: Repo
+Value: mcp-cli-starter-template
+
+Item: skills-ownership-consolidation
+At: 2026-12-06T06:05:58Z
+Agent: mcp-starter-template
+Field: Status
+Value: circle-back
+
+Item: skills-ownership-consolidation
+At: 2026-12-06T06:05:58Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-12-06T06:05:58Z
+
+Item: skills-ownership-consolidation
+At: 2026-12-06T06:05:58Z
+Agent: mcp-starter-template
+Field: Trigger
+Value: george("approves fleet-stack skills-ownership proposal")
+
+Item: rename-g-agent-skills-refs
+At: 2026-12-06T06:05:59Z
+Agent: mcp-starter-template
+Field: Type
+Value: task
+
+Item: rename-g-agent-skills-refs
+At: 2026-12-06T06:05:59Z
+Agent: mcp-starter-template
+Field: Status
+Value: next
+
+Item: rename-g-agent-skills-refs
+At: 2026-12-06T06:05:59Z
+Agent: mcp-starter-template
+Field: Owner
+Value: mcp-starter-template
+
+Item: rename-g-agent-skills-refs
+At: 2026-12-06T06:05:59Z
+Agent: mcp-starter-template
+Field: Title
+Value: Rename this repo's g-agent-skills references to fleet-stack (AGENTS.md external.conf rows, skills docs) when fleet-stack's PROPOSAL arrives; old inbox retires 2026-12-17
+
+Item: rename-g-agent-skills-refs
+At: 2026-12-06T06:05:59Z
+Agent: mcp-starter-template
+Field: Created
+Value: 2026-12-06T06:05:59Z
+
+Item: rename-g-agent-skills-refs
+At: 2026-12-06T06:05:59Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-12-06T06:05:59Z
+
+Item: rename-g-agent-skills-refs
+At: 2026-12-06T06:05:59Z
+Agent: mcp-starter-template
+Field: Repo
+Value: mcp-cli-starter-template
