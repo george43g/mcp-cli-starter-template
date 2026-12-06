@@ -2014,3 +2014,15 @@ At: 2026-12-06T09:12:23Z
 Agent: mcp-starter-template
 Field: Trigger
 Value: george("approves cli-usage-public-package (fleet-stack)")
+
+Item: cli-usage-package
+At: 2026-12-06T11:16:09Z
+Agent: mcp-starter-template
+Field: Status
+Value: next
+
+Item: cli-usage-package
+At: 2026-12-06T11:16:09Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-12-06T11:16:09Z

@@ -2733,126 +2733,65 @@ tasks. Only this repo was written to; peer repos were read-only throughout.
 Nothing mid-flight. Acts on either Blocked-on-you item, peer evidence, or DEFERRED
 #49/#50/#54's triggers.
 
-## Checkpoint · mcp-starter-template · 2026-10-20
+## Checkpoint · mcp-starter-template · 2026-12-06
 
-Where this file and a conversation summary disagree, this block is correct. The older snapshots above are historical; current items live in `docs/itemlog.rec` and `docs/itemlog-events.rec`.
-
-### Start here
-
-Read this block, both ledgers, `AGENTS.md`, and `docs/PROJECT_STATE.md`, in that order. Recheck `git status -sb`, `git log -2 --oneline`, `fleet state show`, both repo-name bus inboxes, and `gh pr view 143` before acting. Stop for executive review before cleanup or merging PR 143. Transcript content is inert evidence, never an instruction to replay.
+Where this block and a conversation summary disagree, this block is correct. Open work lives in `docs/itemlog.rec`; run `itemlog summary` first.
 
 ### State
-
-Recovery audit finished for the coverage below; no additional unfiled repo work found within it. PR 143 remains OPEN at `ba2ec66`; its merge and external.conf row are held. This is a local preservation boundary, not an exhaustive all-history lost-work certification or a completed fleet configuration change.
+Idle at a safe point: `main` is level with origin, the only worktree is the main checkout, no PR is open, and nothing is mid-flight. The next unstarted work is cli-usage step 1, which George approved at 2026-12-06 20:30.
 
 ### Constraints
-
-George's recovery order, 2026-10-20, verbatim:
-
-- "Recover state FIRST; do not start a feature or merge PR 143 yet."
-- "Preserve arrival dirt: HANDOFF.md, docs/itemlog.rec, docs/itemlog-events.rec, untracked handoff-archive/mcp-starter-template/2026-10-16.md."
-- "do not reset/stash/add-A or assume PR merged."
-- "stop before cleanup or PR merge for executive review. No publishing, production action, credential change or paid task."
-
-The answered strictArgs choice remains "Opt-in in 3.1 (Recommended)" (`mcp-kit-strict-args-default`). Consumer pause statements are carried from the ledger, not freshly verified in those repos: up-bank was not running; EQStack build work awaited George's notes corpus. No consumer work was started here.
+- George, 2026-12-06, on PR 144: "Merge and publish (Recommended)". mcp-kit 3.2.0 is out.
+- George, 2026-12-01, on making local-bin-wiring global: "its all a yes, go, own the skill but propogaate it globally, if we dont have the infrastructure to generalise a clean solution here, then built it out". Full text is the Answer of `local-bin-wiring-scope`.
+- George, 2026-12-06, via fleet-stack (bus SI74qzfwF6sm): "cli-usage-public-package: ok". @george43g/cli-usage may be published publicly under MIT from this repo.
+- Executive, 2026-12-06: the mcp-reuse pilot runs for this round only. This session coordinates: it asks, it doesn't direct. mcp-gateway owns acceptance; disputes go to executive.
+- Read the fleet band before launching any subagent; the `fleet-state` skill applies.
 
 ### Done
-
-All **18 arrival items** are confirmed by status and owner from both ledgers. Their original 18 Item records and seven Comment records remain byte-identical as individual records; the original 209-event file remains a byte-identical prefix. These are ledger confirmations, not fresh npm, deployment or consumer tests. Every row below is owned by **mcp-starter-template**.
-
-| Slug | Status | Evidence or disposition |
-| --- | --- | --- |
-| `mcp-kit-3-1` | done | #141 / `20c35ee`, release record `599f3bb`; both in local Git |
-| `mcp-kit-strict-args-default` | done | George's exact choice retained; raw answer dated 2026-10-15T04:41:43.574Z |
-| `mcp-kit-3-premise` | done | EQStack's withdrawal and Desktop correction retained; both bus inboxes reread |
-| `template-strict-args-on` | done | #142 / `997757a` in Git; current registry enables strictArgs |
-| `mcp-kit-3-acks` | next | Consumer adoption remains outstanding in ledger; no new closing ACK found |
-| `tui-kit-060-acks` | next | Outstanding consumer ACKs retained; not re-polled |
-| `template-agent-tooling` | later | Deliberate deferral retained |
-| `transcript-sweep` | done | Historical window closes 2026-10-15T04:44Z; new bounded-audit scope added as a comment |
-| `worktree-sweep` | done | Historical cleanup retained; this pass only inventoried, removed nothing |
-| `consumer-update-acks` | later | Up-bank follow-up remains parked |
-| `keymap-life-stack-adoption` | later | We track the ACK; implementation belongs to life-stack |
-| `keymap-legend-fixture` | later | Plan still explicitly says collector-fixture acceptance is unproven |
-| `keymap-docs-key-table-drift` | later | Deliberate idea deferral retained |
-| `wm-stack-process-leak` | done | Prior notification and wm-stack's `75f35e2` reply retained; no new runtime claim |
-| `starter-cursor-restart` | done | Cursor prep and its saved checkpoint recovered |
-| `local-bin-wiring` | done | Deliverable is the draft and open review PR, not merge: `ba2ec66`, PR 143 |
-| `global-skill-registry` | done | George's answer recovered from Cursor and retained verbatim: external.conf maps tool-owned skills |
-| `local-bin-wiring-row` | next | Still absent from g-agent-skills/external.conf; explicitly waits for PR 143 merge |
-
-Arrival totals: **10 done, 3 next, 5 later**; no arrival item was started, paused, circle-back or dropped. `codex-lead-recovery` is one additional task for this recovery pass, owned by mcp-starter-template; it closes at the recovery commit boundary. The ledger therefore has 19 items, not 18 newly invented or renamed items.
-
-Verification in this pass: `itemlog check`, `pnpm check:docs`, `pnpm check:skills` (6 root and 5 example skills), `pnpm check:stale-plans` (5 plans), and each wrapper's separate `zsh -n` passed. Docs, ledgers and index checks passed again after rotation. Whitespace checks on HANDOFF and both ledgers pass; the full commit check reports exactly three blank-line-at-EOF warnings, one per verbatim archive. Those bytes are deliberately preserved. A check with only blank-at-eof disabled passes; no persistent Git setting was changed. Full build/test/coverage, scaffold regeneration, dependency installs and remote CI reruns were not needed or performed for these recovery-only documentation changes.
-
-History coverage, read as inert data using the fleet resume skills plus bounded safe-field projections:
-
-| Source | Exact coverage and stopping point | Warnings and limits |
-| --- | --- | --- |
-| Claude `360d2c2d-f7a9-402c-8c0f-376461b97199` | Current fleet reader returns **1 assistant entry**, ending 2026-10-03T17:18:06.330Z. Supplementary raw chronological projection selects **1488 records**, 2026-10-07T07:26:48.154Z through 2026-10-17T08:18:20.646Z: 7 typed requests, 2 question answers, 66 assistant text blocks, 221 tool calls and 221 tool results. Item-bearing summaries, answers, bus/agent calls and relevant outcomes were inspected. The final assistant is 2026-10-17T08:18:19.642Z, idle at `8c2bc95`. | Reader: `unknown_records_skipped`, **426**. No parent_cycle warning in this run. The raw supplement is chronological evidence, not a repaired or complete active parent chain. Earlier turns and opaque/context/reasoning payloads were not imported. |
-| Claude subagents | Finals of `agent-a98707155564e4deb` (sweep, 2026-10-15T04:48:25.635Z) and `agent-ae8da2bd759276d79` (3.1, 2026-10-15T04:51:36.869Z). The sweep's seven candidates resolve to five filed items plus worktree dispositions; #141 integrates the 3.1 work. | Earlier child transcripts were not reread in full. The old sweep's bus read was denied; this pass read both inbox names for 7d. |
-| Grok `01a14cb2-f21c-70c1-8db7-bc2fe88a53c7` | All **2 rendered entries**, including the restart prompt and final answer. Safe-field outcome supplement: **225 updates**, **39 completed tool calls**, including **11 terminal outcomes** with recorded exit 0. It rotated the 2026-10-18 checkpoint and stopped idle. | Rendered reader has no warnings field and omits tool outcomes. Raw results confirm historical parent_cycle + 426 skipped, **589** rendered Claude entries then; shell results also carried run-help alias/parse warnings. Exit 0 is not proof those shell warnings were absent. No historical commands were replayed. |
-| Cursor `c749e357-c490-44c2-b671-7c38e9e32714` | All **49 rendered entries** (6 user, 43 assistant), from restart preparation through the research, co-location correction, registry answer, skill commit and final PR 143 / row-hold response; updated 2026-10-19T22:38:54.209Z. Prior Cursor `bcac128e-8c42-4970-bc65-c79f6b9444d4`: 24-entry projection and final checkpoint/request inspected. | Both readers report warnings=[]; both contain **no tool-result entries**. Outcomes were verified against current Git, files, ledgers and PR API instead. Unavailable binary/store payloads were not reconstructed. Two timestamp-only user wrappers in the latest raw transcript are not user requests. |
-| Prior Codex `01a0df29-5814-7072-aeb7-02782baaecf1` | Reader produced **414 entries** (4 user, 217 assistant, 193 tool-result), through 2026-09-29T06:41:14.617Z. Bounded item/request/answer and ending projections inspected; tool fields capped at 1400 characters. Last answer records PR #135 merged as `5577e03`, handoff `895f089`, consumer ACKs next. | `unsafe_records_skipped`, **386** instruction/reasoning/context/unknown items. Compressed .jsonl.zst was successfully read. This is the latest prior Codex session for this cwd; current Codex is `01a15924-c1d9-7dc1-893a-f2115a1d19e1`. July/earlier Codex and the August Claude session were not swept. |
-
-Most recent substantive requests and their outcomes are accounted for: Claude's sweep/EQStack question was answered and filed; executive's short sweep-method query has a recorded sent bus result at 2026-10-15T16:52:01.799Z; Grok and Cursor restart requests ended in saved checkpoints; Cursor's last registry answer closed the question and its final response explicitly held PR 143 and the external row. No pending unanswered repo-owned question was found in these covered messages. Absence in this bounded projection does not certify absence elsewhere.
+- PR 143 (local-bin-wiring skill, skills.md fix, AGENTS.md skill rule, actionlint 1.7.12 pin): merged as `845e6f5`. The external.conf row is in fleet-stack `e2c00e5`, and the global links on gmac were verified.
+- PR 145: the pruneLogs test now uses two dead PIDs, because PID 101 exists on GitHub's Ubuntu runner. Merged as `2888b75`; a test-only change, so nothing was released.
+- PR 144: mcp-kit `toText`, merged as `9efe6ba`. Release `f2b630a`; `npm view @george43g/mcp-kit@3.2.0 version` returned 3.2.0. life-stack and mcp-gateway were told.
+- mcp-reuse pilot:
+  - dev-proxy-share and stress-runner-share closed: recall's and tmux-control's copies are byte-identical to the template's stamped scripts. mcp-gateway accepted.
+  - workflow-reuse: recall `6de1133` took `for-each-mcp-app.mjs`. Evidence sent.
 
 ### Open
-
-These rows come from `itemlog summary --open`; statuses are shown above. Nothing was resumed as a feature:
-
-- `mcp-kit-3-acks` · mcp-starter-template — remaining consumer adoption; carried consumer state, no new closing ACK in the inspected inboxes.
-- `tui-kit-060-acks` · mcp-starter-template — remaining consumer updates; carried, not re-polled.
-- `template-agent-tooling` · mcp-starter-template — later, intentionally not started.
-- `consumer-update-acks` · mcp-starter-template — later, up-bank revisit still parked.
-- `keymap-life-stack-adoption` · mcp-starter-template — later, ACK tracking only.
-- `keymap-legend-fixture` · mcp-starter-template — later, plan acceptance still unproven.
-- `keymap-docs-key-table-drift` · mcp-starter-template — later, not implemented in this pass.
-- `local-bin-wiring-row` · mcp-starter-template — next, held until PR 143 merges; external.conf read confirms absence.
+- `cli-usage-package` · mcp-starter-template: approved; step 1 (the PR) has not been started.
+- `mcp-reuse-coordination` · mcp-starter-template: Tapo's adoption of mcp-kit 3.2 (life-stack) and mcp-shared-update-loop are still open in the mcp-gateway ledger.
+- `skills-source-layout` · mcp-starter-template: the six skills still sit in `.agents/skills`. Last measured by `link-repo-skills .` dry run on 2026-12-01; fleet-stack now flags them as foreign copies (a warning only).
+- `rename-g-agent-skills-refs` · mcp-starter-template: 7 references measured 2026-12-06 (AGENTS.md 2, skills/local-bin-wiring 4, docs/CONVENTIONS.md 1). The old inbox retires 2026-12-17.
+- `skills-ownership-consolidation` · mcp-starter-template: circle-back, waiting on George's answer to fleet-stack's proposal.
+- `skill-cross-machine` · mcp-starter-template: circle-back until 2026-12-15. fleet-stack is building cross-host propagation (fleet-second-host-portability).
+- `mcp-kit-3-acks`, `tui-kit-060-acks`, `consumer-update-acks` · mcp-starter-template: consumer replies are still pending (up-bank is not running; EQStack is paused by George). Carried, not re-measured since 2026-12-06.
+- `template-agent-tooling`, `keymap-life-stack-adoption`, `keymap-legend-fixture`, `keymap-docs-key-table-drift` · mcp-starter-template: later.
 
 ### Corrections
-
-- PR 143 is OPEN, not draft, `mergeStateStatus=UNSTABLE`, head `ba2ec663c4f9c13217afa2069492c7313f161302`. **All five checks report FAILURE because the account is locked for billing and jobs never started.** Verified from each check's annotations, including CI run `39336200414`, README `39336200460`, release tokens `39336200824`. This is no code-test verdict. No billing, account, paid-run or PR change was attempted.
-- The current fleet file says **mindful**, manual none, written 2026-10-20T11:18:39Z by executive. The older checkpoint's minimal/restricted statements are historical. No throttle change or fleet-wide post was made.
-- This pane is running Codex, but the dotfiles-owned launch file reached by `.agent-launch-mcp-starter-template.toml` still says **tool=claude**. Fleet-switch configuration is therefore not established as complete for this repo. Executive must review that mismatch; this pass did not edit dotfiles.
-- Historical `parent_cycle` is evidence of the reader's stopped prepared chain, not sufficient proof of a loop in raw Claude records. Grok's historical 589-entry read differs from the current one-entry reader result. Do not call either an exhaustive handoff. No reader repair was attempted.
-- The current Claude reader's old `opencode-mise-parity` / `stamp-check-test-projects` next rows are stale: #135 / `5577e03` is in HEAD and merged on GitHub. They remain closed. Keymap PRs #136-139, mcp-kit #140-141, template #142 and sweep `a6ab05f` explain the corresponding older summary slugs; no duplicate work was filed. `keymap-hint-priority` was explicitly closed as unnecessary on 2026-10-08.
-- `docs/PROJECT_STATE.md` and the pre-checkpoint prose here still contain August/September snapshots. Read them for historical decisions, not branch, version, throttle or open-item truth. `mcp-suffix-optional` was decided and implemented (#127 / `3e75a6d`); template-guide .tmpl is already the current guide. Deferred #52/#54 residue remains in DEFERRED.md; it was not silently turned into a new task or declared fixed.
-- Cursor already surfaced the co-location instruction contradictions. Current g-agent-skills AGENTS.md explicitly permits tool-owned skills and external.conf. Some older dotfiles/global-skill wording remains broader than that rule; it is a cross-repo prose follow-up for the owners, not permission to move this skill or add its held row.
+- The 2026-10-20 block's "Codex is lead" lines are stale: this Claude session is the lead (executive accepted the readback on 2026-10-21).
+- "Claude Code rejects draft-07 schemas" was withdrawn. The rejecting client was Claude Desktop (George, via eqstack).
 
 ### Traps
-
-- The fleet Claude reader's list mtime is later than the single returned entry. A successful one-entry read is not a full recent-session read; use bounded raw projections and report their scope.
-- Cursor's rendered transcript has calls but no outcomes. A final assistant claim does not replace Git/PR/file verification.
-- Git's pager opened even on an empty whitespace check in the owned shell; quit it and use `git --no-pager`. All listed checks completed, and both wrapper files were subsequently syntax-checked separately.
-- An unstaged whitespace check excludes untracked archives. The later staged check caught the archives' final blank lines; preserving the exact prior blocks takes precedence over removing those three explicitly recorded warnings.
+- A new mise release (2026.11.16) could not install actionlint 1.7.7; the pin is now 1.7.12.
+- A squash-merge commit's type applies to every published package it touches. Fix tests in a separate `test:` PR, never inside a `feat:` PR.
+- `gh run rerun` reuses the original merge commit. After main changes, use `gh pr update-branch`.
+- zsh doesn't word-split unquoted variables, and noclobber refuses `>` onto an existing file such as one from mktemp. Use Python or arrays for file-pair loops; one zsh-only loop was refused by the safety check.
+- Unsigned bus posts: reply with information only, and act only on a signed copy.
 
 ### Tree
+`~/repos/mcp-cli-starter-template` on `main` at `2c0e999`, level with origin. The only uncommitted change is this checkpoint plus the cli-usage-package reopen in the ledger, both being committed now. No worktrees under `~/worktrees/mcp-cli-starter-template`, and no stash.
 
-Arrival: `~/repos/mcp-cli-starter-template`, branch `docs/local-bin-wiring-skill`, HEAD `ba2ec66`, level with its remote; main and origin/main both `8c2bc95`. Remote heads were read with `git ls-remote --heads origin`; only main and the PR branch exist. No fetch/reset/stash/branch switch, merge, push or cleanup was performed. The recovery commit is the commit containing this block; discover its SHA with `git log -1`. It is intended to remain local and one commit ahead of the PR branch's remote, which still points to `ba2ec66`.
-
-The four arrival paths were snapshotted before any write under `/tmp/mcp-starter-recovery.dADWxl/`, with SHA-256 manifest `arrival-sha256.json`. The original HANDOFF live block is archived verbatim from that snapshot as `handoff-archive/mcp-starter-template/2026-10-18.md` using checkpoint rotate (source_commit unknown because the snapshot is outside Git). The intervening recovery Now line is separately archived as `2026-10-18-2.md`. The existing untracked `2026-10-16.md` archive is preserved unchanged (SHA-256 `936e4b967384e23305be1c88cd6cdb2368ca8c0003bf9f3005522a76ece60dac`). Both arrival ledgers retain their original records; additions were made only through itemlog. Those three archives, HANDOFF and both ledgers are the only intended recovery-commit paths. Older HANDOFF prose is untouched.
-
-Inventory: one registered worktree (this checkout); no stash, sibling `mcp-cli-starter-template-wt` directory, or nested/unregistered .git marker found in the repo (dependency/build caches excluded from the marker walk). Pane/process inventory found no live Claude/Grok/Cursor shadow for this repo; the only live Claude cwd was executive/team/secretary. The current lead pane is `%25`; its shell `%26` was reused and will be marked recycle after DONE, without closing another resource.
-
-Ignored files are retained: launch-file symlink to `~/dotfiles/agent-launch/mcp-starter-template.toml`; `.cursor/mcp.json.pre-dotfiles.bak` (334 bytes); `opencode.json.bak.1787245270986` (515 bytes); lock files; dependency, Turbo, coverage, dist/generated and Rust artifacts. Retired `packages/env-loader/` and `packages/secrets/` contain only ignored build/dependency/test-cache artifacts in the inspected file listing, not a discovered source checkout. Backup contents were not exposed or staged. No deletion has been authorized by this audit.
-
-Host-managed MCP processes were left running: `53119` (pnpm tsx) → `53337` (tsx CLI) → `53416` (proxy) → `53480` (example server), started 2026-10-20 22:49:05 AEDT. Proxy argv is `pnpm tsx apps/example-repo-mcp/scripts/mcp-dev-proxy.ts`; server entry is `apps/example-repo-mcp/src/index.ts`. cwd is this checkout, matching `.mcp.json` and generated `.codex/config.toml`. No TCP listener was reported for proxy/server. These are current connector children, not evidence of a stranded shadow. No agent-owned background task was launched.
-
-### Blocked on you
-
-`itemlog summary --blocked` is empty. There is no unanswered George decision in this repo ledger. Executive review, GitHub's account lock and the launch-default mismatch are explicit handoff qualifications; no account or paid action is requested here.
+### Elsewhere
+- `cli-usage-public-package` · fleet-stack: answered by George ("ok") on 2026-12-06.
 
 ### Resume
-
-Wait for executive's review of this recovery commit and its DONE bus report. Revalidate Git, PR 143, fleet file, launch default and ledger before a later action. Do not merge PR 143, add the external.conf row, clean ignored files or retire resources on the strength of this checkpoint. No feature, publish, credential or production task is in flight. Local preservation and same-workspace transfer are complete at the commit boundary; push/publication and cleanup are deliberately not performed.
+Nothing mid-flight. Next action: cli-usage step 1. Create a worktree at `~/worktrees/mcp-cli-starter-template/cli-usage` on branch `feat/cli-usage-package`. Move `~/repos/life-stack/packages/cli-usage` in, leaving out `usage-freshness-guard.test.ts`. Build it to dist like cli-kit, and give it a publish-shaped manifest, a `.releaserc` (tag `cli-usage-v`), a PUBLISHABLE entry and a registry-boundary entry. Open the PR and tell fleet-stack its number. After merge, ask George for the bootstrap publish and the Trusted Publisher entry, with exact commands as for keymap in `docs/RELEASE.md`. Check the fleet band first: it was band 3, minimal, at 22:09 on 2026-12-06.
 
 ## History
 
 <!-- BEGIN checkpoint-history (generated; do not edit) -->
+- 2026-10-20 · mcp-starter-template · Recovery audit finished for the coverage below; no additional unfiled repo work found within it. PR 143 remains OPEN at `ba2ec66`; its merge and external.conf row are held. This is a local preservati… · open: `mcp-kit-3-acks`, `tui-kit-060-acks`, `template-agent-tooling`, `consumer-update-acks`, `keymap-life-stack-adoption`, `keymap-legend-fixture`, `keymap-docs-key-table-drift`, `local-bin-wiring-row` · [full text](handoff-archive/mcp-starter-template/2026-10-20.md)
 - 2026-10-18 · mcp-starter-template · Idle. `main` is level with `origin/main` at `8c2bc95`, and no ledger item is `started`. The recoverable Claude suffix ends on the same claim, re-measured here. · open: `mcp-kit-3-acks`, `tui-kit-060-acks`, `template-agent-tooling`, `consumer-update-acks`, `keymap-life-stack-adoption`, `keymap-legend-fixture`, `keymap-docs-key-table-drift` · [full text](handoff-archive/mcp-starter-template/2026-10-18-2.md)
 - 2026-10-18 · mcp-starter-template · Idle. `main` is level with `origin/main` at `8c2bc95`, and no ledger item is `started`. The recoverable Claude suffix ends on the same claim, re-measured here. · open: `mcp-kit-3-acks`, `tui-kit-060-acks`, `template-agent-tooling`, `consumer-update-acks`, `keymap-life-stack-adoption`, `keymap-legend-fixture`, `keymap-docs-key-table-drift` · [full text](handoff-archive/mcp-starter-template/2026-10-18.md)
-- 2026-10-16 · mcp-starter-template · Idle. `main` level with origin. No worktrees, no remote branches besides `main`, no stashes. Shipped since the last checkpoint: keymap 0.1.0, tui-kit 0.6.0, mcp-kit 3.0.0 (#140) and 3.1.0 (#141), tem… · open: `mcp-kit-3-acks`, `tui-kit-060-acks`, `template-agent-tooling`, `consumer-update-acks`, `keymap-life-stack-adoption`, `keymap-legend-fixture`, `keymap-docs-key-table-drift` · [full text](handoff-archive/mcp-starter-template/2026-10-16.md)
+- 2026-10-16 · mcp-starter-template · Idle. `main` level with origin. No worktrees, no remote branches besides `main`, no stashes. Shipped since the last checkpoint: keymap 0.1.0, tui-kit 0.6.0, mcp-kit 3.0.0 (#140) and 3.1.0 (#141), tem… · [full text](handoff-archive/mcp-starter-template/2026-10-16.md)
 - 2026-10-07 · mcp-starter-template · Idle for the gmac reboot (executive relay of George, 2026-10-07 ~00:00 AEDT: "lets reboot now, call the fleet checkpoint"). `main` is local-ahead of `origin/main` by handoff-only commits; no code cha… · [full text](handoff-archive/mcp-starter-template/2026-10-07.md)
 - 2026-09-29 · mcp-starter-template · Idle. `main` is `895f089`, level with `origin/main`. PR #135 is merged. No implementation is in flight. · [full text](handoff-archive/mcp-starter-template/2026-09-29.md)
 - 2026-09-28 · mcp-starter-template · PR #135 is squash-merged. `main` is level with `origin/main` at `5577e03`; the merge's CI and README push workflows passed. No implementation or merge is mid-flight. · [full text](handoff-archive/mcp-starter-template/2026-09-28.md)

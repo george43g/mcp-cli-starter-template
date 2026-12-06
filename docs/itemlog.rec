@@ -370,11 +370,11 @@ Ended: 2026-12-06T09:11:31Z
 
 Slug: cli-usage-package
 Type: task
-Status: circle-back
+Status: next
 Owner: mcp-starter-template
 Title: Own @george43g/cli-usage: move life-stack's packages/cli-usage here, publish via bootstrap and Trusted Publisher, add a release job (after George approves cli-usage-public-package)
 Created: 2026-12-06T09:12:22Z
-Updated: 2026-12-06T09:12:23Z
+Updated: 2026-12-06T11:16:09Z
 Repo: mcp-cli-starter-template
 Trigger: george("approves cli-usage-public-package (fleet-stack)")
 
@@ -474,3 +474,8 @@ Item: skills-source-layout
 Author: mcp-starter-template
 At: 2026-12-06T09:12:24Z
 Text: fleet-stack 2026-12-06: link-repo-skills flags these six as FOREIGN COPIES (warning now, refusal later on an announced date). Fix: stamp metadata owner mcp-starter-template, then --migrate together with the scaffolder change.
+
+Item: cli-usage-package
+Author: mcp-starter-template
+At: 2026-12-06T11:16:11Z
+Text: fleet-stack 2026-12-06 20:24: George approved ('cli-usage-public-package: ok'). Step 1 is mine: a PR moving life-stack's packages/cli-usage in (minus usage-freshness-guard.test.ts), built to dist, with a publish-shaped manifest; then I raise the bootstrap publish with George.
