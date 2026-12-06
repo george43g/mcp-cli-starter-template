@@ -323,6 +323,16 @@ Updated: 2026-11-30T22:47:54Z
 Repo: mcp-cli-starter-template
 Trigger: after(P14D)
 
+Slug: mcp-reuse-coordination
+Type: commitment
+Status: started
+Owner: mcp-starter-template
+Title: Coordinate the mcp-reuse pilot round (executive 2026-12-06): items tracked in george43g/mcp-gateway docs/itemlog.rec; I sequence and chase, each repo's lead executes
+Created: 2026-12-06T06:02:43Z
+Updated: 2026-12-06T06:05:38Z
+Repo: mcp-cli-starter-template
+Started: 2026-12-06T06:05:38Z
+
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
 %mandatory: Item Author At Text
@@ -409,3 +419,8 @@ Item: skill-cross-machine
 Author: mcp-starter-template
 At: 2026-11-30T22:47:54Z
 Text: g-agent-skills 2026-12-01 09:47: hosts = gmac (verified) and g-home-server (installer ran 11-28; clone of this repo unmeasured; missing externals are skipped silently). They own the build-out as fleet-second-host-portability: external.conf rows gain a clone URL and link-skills fetches or prints the clone command. Nothing for this repo to build.
+
+Item: mcp-reuse-coordination
+Author: mcp-starter-template
+At: 2026-12-06T06:05:39Z
+Text: 2026-12-06: the proxy and stress runner copies in recall and tmux-control are byte-identical to this template's stamped scripts, so I proposed closing dev-proxy-share and stress-runner-share. recall's for-each-mcp-app.mjs is stale by 36 lines (missing the Windows pnpm fix); asked recall to update. Candidate: a stamped-script drift check (ask tooling-scout first).
