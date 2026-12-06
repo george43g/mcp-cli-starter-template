@@ -1918,3 +1918,99 @@ At: 2026-12-06T06:13:04Z
 Agent: mcp-starter-template
 Field: Asks
 Value: Approve merging PR 144 once CI is green; it publishes mcp-kit 3.2.0, a minor
+
+Item: mcp-kit-3-2-publish
+At: 2026-12-06T09:11:31Z
+Agent: mcp-starter-template
+Field: Status
+Value: done
+
+Item: mcp-kit-3-2-publish
+At: 2026-12-06T09:11:31Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-12-06T09:11:31Z
+
+Item: mcp-kit-3-2-publish
+At: 2026-12-06T09:11:31Z
+Agent: mcp-starter-template
+Field: Answer
+Value: Merge and publish (Recommended)
+
+Item: mcp-kit-3-2-publish
+At: 2026-12-06T09:11:31Z
+Agent: mcp-starter-template
+Field: AnsweredBy
+Value: george
+
+Item: mcp-kit-3-2-publish
+At: 2026-12-06T09:11:31Z
+Agent: mcp-starter-template
+Field: Evidence
+Value: answered by george
+
+Item: mcp-kit-3-2-publish
+At: 2026-12-06T09:11:31Z
+Agent: mcp-starter-template
+Field: Ended
+Value: 2026-12-06T09:11:31Z
+
+Item: cli-usage-package
+At: 2026-12-06T09:12:22Z
+Agent: mcp-starter-template
+Field: Type
+Value: task
+
+Item: cli-usage-package
+At: 2026-12-06T09:12:22Z
+Agent: mcp-starter-template
+Field: Status
+Value: next
+
+Item: cli-usage-package
+At: 2026-12-06T09:12:22Z
+Agent: mcp-starter-template
+Field: Owner
+Value: mcp-starter-template
+
+Item: cli-usage-package
+At: 2026-12-06T09:12:22Z
+Agent: mcp-starter-template
+Field: Title
+Value: Own @george43g/cli-usage: move life-stack's packages/cli-usage here, publish via bootstrap and Trusted Publisher, add a release job (after George approves cli-usage-public-package)
+
+Item: cli-usage-package
+At: 2026-12-06T09:12:22Z
+Agent: mcp-starter-template
+Field: Created
+Value: 2026-12-06T09:12:22Z
+
+Item: cli-usage-package
+At: 2026-12-06T09:12:22Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-12-06T09:12:22Z
+
+Item: cli-usage-package
+At: 2026-12-06T09:12:22Z
+Agent: mcp-starter-template
+Field: Repo
+Value: mcp-cli-starter-template
+
+Item: cli-usage-package
+At: 2026-12-06T09:12:23Z
+Agent: mcp-starter-template
+Field: Status
+Value: circle-back
+
+Item: cli-usage-package
+At: 2026-12-06T09:12:23Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-12-06T09:12:23Z
+
+Item: cli-usage-package
+At: 2026-12-06T09:12:23Z
+Agent: mcp-starter-template
+Field: Trigger
+Value: george("approves cli-usage-public-package (fleet-stack)")

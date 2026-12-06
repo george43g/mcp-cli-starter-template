@@ -354,15 +354,29 @@ Repo: mcp-cli-starter-template
 
 Slug: mcp-kit-3-2-publish
 Type: question
-Status: next
+Status: done
 Owner: mcp-starter-template
 Title: Publish mcp-kit 3.2 (toText) by merging PR 144?
 Definition: Unblocks life-stack's Tapo retrofit onto mcp-kit (mcp-gateway item mcp-kit-array-output). Additive only: an optional toText on ToolDefinition.
 Created: 2026-12-06T06:13:04Z
-Updated: 2026-12-06T06:13:04Z
+Updated: 2026-12-06T09:11:31Z
 Repo: mcp-cli-starter-template
 BlockedOn: george
 Asks: Approve merging PR 144 once CI is green; it publishes mcp-kit 3.2.0, a minor
+Answer: Merge and publish (Recommended)
+AnsweredBy: george
+Evidence: answered by george
+Ended: 2026-12-06T09:11:31Z
+
+Slug: cli-usage-package
+Type: task
+Status: circle-back
+Owner: mcp-starter-template
+Title: Own @george43g/cli-usage: move life-stack's packages/cli-usage here, publish via bootstrap and Trusted Publisher, add a release job (after George approves cli-usage-public-package)
+Created: 2026-12-06T09:12:22Z
+Updated: 2026-12-06T09:12:23Z
+Repo: mcp-cli-starter-template
+Trigger: george("approves cli-usage-public-package (fleet-stack)")
 
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
@@ -455,3 +469,8 @@ Item: mcp-reuse-coordination
 Author: mcp-starter-template
 At: 2026-12-06T06:05:39Z
 Text: 2026-12-06: the proxy and stress runner copies in recall and tmux-control are byte-identical to this template's stamped scripts, so I proposed closing dev-proxy-share and stress-runner-share. recall's for-each-mcp-app.mjs is stale by 36 lines (missing the Windows pnpm fix); asked recall to update. Candidate: a stamped-script drift check (ask tooling-scout first).
+
+Item: skills-source-layout
+Author: mcp-starter-template
+At: 2026-12-06T09:12:24Z
+Text: fleet-stack 2026-12-06: link-repo-skills flags these six as FOREIGN COPIES (warning now, refusal later on an announced date). Fix: stamp metadata owner mcp-starter-template, then --migrate together with the scaffolder change.
