@@ -375,16 +375,19 @@ describe("pruneLogs", () => {
   });
 
   it("orders by the timestamp, not by the pid — a higher pid does not outrank a newer file", () => {
-    // A plain reverse-lexical sort puts `mcp-9999999-<old>` ahead of
-    // `mcp-101-<new>`, which would reap the newer file and keep the stale one.
+    // A plain reverse-lexical sort puts `mcp-999999999-<old>` ahead of
+    // `mcp-999999998-<new>`, which would reap the newer file and keep the
+    // stale one. Both pids must be dead: a live pid's file is never reaped and
+    // does not count toward `keep`, and PID 101 exists on GitHub's Ubuntu runner.
+    const NEWER_DEAD_PID = DEAD_PID - 1;
     const dir = mkdtempSync(join(tmpdir(), "logger-prune-"));
     vi.stubEnv("MCP_LOG_DIR", dir);
     writeFileSync(join(dir, `mcp-${DEAD_PID}-${stamp(1)}.ndjson`), "{}\n");
-    writeFileSync(join(dir, `mcp-101-${stamp(9)}.ndjson`), "{}\n");
+    writeFileSync(join(dir, `mcp-${NEWER_DEAD_PID}-${stamp(9)}.ndjson`), "{}\n");
 
     pruneLogs(dir, 1);
 
-    expect(readdirSync(dir)).toEqual([`mcp-101-${stamp(9)}.ndjson`]);
+    expect(readdirSync(dir)).toEqual([`mcp-${NEWER_DEAD_PID}-${stamp(9)}.ndjson`]);
   });
 
   it("never deletes the file a LIVE process is appending to, even when it is the oldest", () => {
