@@ -1,3 +1,10 @@
+# [@george43g/mcp-kit-v3.2.0](https://github.com/george43g/mcp-cli-starter-template/compare/mcp-kit-v3.1.0...mcp-kit-v3.2.0) (2026-12-06)
+
+
+### Features
+
+* **mcp-kit:** derive a tool's text block from its result with toText ([#144](https://github.com/george43g/mcp-cli-starter-template/issues/144)) ([9efe6ba](https://github.com/george43g/mcp-cli-starter-template/commit/9efe6ba923445e9b7b5ea602ad64f6b820d2c0d0))
+
 # [@george43g/mcp-kit-v3.1.0](https://github.com/george43g/mcp-cli-starter-template/compare/mcp-kit-v3.0.0...mcp-kit-v3.1.0) (2026-10-15)
 
 
