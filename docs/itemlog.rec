@@ -352,6 +352,18 @@ Created: 2026-12-06T06:05:59Z
 Updated: 2026-12-06T06:05:59Z
 Repo: mcp-cli-starter-template
 
+Slug: mcp-kit-3-2-publish
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Publish mcp-kit 3.2 (toText) by merging PR 144?
+Definition: Unblocks life-stack's Tapo retrofit onto mcp-kit (mcp-gateway item mcp-kit-array-output). Additive only: an optional toText on ToolDefinition.
+Created: 2026-12-06T06:13:04Z
+Updated: 2026-12-06T06:13:04Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Approve merging PR 144 once CI is green; it publishes mcp-kit 3.2.0, a minor
+
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
 %mandatory: Item Author At Text

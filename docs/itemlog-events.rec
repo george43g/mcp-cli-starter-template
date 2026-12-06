@@ -1858,3 +1858,63 @@ At: 2026-12-06T06:05:59Z
 Agent: mcp-starter-template
 Field: Repo
 Value: mcp-cli-starter-template
+
+Item: mcp-kit-3-2-publish
+At: 2026-12-06T06:13:04Z
+Agent: mcp-starter-template
+Field: Type
+Value: question
+
+Item: mcp-kit-3-2-publish
+At: 2026-12-06T06:13:04Z
+Agent: mcp-starter-template
+Field: Status
+Value: next
+
+Item: mcp-kit-3-2-publish
+At: 2026-12-06T06:13:04Z
+Agent: mcp-starter-template
+Field: Owner
+Value: mcp-starter-template
+
+Item: mcp-kit-3-2-publish
+At: 2026-12-06T06:13:04Z
+Agent: mcp-starter-template
+Field: Title
+Value: Publish mcp-kit 3.2 (toText) by merging PR 144?
+
+Item: mcp-kit-3-2-publish
+At: 2026-12-06T06:13:04Z
+Agent: mcp-starter-template
+Field: Definition
+Value: Unblocks life-stack's Tapo retrofit onto mcp-kit (mcp-gateway item mcp-kit-array-output). Additive only: an optional toText on ToolDefinition.
+
+Item: mcp-kit-3-2-publish
+At: 2026-12-06T06:13:04Z
+Agent: mcp-starter-template
+Field: Created
+Value: 2026-12-06T06:13:04Z
+
+Item: mcp-kit-3-2-publish
+At: 2026-12-06T06:13:04Z
+Agent: mcp-starter-template
+Field: Updated
+Value: 2026-12-06T06:13:04Z
+
+Item: mcp-kit-3-2-publish
+At: 2026-12-06T06:13:04Z
+Agent: mcp-starter-template
+Field: Repo
+Value: mcp-cli-starter-template
+
+Item: mcp-kit-3-2-publish
+At: 2026-12-06T06:13:04Z
+Agent: mcp-starter-template
+Field: BlockedOn
+Value: george
+
+Item: mcp-kit-3-2-publish
+At: 2026-12-06T06:13:04Z
+Agent: mcp-starter-template
+Field: Asks
+Value: Approve merging PR 144 once CI is green; it publishes mcp-kit 3.2.0, a minor
