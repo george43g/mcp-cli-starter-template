@@ -304,10 +304,15 @@ export function buildDispatcher(opts: BuildDispatcherOptions): Dispatch {
     try {
       const result = await withTimeout(name, () => def.handler(parsed.data, signal), timeoutMs);
       const dur = span.end({ engine: opts.engineLabel?.() ?? "ts" });
-      const textBlock: ContentBlock = {
-        type: "text",
-        text: typeof result === "string" ? result : JSON.stringify(result, null, 2),
-      };
+      let text = typeof result === "string" ? result : JSON.stringify(result, null, 2);
+      if (def.toText) {
+        try {
+          text = def.toText(result);
+        } catch (err) {
+          logWarn(`to_text_failed: ${name}`, { message: (err as Error)?.message });
+        }
+      }
+      const textBlock: ContentBlock = { type: "text", text };
       // Media blocks lead, the JSON summary follows: a screenshot tool returns
       // `[image, text]`. Renderers depend on that order — cli-kit's prints the
       // image line above the payload — so it is a contract, not a detail.

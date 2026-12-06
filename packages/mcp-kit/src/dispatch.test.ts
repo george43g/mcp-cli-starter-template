@@ -161,6 +161,45 @@ describe("toContent — media blocks lead the JSON summary", () => {
   });
 });
 
+describe("toText — the text block can come from a field", () => {
+  const list: ToolDefinition = {
+    name: "list_devices",
+    description: "Lists devices",
+    input: z.object({}),
+    output: z.object({ devices: z.array(z.object({ id: z.string() })) }),
+    annotations: { readOnlyHint: true },
+    handler: async () => ({ devices: [{ id: "a" }, { id: "b" }] }),
+    toText: (r) => JSON.stringify(r.devices, null, 2),
+  };
+
+  it("writes the derived text while structuredContent stays the object", async () => {
+    const dispatch = buildDispatcher({ registry: makeRegistry([list]) });
+    const res = await dispatch("list_devices", {});
+    expect(res.structuredContent).toEqual({ devices: [{ id: "a" }, { id: "b" }] });
+    const text = res.content.find((b) => b.type === "text");
+    expect(text && "text" in text ? text.text : null).toBe(
+      JSON.stringify([{ id: "a" }, { id: "b" }], null, 2),
+    );
+  });
+
+  it("a throwing toText falls back to the default JSON", async () => {
+    const broken: ToolDefinition = {
+      ...list,
+      name: "broken_text",
+      toText: () => {
+        throw new Error("no field");
+      },
+    };
+    const dispatch = buildDispatcher({ registry: makeRegistry([broken]) });
+    const res = await dispatch("broken_text", {});
+    expect(res.isError).toBeUndefined();
+    const text = res.content.find((b) => b.type === "text");
+    expect(text && "text" in text ? JSON.parse(text.text) : null).toEqual({
+      devices: [{ id: "a" }, { id: "b" }],
+    });
+  });
+});
+
 describe("devOnlyEnabled — hiding a tool is not disabling it", () => {
   const secret: ToolDefinition = {
     name: "get_logs",
