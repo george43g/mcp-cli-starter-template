@@ -85,6 +85,15 @@ export interface ToolDefinition<
    * From browser-tab-mcp, which carried this in a vendored copy of this file.
    */
   toContent?: (result: z.infer<TOutput>) => ContentBlock[];
+  /**
+   * The text block's content, derived from the result. Default: the result
+   * as indented JSON. For a tool whose structured output wraps a list, e.g.
+   * `{ devices: [...] }` because `structuredContent` must be an object,
+   * `toText: (r) => JSON.stringify(r.devices, null, 2)` keeps the text
+   * agents read unchanged. A throw is caught, logged as `to_text_failed`,
+   * and falls back to the default JSON.
+   */
+  toText?: (result: z.infer<TOutput>) => string;
 }
 
 // AnyToolDefinition widens both Zod generic params so the registry can hold

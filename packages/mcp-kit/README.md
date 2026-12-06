@@ -214,6 +214,20 @@ Three things worth knowing before you use it:
   `to_content_failed`, and the tool still returns its answer. A tool that cannot
   render its picture is not a tool that failed.
 
+### Text derived from a field: `toText`
+
+`structuredContent` must be an object, so a tool that returns a list wraps it:
+`output: z.object({ devices: z.array(Device) })`. By default the text block is
+the whole result as JSON, which would change what agents read. `toText` sets
+it instead:
+
+```ts
+toText: (r) => JSON.stringify(r.devices, null, 2), // text stays the bare list
+```
+
+A throwing `toText` is logged as `to_text_failed` and falls back to the
+default JSON. Rendered text is not covered by semver.
+
 `ContentBlock` is deliberately the same two members as `@george43g/cli-kit`'s,
 and deliberately has **no catch-all member**. A catch-all overlaps
 `type: "text"`, so every narrowing site needs a cast — and a compile error is
