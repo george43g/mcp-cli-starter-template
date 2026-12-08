@@ -177,6 +177,7 @@ packages/
 
 mise.toml                   toolchain pins (node, pnpm) + named tasks
 .github/workflows/          ci.yml, release.yml (disabled by default), readme-check.yml, screenshots.yml
+.github/dependabot.yml      weekly pull request when a shared kit has a newer release
 docs/                       Mintlify-ready (docs.json + MDX pages)
 .agents/skills/example/             Repo-installable companion skill (rewrite at scaffold time)
 ```
