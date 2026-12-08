@@ -2081,3 +2081,8 @@ BlockedOn: george
 Asks: Say whether I should merge PR 146 once CI is green; after it merges, run the publish, push the tag and add the Trusted Publisher
 Parent: cli-usage-package
 Link: https://github.com/george43g/mcp-cli-starter-template/pull/146
+
+Item: skills-ownership-consolidation
+At: 2026-12-08T07:38:58Z
+Agent: mcp-starter-template
+Status: next

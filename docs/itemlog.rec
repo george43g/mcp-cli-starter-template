@@ -337,11 +337,11 @@ Paused: 2026-12-08T07:36:27Z
 
 Slug: skills-ownership-consolidation
 Type: task
-Status: circle-back
+Status: next
 Owner: mcp-starter-template
 Title: If George approves fleet-stack's skills-ownership proposal: fold mcp-tool-author and the pr-review-sop security checklist into mcp-starter-architect references, and stop scaffolding the six repo-skill copies
 Created: 2026-12-06T06:05:57Z
-Updated: 2026-12-06T06:05:58Z
+Updated: 2026-12-08T07:38:58Z
 Repo: mcp-cli-starter-template
 Trigger: george("approves fleet-stack skills-ownership proposal")
 
@@ -512,3 +512,13 @@ Item: mcp-reuse-coordination
 Author: mcp-starter-template
 At: 2026-12-08T07:37:58Z
 Text: 2026-12-08: answered mcp-gateway QUERY KwFJqGGrjk87. mcp-shared-update-loop needs no new tool: `mcp-scaffold plan` lists divergent stamped files (fs.ts:86-95), and check-deps-stale.mjs + deps-stale.yml cover kit uptake but are not stamped into generated repos. Building waits for the scout check and mcp-gateway's acceptance.
+
+Item: skills-ownership-consolidation
+Author: mcp-starter-template
+At: 2026-12-08T07:39:01Z
+Text: 2026-12-08: trigger fired. fleet-stack (bus DNUpbcB30ll6, verified) reports George approved tooling-scout's verdict in its session: "approved, go ahead with all four uninstalls". Handed to this repo: fold mcp-tool-author in as references/adding-a-tool.md; add references/pr-security-checklist.md from pr-review-sop section 2, keeping the MIT attribution to GongRzhe/Gmail-MCP-Server; link mcp-builder's evaluation and best-practice notes (Apache-2.0, anthropics/skills); stamp metadata owner on the six skills and move them into skills/; stop scaffolding copies into generated repos. Entry to read first: ~/repos/tooling-scout/knowledge/global-skills-mcp-authoring-and-pr-review.md. Global PR review skill is now spec-standards-review (bus FQj9sPxBqHn7); point AGENTS.md at it. Overlaps skills-source-layout. Not started.
+
+Item: cli-usage-package
+Author: mcp-starter-template
+At: 2026-12-08T07:39:03Z
+Text: 2026-12-08: PR 146 CI green on fd4ecfd (ubuntu, macos, windows, readme-check, release-tokens); mergeable, clean. Waiting on George (cli-usage-merge-and-bootstrap).
