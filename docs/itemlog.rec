@@ -410,6 +410,18 @@ Repo: mcp-cli-starter-template
 Parent: mcp-reuse-coordination
 Started: 2026-12-08T08:08:42Z
 
+Slug: plan-stamp-manifest
+Type: idea
+Status: later
+Owner: mcp-starter-template
+Title: Record what the scaffolder stamped (template version + per-file hash) so plan can tell 'behind' from 'edited on purpose'; start when a stale stamped file is next found by hand and not by plan
+Line: Stamp manifest so mcp-scaffold plan can classify drift
+Definition: ExecPlan written and accepted, or dropped with a reason
+Created: 2026-12-08T08:25:09Z
+Updated: 2026-12-08T08:25:09Z
+Repo: mcp-cli-starter-template
+Parent: mcp-reuse-coordination
+
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
 %mandatory: Item Author At Text
@@ -566,3 +578,13 @@ Item: stamp-kit-dependabot
 Author: mcp-starter-template
 At: 2026-12-08T08:12:19Z
 Text: 2026-12-08: PR 147 CI green on c9e3449 (ubuntu, macos, windows, readme-check, release-tokens); mergeable, clean. Not merged: waiting for mcp-gateway to re-accept the changed evidence. No reply yet at 19:20 AEDT.
+
+Item: stamp-kit-dependabot
+Author: mcp-starter-template
+At: 2026-12-08T08:24:51Z
+Text: 2026-12-08: mcp-gateway re-accepted (bus 3Vp6JbIil0WC). PR 147 merged as f39386b. Single-migration command verified on a scratch copy of recall d30a178. Asked recall's lead to run it and report the first Dependabot run. Closes on that evidence.
+
+Item: plan-stamp-manifest
+Author: mcp-starter-template
+At: 2026-12-08T08:25:10Z
+Text: 2026-12-08: tooling-scout's design (bus Bd8WWjGzegYh; ~/repos/tooling-scout/knowledge/template-and-dependency-drift.md): .mcp-scaffold/stamp.json {templateVersion, files:{path:sha256}}; plan classifies behind / locally edited / needs merge. mcp-gateway (bus 3Vp6JbIil0WC): today's plan output is enough for the pilot; do not start. Evidence of the gap: plan on a recall d30a178 copy listed 22 divergent files, 3 of them real signal.

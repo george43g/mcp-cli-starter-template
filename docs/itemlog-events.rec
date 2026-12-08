@@ -2114,3 +2114,16 @@ Item: mcp-reuse-coordination
 At: 2026-12-08T08:08:42Z
 Agent: mcp-starter-template
 Status: paused
+
+Item: plan-stamp-manifest
+At: 2026-12-08T08:25:09Z
+Agent: mcp-starter-template
+Type: idea
+Status: later
+Owner: mcp-starter-template
+Title: Record what the scaffolder stamped (template version + per-file hash) so plan can tell 'behind' from 'edited on purpose'; start when a stale stamped file is next found by hand and not by plan
+Line: Stamp manifest so mcp-scaffold plan can classify drift
+Definition: ExecPlan written and accepted, or dropped with a reason
+Created: 2026-12-08T08:25:09Z
+Repo: mcp-cli-starter-template
+Parent: mcp-reuse-coordination
