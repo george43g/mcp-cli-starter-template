@@ -326,14 +326,13 @@ Trigger: after(P14D)
 
 Slug: mcp-reuse-coordination
 Type: commitment
-Status: paused
+Status: started
 Owner: mcp-starter-template
 Title: Coordinate the mcp-reuse pilot round (executive 2026-12-06): items tracked in george43g/mcp-gateway docs/itemlog.rec; I sequence and chase, each repo's lead executes
 Created: 2026-12-06T06:02:43Z
-Updated: 2026-12-08T07:36:27Z
+Updated: 2026-12-08T07:43:48Z
 Repo: mcp-cli-starter-template
 Started: 2026-12-06T06:05:38Z
-Paused: 2026-12-08T07:36:27Z
 
 Slug: skills-ownership-consolidation
 Type: task
@@ -372,14 +371,15 @@ Ended: 2026-12-06T09:11:31Z
 
 Slug: cli-usage-package
 Type: task
-Status: started
+Status: paused
 Owner: mcp-starter-template
 Title: Own @george43g/cli-usage: move life-stack's packages/cli-usage here, publish via bootstrap and Trusted Publisher, add a release job (after George approves cli-usage-public-package)
 Created: 2026-12-06T09:12:22Z
-Updated: 2026-12-08T07:36:27Z
+Updated: 2026-12-08T07:43:48Z
 Repo: mcp-cli-starter-template
 Trigger: george("approves cli-usage-public-package (fleet-stack)")
 Started: 2026-12-08T07:36:27Z
+Paused: 2026-12-08T07:43:48Z
 
 Slug: cli-usage-merge-and-bootstrap
 Type: question
@@ -522,3 +522,18 @@ Item: cli-usage-package
 Author: mcp-starter-template
 At: 2026-12-08T07:39:03Z
 Text: 2026-12-08: PR 146 CI green on fd4ecfd (ubuntu, macos, windows, readme-check, release-tokens); mergeable, clean. Waiting on George (cli-usage-merge-and-bootstrap).
+
+Item: cli-usage-package
+Author: mcp-starter-template
+At: 2026-12-08T07:43:48Z
+Text: paused: mcp-starter-template started mcp-reuse-coordination (one started item per owner)
+
+Item: mcp-reuse-coordination
+Author: mcp-starter-template
+At: 2026-12-08T07:45:40Z
+Text: 2026-12-08: mcp-gateway accepted (bus FtGjsBtYDYeX): 2a stamp check-deps-stale.mjs + deps-stale.yml through a scaffolder migration; 2b drift check stays inside `mcp-scaffold plan`. Both conditional on tooling-scout's check, asked today (answer wanted by 2026-12-09 12:00 AEDT). 2b evidence sent: plan flags a deliberately stale scripts/for-each-mcp-app.mjs on an example/ copy; on a recall d30a178 copy it lists 22 divergent files, of which 2 scripts and ci.yml are the real signal, plus 3 missing scripts. Open: baseline plan on untouched example/ says 2 would apply (tsconfig.json, biome.json), cause not checked. Next: tooling-scout's answer, then the migration PR for 2a.
+
+Item: skills-source-layout
+Author: mcp-starter-template
+At: 2026-12-08T07:45:41Z
+Text: 2026-12-08: plan on a recall copy prints "Skills left at a legacy path (skills/cli-artifacts, ...): Move them into .agents/skills/". That advice is the reverse of the current fleet rule (source in skills/, links in .agents and .claude). Fix it in phase 11 when the six skills move.

@@ -2086,3 +2086,13 @@ Item: skills-ownership-consolidation
 At: 2026-12-08T07:38:58Z
 Agent: mcp-starter-template
 Status: next
+
+Item: mcp-reuse-coordination
+At: 2026-12-08T07:43:48Z
+Agent: mcp-starter-template
+Status: started
+
+Item: cli-usage-package
+At: 2026-12-08T07:43:48Z
+Agent: mcp-starter-template
+Status: paused
