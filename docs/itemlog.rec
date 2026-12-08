@@ -17,8 +17,8 @@
 + recset loses writes silently.
 %key: Slug
 %mandatory: Type Status Owner Title Created Updated Repo
-%allowed: Slug Type Status Owner Title Definition Created Updated Repo MovedTo BlockedOn Asks AskId Answer AnsweredBy Trigger DependsOn Parent Plan Priority Due Progress ProgressAt By Model Evidence Source Link Started Paused Ended
-%unique: Type Status Owner Title Definition Created Updated Repo MovedTo BlockedOn Asks AskId Answer AnsweredBy Trigger Parent Plan Priority Due Progress ProgressAt Model Evidence Source Started Paused Ended
+%allowed: Slug Type Status Owner Title Line Definition Created Updated Repo MovedTo BlockedOn Asks AskId Answer AnsweredBy Trigger DependsOn Parent Plan Priority Due Progress ProgressAt By Model Evidence Source Link Started Paused Ended
+%unique: Type Status Owner Title Line Definition Created Updated Repo MovedTo BlockedOn Asks AskId Answer AnsweredBy Trigger Parent Plan Priority Due Progress ProgressAt Model Evidence Source Started Paused Ended
 %typedef: Slug_t regexp /^[a-z0-9]+(-[a-z0-9]+)*$/
 %typedef: Agent_t regexp #^[A-Za-z0-9][A-Za-z0-9._-]{0,63}(/[A-Za-z0-9._-]+)?$#
 %typedef: Stamp_t regexp /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/
@@ -30,6 +30,7 @@
 %type: Status enum next started later circle-back paused done dropped
 %type: Created,Updated,Started,Paused,Ended,ProgressAt Stamp_t
 %type: Title,Asks,Trigger line
+%type: Line line
 %type: AskId regexp /^ask-[0-9]+-[0-9]+$/
 %type: Plan range 0 MAX
 %type: Priority int
@@ -325,13 +326,14 @@ Trigger: after(P14D)
 
 Slug: mcp-reuse-coordination
 Type: commitment
-Status: started
+Status: paused
 Owner: mcp-starter-template
 Title: Coordinate the mcp-reuse pilot round (executive 2026-12-06): items tracked in george43g/mcp-gateway docs/itemlog.rec; I sequence and chase, each repo's lead executes
 Created: 2026-12-06T06:02:43Z
-Updated: 2026-12-06T06:05:38Z
+Updated: 2026-12-08T07:36:27Z
 Repo: mcp-cli-starter-template
 Started: 2026-12-06T06:05:38Z
+Paused: 2026-12-08T07:36:27Z
 
 Slug: skills-ownership-consolidation
 Type: task
@@ -370,13 +372,29 @@ Ended: 2026-12-06T09:11:31Z
 
 Slug: cli-usage-package
 Type: task
-Status: next
+Status: started
 Owner: mcp-starter-template
 Title: Own @george43g/cli-usage: move life-stack's packages/cli-usage here, publish via bootstrap and Trusted Publisher, add a release job (after George approves cli-usage-public-package)
 Created: 2026-12-06T09:12:22Z
-Updated: 2026-12-06T11:16:09Z
+Updated: 2026-12-08T07:36:27Z
 Repo: mcp-cli-starter-template
 Trigger: george("approves cli-usage-public-package (fleet-stack)")
+Started: 2026-12-08T07:36:27Z
+
+Slug: cli-usage-merge-and-bootstrap
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Merge PR 146, then do the first manual publish of @george43g/cli-usage 0.1.0?
+Line: Merge PR 146 and bootstrap-publish @george43g/cli-usage 0.1.0 (publish, tag, Trusted Publisher)
+Definition: George says whether to merge PR 146; after merge he runs the publish, pushes tag cli-usage-v0.1.0 and adds the Trusted Publisher, or declines
+Created: 2026-12-08T07:36:41Z
+Updated: 2026-12-08T07:36:41Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Say whether I should merge PR 146 once CI is green; after it merges, run the publish, push the tag and add the Trusted Publisher
+Parent: cli-usage-package
+Link: https://github.com/george43g/mcp-cli-starter-template/pull/146
 
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
@@ -479,3 +497,18 @@ Item: cli-usage-package
 Author: mcp-starter-template
 At: 2026-12-06T11:16:11Z
 Text: fleet-stack 2026-12-06 20:24: George approved ('cli-usage-public-package: ok'). Step 1 is mine: a PR moving life-stack's packages/cli-usage in (minus usage-freshness-guard.test.ts), built to dist, with a publish-shaped manifest; then I raise the bootstrap publish with George.
+
+Item: mcp-reuse-coordination
+Author: mcp-starter-template
+At: 2026-12-08T07:36:27Z
+Text: paused: mcp-starter-template started cli-usage-package (one started item per owner)
+
+Item: cli-usage-package
+Author: mcp-starter-template
+At: 2026-12-08T07:36:29Z
+Text: Step 1 done: PR 146 (fd4ecfd) adds packages/cli-usage, publish-shaped, behaviour unchanged. pnpm verify exit 0; 33 tests; pack check clean. Not in the PR: release job and push path (after bootstrap), registry-boundary entry (no generated app imports it yet). CI running.
+
+Item: mcp-reuse-coordination
+Author: mcp-starter-template
+At: 2026-12-08T07:37:58Z
+Text: 2026-12-08: answered mcp-gateway QUERY KwFJqGGrjk87. mcp-shared-update-loop needs no new tool: `mcp-scaffold plan` lists divergent stamped files (fs.ts:86-95), and check-deps-stale.mjs + deps-stale.yml cover kit uptake but are not stamped into generated repos. Building waits for the scout check and mcp-gateway's acceptance.

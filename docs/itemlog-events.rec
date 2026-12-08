@@ -2026,3 +2026,58 @@ At: 2026-12-06T11:16:09Z
 Agent: mcp-starter-template
 Field: Updated
 Value: 2026-12-06T11:16:09Z
+
+%rec: Change
+%doc: 
++ One append-only history record per write to one item. Fields carry their
++ new values. Repeated values replace the whole list. Cleared names a field
++ to remove and may repeat. Folding sets Updated from At and derives Started,
++ Paused and Ended from status transitions. A header alone updates Updated.
+%mandatory: Item At Agent
+%allowed: Item At Agent Type Status Owner Title Line Definition Created Repo MovedTo BlockedOn Asks AskId Answer AnsweredBy Trigger DependsOn Parent Plan Priority Due Progress ProgressAt By Model Evidence Source Link Cleared
+%unique: Item At Agent Type Status Owner Title Line Definition Created Repo MovedTo BlockedOn Asks AskId Answer AnsweredBy Trigger Parent Plan Priority Due Progress ProgressAt Model Evidence Source
+%typedef: Slug_t regexp /^[a-z0-9]+(-[a-z0-9]+)*$/
+%typedef: Agent_t regexp #^[A-Za-z0-9][A-Za-z0-9._-]{0,63}(/[A-Za-z0-9._-]+)?$#
+%typedef: Stamp_t regexp /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/
+%type: Item,DependsOn,Parent Slug_t
+%type: Agent,Owner,By,AnsweredBy Agent_t
+%type: At,Created,ProgressAt Stamp_t
+%type: BlockedOn regexp /^(george|[A-Za-z0-9][A-Za-z0-9._-]{0,63})$/
+%type: Repo,MovedTo regexp /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
+%type: Type enum question task decision idea info message cron incident commitment
+%type: Status enum next started later circle-back paused done dropped
+%type: Title,Asks,Trigger line
+%type: Line line
+%type: AskId regexp /^ask-[0-9]+-[0-9]+$/
+%type: Plan range 0 MAX
+%type: Priority int
+%type: Due regexp /^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:[0-9]{2}))?$/
+%type: Progress regexp /^([0-9]|[1-9][0-9]|100|[a-z][a-z0-9-]*)$/
+%type: Cleared enum Type Status Owner Title Line Definition Created Repo MovedTo BlockedOn Asks AskId Answer AnsweredBy Trigger DependsOn Parent Plan Priority Due Progress ProgressAt By Model Evidence Source Link
+%constraint: #Priority = 0 || Priority >= 1
+
+Item: cli-usage-package
+At: 2026-12-08T07:36:27Z
+Agent: mcp-starter-template
+Status: started
+
+Item: mcp-reuse-coordination
+At: 2026-12-08T07:36:27Z
+Agent: mcp-starter-template
+Status: paused
+
+Item: cli-usage-merge-and-bootstrap
+At: 2026-12-08T07:36:41Z
+Agent: mcp-starter-template
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Merge PR 146, then do the first manual publish of @george43g/cli-usage 0.1.0?
+Line: Merge PR 146 and bootstrap-publish @george43g/cli-usage 0.1.0 (publish, tag, Trusted Publisher)
+Definition: George says whether to merge PR 146; after merge he runs the publish, pushes tag cli-usage-v0.1.0 and adds the Trusted Publisher, or declines
+Created: 2026-12-08T07:36:41Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Say whether I should merge PR 146 once CI is green; after it merges, run the publish, push the tag and add the Trusted Publisher
+Parent: cli-usage-package
+Link: https://github.com/george43g/mcp-cli-starter-template/pull/146
