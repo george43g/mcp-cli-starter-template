@@ -326,14 +326,13 @@ Trigger: after(P14D)
 
 Slug: mcp-reuse-coordination
 Type: commitment
-Status: paused
+Status: started
 Owner: mcp-starter-template
 Title: Coordinate the mcp-reuse pilot round (executive 2026-12-06): items tracked in george43g/mcp-gateway docs/itemlog.rec; I sequence and chase, each repo's lead executes
 Created: 2026-12-06T06:02:43Z
-Updated: 2026-12-08T08:08:42Z
+Updated: 2026-12-08T19:13:48Z
 Repo: mcp-cli-starter-template
 Started: 2026-12-06T06:05:38Z
-Paused: 2026-12-08T08:08:42Z
 
 Slug: skills-ownership-consolidation
 Type: task
@@ -427,16 +426,18 @@ Parent: mcp-reuse-coordination
 
 Slug: dependabot-kit-cooldown
 Type: task
-Status: started
+Status: done
 Owner: mcp-starter-template
 Title: Exclude @george43g/* from Dependabot's default 3-day cooldown in the stamped dependabot.yml
 Line: Lift Dependabot's 3-day wait for the kits in the stamped config
 Definition: PR merged; recall told how to take the new file
 Created: 2026-12-08T19:09:27Z
-Updated: 2026-12-08T19:09:27Z
+Updated: 2026-12-08T19:13:46Z
 Repo: mcp-cli-starter-template
 Parent: mcp-reuse-coordination
+Evidence: PR 148 merged 518526d; --force update verified on a scratch copy of recall; recall told (bus 2026-12-09)
 Started: 2026-12-08T19:09:27Z
+Ended: 2026-12-08T19:13:46Z
 
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
@@ -614,3 +615,8 @@ Item: dependabot-kit-cooldown
 Author: mcp-starter-template
 At: 2026-12-08T19:10:29Z
 Text: 2026-12-09: PR 148 (d034be3) open; pnpm verify exit 0; CI running. Cause: Dependabot's default 3-day cooldown (GitHub options reference, read 2026-12-09); recall PR 1 offered mcp-kit 3.1.0 while 3.2.0 (npm time 2026-12-06T09:22:44Z) was 2.4 days old. recall, mcp-gateway and tooling-scout told. After merge: tell recall; its file reads divergent and needs --force on 12-ci-release/m2-dependabot.
+
+Item: mcp-reuse-coordination
+Author: mcp-starter-template
+At: 2026-12-08T19:13:49Z
+Text: 2026-12-09: mcp-shared-update-loop evidence complete and sent to mcp-gateway: PR 147 f39386b, recall 20414c9 + Dependabot PR 1; follow-up PR 148 518526d lifts the 3-day cooldown for the kits. Not yet seen: a Dependabot run with cooldown.exclude. Still open in mcp-gateway's ledger as far as known: Tapo's adoption of mcp-kit 3.2 (life-stack); offered to chase.
