@@ -21,6 +21,12 @@
  * itself, so the glob must not be rewritten. `01-bootstrap/m4-monorepo` writes
  * its `minimumReleaseAgeExclude` glob from code for the same reason.
  *
+ * WHY `cooldown.exclude`. Dependabot skips a release younger than 3 days by
+ * default. Measured on its first run in a generated repo (recall PR 1,
+ * 2026-12-08): mcp-kit 3.2.0 was 2.4 days old and the pull request offered
+ * 3.1.0. The kits are excluded from that wait for the reason m4-monorepo
+ * excludes them from pnpm's `minimumReleaseAge`.
+ *
  * An existing `.github/dependabot.yml` that differs is preserved and reported
  * as divergent, like any other stamped file.
  */
@@ -44,8 +50,15 @@ export const DEPENDABOT_YML = `# Ask GitHub weekly whether the shared kits this 
 # behind: the tree agrees with itself, and every gate passes. Everything else
 # in the dependency tree is left alone; widen \`allow\` if you want more.
 #
-# The pull request runs this repo's CI. Merge it when CI is green, or read the
-# kit's CHANGELOG first when the version is a new major.
+# The pull request runs this repo's CI. Merge it when CI is green. Read the
+# kit's CHANGELOG first when the version is a new major, or a new minor of a
+# 0.x kit: Dependabot raises the range in package.json for both, and a 0.x
+# minor may break.
+#
+# \`cooldown.exclude\` lifts Dependabot's default wait of 3 days after a
+# release, for the kits only. That wait guards against a hijacked third-party
+# package; these are packages you already trust, and without the exclusion a
+# fix published on a Saturday is skipped on Monday and arrives a week later.
 version: 2
 updates:
   - package-ecosystem: "npm"
@@ -59,6 +72,9 @@ updates:
       kits:
         patterns:
           - "${PUBLIC_SCOPE}/*"
+    cooldown:
+      exclude:
+        - "${PUBLIC_SCOPE}/*"
 `;
 
 export default class DependabotMigration extends Migration {

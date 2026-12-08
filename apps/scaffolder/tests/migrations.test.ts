@@ -305,6 +305,18 @@ describe("12-ci-release/m2-dependabot", () => {
     expect(yml).toContain('- dependency-name: "@george43g/*"');
   });
 
+  it("excludes the kits from Dependabot's default 3-day cooldown", async () => {
+    // Without this a kit release younger than 3 days is skipped. recall's
+    // first run offered mcp-kit 3.1.0 while 3.2.0 was 2.4 days old.
+    const { cwd, ctx } = await makeCtx();
+    trashCans.push(cwd);
+
+    await new M2Dependabot().apply(ctx);
+
+    const yml = await readFile(join(cwd, DEPENDABOT_PATH), "utf8");
+    expect(yml).toMatch(/\n {4}cooldown:\n {6}exclude:\n {8}- "@george43g\/\*"\n/);
+  });
+
   it("keeps the kits' own scope when the repo is scaffolded under another", async () => {
     // The kits are published under @george43g whatever the generated repo
     // calls itself. A lib/ file would have had this glob rewritten to
