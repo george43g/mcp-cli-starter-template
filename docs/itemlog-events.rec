@@ -2096,3 +2096,21 @@ Item: cli-usage-package
 At: 2026-12-08T07:43:48Z
 Agent: mcp-starter-template
 Status: paused
+
+Item: stamp-kit-dependabot
+At: 2026-12-08T08:08:42Z
+Agent: mcp-starter-template
+Type: task
+Status: started
+Owner: mcp-starter-template
+Title: Stamp .github/dependabot.yml (weekly, @george43g/* only) into generated repos through a phase 12 migration
+Line: Stamp a kits-only Dependabot config into generated repos
+Definition: PR merged; one consumer where mcp-scaffold apply lands the file and Dependabot runs (mcp-gateway's acceptance evidence)
+Created: 2026-12-08T08:08:42Z
+Repo: mcp-cli-starter-template
+Parent: mcp-reuse-coordination
+
+Item: mcp-reuse-coordination
+At: 2026-12-08T08:08:42Z
+Agent: mcp-starter-template
+Status: paused
