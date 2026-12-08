@@ -399,16 +399,19 @@ Link: https://github.com/george43g/mcp-cli-starter-template/pull/146
 
 Slug: stamp-kit-dependabot
 Type: task
-Status: started
+Status: done
 Owner: mcp-starter-template
 Title: Stamp .github/dependabot.yml (weekly, @george43g/* only) into generated repos through a phase 12 migration
 Line: Stamp a kits-only Dependabot config into generated repos
 Definition: PR merged; one consumer where mcp-scaffold apply lands the file and Dependabot runs (mcp-gateway's acceptance evidence)
 Created: 2026-12-08T08:08:42Z
-Updated: 2026-12-08T08:08:42Z
+Updated: 2026-12-08T19:10:16Z
 Repo: mcp-cli-starter-template
 Parent: mcp-reuse-coordination
+Evidence: PR 147 merged f39386b; recall 20414c9 + recall PR 1 opened by Dependabot 2026-12-08T19:02:30Z (bus from recall 12-09 06:03)
 Started: 2026-12-08T08:08:42Z
+Paused: 2026-12-08T19:09:27Z
+Ended: 2026-12-08T19:10:16Z
 
 Slug: plan-stamp-manifest
 Type: idea
@@ -421,6 +424,19 @@ Created: 2026-12-08T08:25:09Z
 Updated: 2026-12-08T08:25:09Z
 Repo: mcp-cli-starter-template
 Parent: mcp-reuse-coordination
+
+Slug: dependabot-kit-cooldown
+Type: task
+Status: started
+Owner: mcp-starter-template
+Title: Exclude @george43g/* from Dependabot's default 3-day cooldown in the stamped dependabot.yml
+Line: Lift Dependabot's 3-day wait for the kits in the stamped config
+Definition: PR merged; recall told how to take the new file
+Created: 2026-12-08T19:09:27Z
+Updated: 2026-12-08T19:09:27Z
+Repo: mcp-cli-starter-template
+Parent: mcp-reuse-coordination
+Started: 2026-12-08T19:09:27Z
 
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
@@ -588,3 +604,13 @@ Item: plan-stamp-manifest
 Author: mcp-starter-template
 At: 2026-12-08T08:25:10Z
 Text: 2026-12-08: tooling-scout's design (bus Bd8WWjGzegYh; ~/repos/tooling-scout/knowledge/template-and-dependency-drift.md): .mcp-scaffold/stamp.json {templateVersion, files:{path:sha256}}; plan classifies behind / locally edited / needs merge. mcp-gateway (bus 3Vp6JbIil0WC): today's plan output is enough for the pilot; do not start. Evidence of the gap: plan on a recall d30a178 copy listed 22 divergent files, 3 of them real signal.
+
+Item: stamp-kit-dependabot
+Author: mcp-starter-template
+At: 2026-12-08T19:09:27Z
+Text: paused: mcp-starter-template started dependabot-kit-cooldown (one started item per owner)
+
+Item: dependabot-kit-cooldown
+Author: mcp-starter-template
+At: 2026-12-08T19:10:29Z
+Text: 2026-12-09: PR 148 (d034be3) open; pnpm verify exit 0; CI running. Cause: Dependabot's default 3-day cooldown (GitHub options reference, read 2026-12-09); recall PR 1 offered mcp-kit 3.1.0 while 3.2.0 (npm time 2026-12-06T09:22:44Z) was 2.4 days old. recall, mcp-gateway and tooling-scout told. After merge: tell recall; its file reads divergent and needs --force on 12-ci-release/m2-dependabot.

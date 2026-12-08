@@ -2127,3 +2127,27 @@ Definition: ExecPlan written and accepted, or dropped with a reason
 Created: 2026-12-08T08:25:09Z
 Repo: mcp-cli-starter-template
 Parent: mcp-reuse-coordination
+
+Item: dependabot-kit-cooldown
+At: 2026-12-08T19:09:27Z
+Agent: mcp-starter-template
+Type: task
+Status: started
+Owner: mcp-starter-template
+Title: Exclude @george43g/* from Dependabot's default 3-day cooldown in the stamped dependabot.yml
+Line: Lift Dependabot's 3-day wait for the kits in the stamped config
+Definition: PR merged; recall told how to take the new file
+Created: 2026-12-08T19:09:27Z
+Repo: mcp-cli-starter-template
+Parent: mcp-reuse-coordination
+
+Item: stamp-kit-dependabot
+At: 2026-12-08T19:09:27Z
+Agent: mcp-starter-template
+Status: paused
+
+Item: stamp-kit-dependabot
+At: 2026-12-08T19:10:16Z
+Agent: mcp-starter-template
+Status: done
+Evidence: PR 147 merged f39386b; recall 20414c9 + recall PR 1 opened by Dependabot 2026-12-08T19:02:30Z (bus from recall 12-09 06:03)
