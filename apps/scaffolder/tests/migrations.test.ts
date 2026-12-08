@@ -8,7 +8,7 @@
  */
 
 import { existsSync } from "node:fs";
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -28,6 +28,10 @@ import { requireTemplate } from "../src/phases/03-configs/m3-vitest-pkg.js";
 import M2CliArtifacts from "../src/phases/08-app/m2-cli-artifacts.js";
 import M1DocsReadme from "../src/phases/10-docs-readme/m1-docs-readme.js";
 import M1CiRelease from "../src/phases/12-ci-release/m1-ci-release.js";
+import M2Dependabot, {
+  DEPENDABOT_PATH,
+  DEPENDABOT_YML,
+} from "../src/phases/12-ci-release/m2-dependabot.js";
 
 async function makeCtx(
   opts: { name?: string; scope?: string; dryRun?: boolean; force?: boolean } = {},
@@ -281,6 +285,61 @@ describe("02-toolchain/m3-git-init", () => {
     expect(existsSync(join(cwd, ".git"))).toBe(false);
     await new M3GitInit().apply(ctx);
     expect(existsSync(join(cwd, ".git"))).toBe(true);
+  });
+});
+
+describe("12-ci-release/m2-dependabot", () => {
+  it("writes a config scoped to the published kits only", async () => {
+    const { cwd, ctx } = await makeCtx();
+    trashCans.push(cwd);
+
+    const result = await new M2Dependabot().apply(ctx);
+
+    expect(result.filesChanged).toEqual([DEPENDABOT_PATH]);
+    const yml = await readFile(join(cwd, DEPENDABOT_PATH), "utf8");
+    expect(yml).toBe(DEPENDABOT_YML);
+    expect(yml).toContain('package-ecosystem: "npm"');
+    expect(yml).toContain('interval: "weekly"');
+    // Exactly one allow rule: everything outside the kits is left alone.
+    expect(yml.match(/dependency-name:/g)).toHaveLength(1);
+    expect(yml).toContain('- dependency-name: "@george43g/*"');
+  });
+
+  it("keeps the kits' own scope when the repo is scaffolded under another", async () => {
+    // The kits are published under @george43g whatever the generated repo
+    // calls itself. A lib/ file would have had this glob rewritten to
+    // "@acme/*", which matches nothing the repo installs.
+    const { cwd, ctx } = await makeCtx({ scope: "@acme" });
+    trashCans.push(cwd);
+
+    await new M2Dependabot().apply(ctx);
+
+    const yml = await readFile(join(cwd, DEPENDABOT_PATH), "utf8");
+    expect(yml).toContain('"@george43g/*"');
+    expect(yml).not.toContain("@acme");
+  });
+
+  it("is a no-op on a second run", async () => {
+    const { cwd, ctx } = await makeCtx();
+    trashCans.push(cwd);
+
+    await new M2Dependabot().apply(ctx);
+
+    expect(await new M2Dependabot().apply(ctx)).toEqual({ status: "noop" });
+  });
+
+  it("preserves a repo's own dependabot.yml and reports it as divergent", async () => {
+    const { cwd, ctx } = await makeCtx({ force: false });
+    trashCans.push(cwd);
+    const own = "version: 2\nupdates: []\n";
+    await mkdir(join(cwd, ".github"), { recursive: true });
+    await writeFile(join(cwd, DEPENDABOT_PATH), own);
+
+    const result = await new M2Dependabot().apply(ctx);
+
+    expect(result.filesDivergent).toEqual([DEPENDABOT_PATH]);
+    expect(result.filesChanged).toBeUndefined();
+    expect(await readFile(join(cwd, DEPENDABOT_PATH), "utf8")).toBe(own);
   });
 });
 

@@ -211,6 +211,7 @@ Types are hand-mirrored between `packages/shared-types/src/index.ts` (Zod) and `
 - `.github/workflows/ci.yml` — matrix `ubuntu-latest + macos-latest`, runs lint + docs integrity (`pnpm check:docs`) + test-project coverage (`pnpm check:test-projects`) + typecheck + test + test:no-native + build + `pnpm check:usage` (completions/manpage/docs freshness gate) + `npm pack --dry-run` + stress (all 15 assertions).
 - `.github/workflows/release.yml` — semantic-release with `@semantic-release/{commit-analyzer,release-notes-generator,changelog,npm,github,git}`. **Disabled by default** — `on:` trigger is commented. To enable: uncomment + add `NPM_TOKEN` secret. See `docs/RELEASE.md`.
 - `.github/workflows/readme-check.yml` — fails CI if `src/**` changed without a `README.md` update. Bypass with `[skip-readme]` in commit/PR title.
+- `.github/dependabot.yml` — Dependabot opens one grouped pull request a week when a shared kit (`@george43g/*`) has a newer release. No offline check can see that the repo is behind.
 
 ## Cloud-agent (Cursor/Claude/Codex remote) specifics
 
