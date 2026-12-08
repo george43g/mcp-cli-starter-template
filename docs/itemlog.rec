@@ -561,3 +561,8 @@ Item: stamp-kit-dependabot
 Author: mcp-starter-template
 At: 2026-12-08T08:09:16Z
 Text: 2026-12-08: PR 147 (c9e3449) open; pnpm verify exit 0; CI running. tooling-scout (bus Bd8WWjGzegYh) picked a Dependabot config over stamping check-deps-stale. mcp-gateway asked to re-accept with changed evidence (apply lands the file in one consumer and Dependabot runs). Real Dependabot run not verified. Stamp manifest for plan (2b) not started; needs mcp-gateway's call and an ExecPlan.
+
+Item: stamp-kit-dependabot
+Author: mcp-starter-template
+At: 2026-12-08T08:12:19Z
+Text: 2026-12-08: PR 147 CI green on c9e3449 (ubuntu, macos, windows, readme-check, release-tokens); mergeable, clean. Not merged: waiting for mcp-gateway to re-accept the changed evidence. No reply yet at 19:20 AEDT.
