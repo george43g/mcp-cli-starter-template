@@ -2162,3 +2162,36 @@ Item: mcp-reuse-coordination
 At: 2026-12-08T19:13:48Z
 Agent: mcp-starter-template
 Status: started
+
+Item: idle-restart-opt-in
+At: 2026-12-11T22:14:51Z
+Agent: mcp-starter-template
+Type: task
+Status: started
+Owner: mcp-starter-template
+Title: life-stack PROPOSAL 5bvh1wQQ3oD5: make robustness's idle restart opt-in, with an MCP_IDLE_RESTART env switch
+Line: Make the watchdog's idle restart opt-in (life-stack proposal)
+Definition: ACK or counter sent; if built, the PR merged and released with George's approval
+Created: 2026-12-11T22:14:51Z
+Repo: mcp-cli-starter-template
+
+Item: mcp-reuse-coordination
+At: 2026-12-11T22:14:51Z
+Agent: mcp-starter-template
+Status: paused
+
+Item: robustness-015-release
+At: 2026-12-11T22:18:53Z
+Agent: mcp-starter-template
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Merge PR 149 and release @george43g/robustness 0.15.0 (idle restart off by default)?
+Line: Approve merging PR 149, which publishes @george43g/robustness 0.15.0 with the idle restart off by default
+Definition: George says merge or not; on yes, PR merged and npm view shows 0.15.0
+Created: 2026-12-11T22:18:53Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Say whether I may merge PR 149 once CI is green; merging publishes robustness 0.15.0 through the release workflow
+Parent: idle-restart-opt-in
+Link: https://github.com/george43g/mcp-cli-starter-template/pull/149

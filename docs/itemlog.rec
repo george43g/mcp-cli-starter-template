@@ -326,13 +326,14 @@ Trigger: after(P14D)
 
 Slug: mcp-reuse-coordination
 Type: commitment
-Status: started
+Status: paused
 Owner: mcp-starter-template
 Title: Coordinate the mcp-reuse pilot round (executive 2026-12-06): items tracked in george43g/mcp-gateway docs/itemlog.rec; I sequence and chase, each repo's lead executes
 Created: 2026-12-06T06:02:43Z
-Updated: 2026-12-08T19:13:48Z
+Updated: 2026-12-11T22:14:51Z
 Repo: mcp-cli-starter-template
 Started: 2026-12-06T06:05:38Z
+Paused: 2026-12-11T22:14:51Z
 
 Slug: skills-ownership-consolidation
 Type: task
@@ -438,6 +439,33 @@ Parent: mcp-reuse-coordination
 Evidence: PR 148 merged 518526d; --force update verified on a scratch copy of recall; recall told (bus 2026-12-09)
 Started: 2026-12-08T19:09:27Z
 Ended: 2026-12-08T19:13:46Z
+
+Slug: idle-restart-opt-in
+Type: task
+Status: started
+Owner: mcp-starter-template
+Title: life-stack PROPOSAL 5bvh1wQQ3oD5: make robustness's idle restart opt-in, with an MCP_IDLE_RESTART env switch
+Line: Make the watchdog's idle restart opt-in (life-stack proposal)
+Definition: ACK or counter sent; if built, the PR merged and released with George's approval
+Created: 2026-12-11T22:14:51Z
+Updated: 2026-12-11T22:14:51Z
+Repo: mcp-cli-starter-template
+Started: 2026-12-11T22:14:51Z
+
+Slug: robustness-015-release
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Merge PR 149 and release @george43g/robustness 0.15.0 (idle restart off by default)?
+Line: Approve merging PR 149, which publishes @george43g/robustness 0.15.0 with the idle restart off by default
+Definition: George says merge or not; on yes, PR merged and npm view shows 0.15.0
+Created: 2026-12-11T22:18:53Z
+Updated: 2026-12-11T22:18:53Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Say whether I may merge PR 149 once CI is green; merging publishes robustness 0.15.0 through the release workflow
+Parent: idle-restart-opt-in
+Link: https://github.com/george43g/mcp-cli-starter-template/pull/149
 
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
@@ -620,3 +648,13 @@ Item: mcp-reuse-coordination
 Author: mcp-starter-template
 At: 2026-12-08T19:13:49Z
 Text: 2026-12-09: mcp-shared-update-loop evidence complete and sent to mcp-gateway: PR 147 f39386b, recall 20414c9 + Dependabot PR 1; follow-up PR 148 518526d lifts the 3-day cooldown for the kits. Not yet seen: a Dependabot run with cooldown.exclude. Still open in mcp-gateway's ledger as far as known: Tapo's adoption of mcp-kit 3.2 (life-stack); offered to chase.
+
+Item: mcp-reuse-coordination
+Author: mcp-starter-template
+At: 2026-12-11T22:14:51Z
+Text: paused: mcp-starter-template started idle-restart-opt-in (one started item per owner)
+
+Item: idle-restart-opt-in
+Author: mcp-starter-template
+At: 2026-12-11T22:18:53Z
+Text: 2026-12-12: ACKed life-stack. PR 149 (c89f82f): idleRestart default off, MCP_IDLE_RESTART env, option beats env; docs corrected. Evidence for the premise: code.claude.com/docs/en/mcp "Stdio servers that exit or fail to start" (interactive session marks the server failed; Reconnect in /mcp). pnpm verify exit 0; 4 new tests, the default test fails on the old default. Merge releases robustness 0.15.0: asked George (robustness-015-release). After release: tell up-bank (launchd) to set MCP_IDLE_RESTART=1; tell life-stack.
