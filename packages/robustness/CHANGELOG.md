@@ -1,3 +1,10 @@
+# [@george43g/robustness-v0.15.0](https://github.com/george43g/mcp-cli-starter-template/compare/robustness-v0.14.1...robustness-v0.15.0) (2026-12-11)
+
+
+### Features
+
+* **robustness:** make the watchdog's idle restart opt-in, with MCP_IDLE_RESTART ([#149](https://github.com/george43g/mcp-cli-starter-template/issues/149)) ([da91aae](https://github.com/george43g/mcp-cli-starter-template/commit/da91aae6ba8bfc42d6a5cc466e5be868048f3277))
+
 # [@george43g/robustness-v0.14.1](https://github.com/george43g/mcp-cli-starter-template/compare/robustness-v0.14.0...robustness-v0.14.1) (2026-09-01)
 
 
