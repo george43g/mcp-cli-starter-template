@@ -548,6 +548,100 @@ describe("observe-only breach hook", () => {
     controller.reset();
   });
 
+  describe("idle restart is opt-in", () => {
+    const idleController = (idleRestart: boolean | undefined, reasons: string[]) =>
+      createWatchdog({
+        exit: () => {},
+        eventLoopSampleMs: 60_000,
+        memorySampleMs: 60_000,
+        maxRssMb: 1_000_000,
+        ...(idleRestart === undefined ? {} : { idleRestart }),
+        idleRestartAfterMs: 1,
+        idleRestartQuietMs: 1,
+        idleCheckMs: 1_000,
+        onDiagnostic: () => {},
+        onBreach: ({ reason }) => {
+          reasons.push(reason);
+          return "observe";
+        },
+        shutdownController: trackingShutdown(new Set()),
+      });
+
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it("never checks for idleness when neither the option nor the env asks", async () => {
+      // A host-launched stdio server has nothing to restart it: interactive
+      // Claude Code marks it failed. Off unless something opts in.
+      vi.useFakeTimers();
+      vi.stubEnv("MCP_IDLE_RESTART", undefined);
+      const reasons: string[] = [];
+      const controller = idleController(undefined, reasons);
+      controller.install();
+
+      await vi.advanceTimersByTimeAsync(5_000);
+
+      expect(reasons).toEqual([]);
+      expect(controller.readState().killReason).toBeNull();
+      controller.reset();
+    });
+
+    it("turns on from MCP_IDLE_RESTART=1, for a supervised process with no code change", async () => {
+      vi.useFakeTimers();
+      vi.stubEnv("MCP_IDLE_RESTART", "1");
+      const reasons: string[] = [];
+      const controller = idleController(undefined, reasons);
+      controller.install();
+
+      await vi.advanceTimersByTimeAsync(1_000);
+
+      expect(reasons).toEqual(["idle_restart"]);
+      controller.reset();
+    });
+
+    it("lets an explicit option win over the env, so a TUI's false holds", async () => {
+      vi.useFakeTimers();
+      vi.stubEnv("MCP_IDLE_RESTART", "1");
+      const reasons: string[] = [];
+      const controller = idleController(false, reasons);
+      controller.install();
+
+      await vi.advanceTimersByTimeAsync(5_000);
+
+      expect(reasons).toEqual([]);
+      controller.reset();
+    });
+
+    it("reads the switch under a custom envPrefix", async () => {
+      vi.useFakeTimers();
+      vi.stubEnv("MY_TOOL_IDLE_RESTART", "true");
+      const reasons: string[] = [];
+      const controller = createWatchdog({
+        envPrefix: "MY_TOOL",
+        exit: () => {},
+        eventLoopSampleMs: 60_000,
+        memorySampleMs: 60_000,
+        maxRssMb: 1_000_000,
+        idleRestartAfterMs: 1,
+        idleRestartQuietMs: 1,
+        idleCheckMs: 1_000,
+        onDiagnostic: () => {},
+        onBreach: ({ reason }) => {
+          reasons.push(reason);
+          return "observe";
+        },
+        shutdownController: trackingShutdown(new Set()),
+      });
+      controller.install();
+
+      await vi.advanceTimersByTimeAsync(1_000);
+
+      expect(reasons).toEqual(["idle_restart"]);
+      controller.reset();
+    });
+  });
+
   it("lets the verdict differ per breach reason on one controller", async () => {
     vi.useFakeTimers();
     const reasons: string[] = [];

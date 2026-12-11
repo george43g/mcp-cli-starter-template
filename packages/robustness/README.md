@@ -76,7 +76,7 @@ Call `dispose()` on isolated controllers when embedding them in another process
 or when a test finishes. Timers are unreferenced and do not keep the process
 alive.
 
-Two defaults to know:
+Three defaults to know:
 
 - **Diagnostics are never silent.** When `onDiagnostic` is not wired, a default
   sink logs every lifecycle event via the package logger and writes error-level
@@ -88,6 +88,14 @@ Two defaults to know:
   exit code 70), matching Node's own fatal-by-default semantics — which merely
   observing the event would otherwise suppress process-wide. Long-running
   interactive TUIs disable it alongside `exitOnUncaughtException`.
+- **The idle restart is off** (since 0.15.0; it was on before). It kills a
+  healthy process after a long quiet uptime, which helps only where something
+  starts it again: launchd `KeepAlive`, the template's dev proxy. An
+  interactive Claude Code session does not restart an exited stdio server; it
+  marks it failed until someone picks Reconnect in `/mcp`
+  (code.claude.com/docs/en/mcp). Turn it on with `idleRestart: true`, or with
+  `MCP_IDLE_RESTART=1` (any of `1`, `true`, `yes`, `on`) where you cannot
+  change the code. An explicit option wins over the env.
 
 ### Cleanup ordering — register write-once cleanups LAST
 
@@ -562,6 +570,7 @@ With the default `envPrefix: "MCP"`:
 - `MCP_MAX_RSS_MB`
 - `MCP_HEAP_GROWTH_SAMPLES`
 - `MCP_HEAP_GROWTH_MIN_MB`
+- `MCP_IDLE_RESTART` (off unless set; an explicit `idleRestart` wins)
 - `MCP_RESTART_AFTER_MS`
 - `MCP_RESTART_QUIET_MS`
 - `MCP_IDLE_CHECK_MS`

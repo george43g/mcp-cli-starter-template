@@ -141,7 +141,7 @@ Manual retrofit: copy the three packages verbatim (they're small) and the root c
     at least 25MB total growth. Default RSS 1024MB. Env:
     `MCP_MAX_RSS_MB`, `MCP_HEAP_GROWTH_SAMPLES`,
     `MCP_HEAP_GROWTH_MIN_MB`, `MCP_MEMORY_SAMPLE_MS`.
-  - Idle/uptime: uptime > 24h AND no activity for 1h. Env: `MCP_RESTART_AFTER_MS`, `MCP_RESTART_QUIET_MS`, `MCP_IDLE_CHECK_MS`.
+  - Idle/uptime: uptime > 24h AND no activity for 1h. OFF by default since robustness 0.15.0; `MCP_IDLE_RESTART=1` (or `idleRestart: true`) turns it on, only for a server something restarts (dev proxy, launchd). Interactive Claude Code does not restart an exited stdio server. Env: `MCP_IDLE_RESTART`, `MCP_RESTART_AFTER_MS`, `MCP_RESTART_QUIET_MS`, `MCP_IDLE_CHECK_MS`.
   - Writes state to JSON each tick when `MCP_WATCHDOG_STATE_PATH` is set (so external observers can sample without parsing logs).
 - **shutdown.ts** — central cleanup registry. Traps SIGINT, SIGTERM, SIGHUP, SIGQUIT, stdin EOF (MCP host died), parent-PID change (orphan reparenting). 3s safety-net force-exit if cleanup stalls.
 - **with-timeout.ts** — `ToolTimeoutError` + Promise.race + unref'd timer

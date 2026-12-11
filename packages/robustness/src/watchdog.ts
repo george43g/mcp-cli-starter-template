@@ -9,7 +9,7 @@ import { writeFileSync } from "node:fs";
 import { cpus, loadavg } from "node:os";
 import { type IntervalHistogram, monitorEventLoopDelay } from "node:perf_hooks";
 import { getHeapSpaceStatistics, getHeapStatistics } from "node:v8";
-import { normalizeEnvPrefix } from "./env.js";
+import { envBool, normalizeEnvPrefix } from "./env.js";
 import { error, info, warn } from "./logger.js";
 import {
   isShuttingDown,
@@ -102,7 +102,19 @@ export type WatchdogBreachHandler = (breach: WatchdogBreach) => WatchdogBreachVe
 export interface WatchdogOptions {
   /** Environment namespace without trailing underscore. Defaults to MCP. */
   envPrefix?: string;
-  /** Disable for interactive processes that must not restart while in use. */
+  /**
+   * Restart the process after a long uptime with no recent activity (the
+   * `RESTART_AFTER_MS` and `RESTART_QUIET_MS` thresholds). OFF by default since
+   * 0.15.0; `<PREFIX>_IDLE_RESTART=1` turns it on without a code change, and an
+   * explicit option wins over the env.
+   *
+   * Turn it on only where something restarts the process: a supervisor such as
+   * launchd KeepAlive or the dev proxy. An interactive Claude Code session does
+   * not: it marks an exited stdio server as failed until someone picks
+   * Reconnect in `/mcp` (code.claude.com/docs/en/mcp, "Stdio servers that exit
+   * or fail to start"). Until 0.15.0 the default was on, and a server launched
+   * directly by a host lost its tools after a quiet day.
+   */
   idleRestart?: boolean;
   eventLoopSampleMs?: number;
   eventLoopWarnMs?: number;
@@ -304,7 +316,7 @@ function buildConfig(options: WatchdogOptions) {
     ),
     idleCheckMs: numberOption(options.idleCheckMs, "IDLE_CHECK_MS", 10 * 60 * 1_000),
     sleepSkewMultiplier: options.sleepSkewMultiplier ?? 3,
-    idleRestart: options.idleRestart ?? true,
+    idleRestart: options.idleRestart ?? envBool(`${envPrefix}_IDLE_RESTART`, false),
     statePath: options.statePath ?? process.env[`${envPrefix}_WATCHDOG_STATE_PATH`] ?? "",
   };
 }

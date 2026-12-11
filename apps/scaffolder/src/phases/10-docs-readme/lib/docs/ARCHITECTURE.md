@@ -65,7 +65,7 @@ These invariants exist as a comment block in `apps/example-repo-mcp/src/dispatch
 
 ## The robustness harness
 
-Three watchdog monitors fire on unref'd timers and self-kill the process via `shutdown()` if they detect an unrecoverable condition. The MCP host (Cursor / Claude / Warp) respawns a clean instance.
+Three watchdog monitors fire on unref'd timers and self-kill the process via `shutdown()` if they detect an unrecoverable condition. A supervisor (the dev proxy, launchd `KeepAlive`) starts a clean instance. An interactive Claude Code session does not: it marks an exited stdio server as failed until someone picks Reconnect in `/mcp`.
 
 | Monitor | Trigger |
 |---------|---------|
@@ -73,7 +73,7 @@ Three watchdog monitors fire on unref'd timers and self-kill the process via `sh
 | Event-loop lag (sustained) | p99 ≥ `MCP_EVENT_LOOP_SUSTAINED_MS` (default 750ms) for N consecutive samples |
 | Memory (RSS) | RSS ≥ `MCP_MAX_RSS_MB` (default 1024) |
 | Memory (heap leak) | Heap monotonically grew by at least `MCP_HEAP_GROWTH_MIN_MB` (default 25MB) across `MCP_HEAP_GROWTH_SAMPLES` consecutive samples |
-| Idle uptime | uptime > 24h AND no activity for 1h |
+| Idle uptime (off unless `MCP_IDLE_RESTART=1`) | uptime > 24h AND no activity for 1h |
 
 External observers can sample the watchdog state by setting `MCP_WATCHDOG_STATE_PATH` — the watchdog writes a JSON snapshot per event-loop tick. The CI stress harness uses this.
 
