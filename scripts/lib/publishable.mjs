@@ -27,6 +27,10 @@ export const PUBLISHABLE = new Set([
   "packages/mcp-kit",
   // Added 2026-10-07; bootstrapped and wired into release-packages.yml 2026-10-08.
   "packages/keymap",
+  // Added 2026-12-08, moved from life-stack. NOT yet bootstrapped: its release
+  // job and push path go into release-packages.yml after the first manual
+  // publish, the `cli-usage-v0.1.0` tag and the Trusted Publisher exist.
+  "packages/cli-usage",
   // apps/mcpsync was here until 2026-08-22. George decided it MIGRATES WITHOUT
   // PUBLISHING (DEFERRED #10), so it is `private: true` and carries no
   // publishConfig — it leaves as a private tool installed from a local path,
