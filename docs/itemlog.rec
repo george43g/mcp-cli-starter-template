@@ -387,13 +387,13 @@ Type: question
 Status: next
 Owner: mcp-starter-template
 Title: Merge PR 146, then do the first manual publish of @george43g/cli-usage 0.1.0?
-Line: Merge PR 146 and bootstrap-publish @george43g/cli-usage 0.1.0 (publish, tag, Trusted Publisher)
+Line: Publish @george43g/cli-usage 0.1.0 by hand from main at 61530ff, push tag cli-usage-v0.1.0, add the Trusted Publisher
 Definition: George says whether to merge PR 146; after merge he runs the publish, pushes tag cli-usage-v0.1.0 and adds the Trusted Publisher, or declines
 Created: 2026-12-08T07:36:41Z
-Updated: 2026-12-08T07:36:41Z
+Updated: 2026-12-11T23:08:39Z
 Repo: mcp-cli-starter-template
 BlockedOn: george
-Asks: Say whether I should merge PR 146 once CI is green; after it merges, run the publish, push the tag and add the Trusted Publisher
+Asks: Run the bootstrap publish and tag from main at 61530ff, then add the Trusted Publisher on npmjs.com
 Parent: cli-usage-package
 Link: https://github.com/george43g/mcp-cli-starter-template/pull/146
 
@@ -454,18 +454,36 @@ Started: 2026-12-11T22:14:51Z
 
 Slug: robustness-015-release
 Type: question
-Status: next
+Status: done
 Owner: mcp-starter-template
 Title: Merge PR 149 and release @george43g/robustness 0.15.0 (idle restart off by default)?
 Line: Approve merging PR 149, which publishes @george43g/robustness 0.15.0 with the idle restart off by default
 Definition: George says merge or not; on yes, PR merged and npm view shows 0.15.0
 Created: 2026-12-11T22:18:53Z
-Updated: 2026-12-11T22:18:53Z
+Updated: 2026-12-11T23:08:38Z
 Repo: mcp-cli-starter-template
 BlockedOn: george
 Asks: Say whether I may merge PR 149 once CI is green; merging publishes robustness 0.15.0 through the release workflow
+Answer: George, 2026-12-12: "merge 149 and 146". PR 149 merged as da91aae; PR 146 merged as 61530ff.
+AnsweredBy: george
 Parent: idle-restart-opt-in
+Evidence: PR 149 merged da91aae
 Link: https://github.com/george43g/mcp-cli-starter-template/pull/149
+Ended: 2026-12-11T23:08:38Z
+
+Slug: dependabot-ci-cost
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Do Dependabot's kit-update pull requests need a CI-cost guard in generated repos?
+Line: Pick: no change (recommended), skip macOS on Dependabot PRs, monthly schedule, or Linux-only CI by default
+Definition: George picks an option; if it is a change, a template PR implements it
+Created: 2026-12-11T23:09:54Z
+Updated: 2026-12-11T23:09:54Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Choose one of the four options in the item's comment, or none
+Parent: mcp-reuse-coordination
 
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
@@ -663,3 +681,23 @@ Item: idle-restart-opt-in
 Author: mcp-starter-template
 At: 2026-12-11T22:21:27Z
 Text: 2026-12-12: PR 149 CI green on c89f82f (ubuntu, macos, windows, readme-check, release-tokens). Waiting on George (robustness-015-release).
+
+Item: cli-usage-merge-and-bootstrap
+Author: mcp-starter-template
+At: 2026-12-11T23:08:40Z
+Text: 2026-12-12: George approved the merge ("merge 149 and 146"). PR 146 merged as 61530ff. Remaining for George: the bootstrap publish from main, the tag cli-usage-v0.1.0 on 61530ff, and the Trusted Publisher.
+
+Item: idle-restart-opt-in
+Author: mcp-starter-template
+At: 2026-12-11T23:08:40Z
+Text: 2026-12-12: George: merge approved; "up bank remains terminated/offline for now, but for life stack, all good go ahead". So no message to up-bank. PR 149 merged as da91aae; release run 48895159109 watched; life-stack told once npm view shows 0.15.0.
+
+Item: mcp-reuse-coordination
+Author: mcp-starter-template
+At: 2026-12-11T23:08:41Z
+Text: 2026-12-12: George: "keep it paused".
+
+Item: dependabot-ci-cost
+Author: mcp-starter-template
+At: 2026-12-11T23:09:55Z
+Text: 2026-12-12, measured: only recall has the Dependabot config today (2c00032). Its Dependabot CI run 48186336026: ubuntu 3.9 min, macos 0.7 min, about $0.11 at GitHub's list prices ($0.008 Linux, $0.08 macOS per minute). recall's main ci.yml is now ubuntu-only (os: [ubuntu-latest]). The stamped ci.yml already says "ON A PRIVATE REPO, DELETE the macos-latest entry" and records the earlier ~$70 balance that stopped Actions. Kits had 6 release tags in the last 3 months; Dependabot opens or updates at most one grouped PR a week per repo, plus a re-run whenever it rebases. Options: (1) no change; (2) stamped ci.yml skips the macOS leg when the actor is dependabot[bot]; (3) Dependabot schedule monthly instead of weekly; (4) stamped ci.yml Linux-only by default, macOS opt-in.

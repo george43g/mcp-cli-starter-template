@@ -2195,3 +2195,32 @@ BlockedOn: george
 Asks: Say whether I may merge PR 149 once CI is green; merging publishes robustness 0.15.0 through the release workflow
 Parent: idle-restart-opt-in
 Link: https://github.com/george43g/mcp-cli-starter-template/pull/149
+
+Item: robustness-015-release
+At: 2026-12-11T23:08:38Z
+Agent: mcp-starter-template
+Status: done
+Answer: George, 2026-12-12: "merge 149 and 146". PR 149 merged as da91aae; PR 146 merged as 61530ff.
+AnsweredBy: george
+Evidence: PR 149 merged da91aae
+
+Item: cli-usage-merge-and-bootstrap
+At: 2026-12-11T23:08:39Z
+Agent: mcp-starter-template
+Line: Publish @george43g/cli-usage 0.1.0 by hand from main at 61530ff, push tag cli-usage-v0.1.0, add the Trusted Publisher
+Asks: Run the bootstrap publish and tag from main at 61530ff, then add the Trusted Publisher on npmjs.com
+
+Item: dependabot-ci-cost
+At: 2026-12-11T23:09:54Z
+Agent: mcp-starter-template
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Do Dependabot's kit-update pull requests need a CI-cost guard in generated repos?
+Line: Pick: no change (recommended), skip macOS on Dependabot PRs, monthly schedule, or Linux-only CI by default
+Definition: George picks an option; if it is a change, a template PR implements it
+Created: 2026-12-11T23:09:54Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Choose one of the four options in the item's comment, or none
+Parent: mcp-reuse-coordination
