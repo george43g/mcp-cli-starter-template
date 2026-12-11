@@ -2224,3 +2224,9 @@ Repo: mcp-cli-starter-template
 BlockedOn: george
 Asks: Choose one of the four options in the item's comment, or none
 Parent: mcp-reuse-coordination
+
+Item: idle-restart-opt-in
+At: 2026-12-11T23:32:56Z
+Agent: mcp-starter-template
+Status: done
+Evidence: robustness 0.15.0 on npm (npm view, 2026-12-12); release f83f2b8; life-stack told

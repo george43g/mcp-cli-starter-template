@@ -442,15 +442,17 @@ Ended: 2026-12-08T19:13:46Z
 
 Slug: idle-restart-opt-in
 Type: task
-Status: started
+Status: done
 Owner: mcp-starter-template
 Title: life-stack PROPOSAL 5bvh1wQQ3oD5: make robustness's idle restart opt-in, with an MCP_IDLE_RESTART env switch
 Line: Make the watchdog's idle restart opt-in (life-stack proposal)
 Definition: ACK or counter sent; if built, the PR merged and released with George's approval
 Created: 2026-12-11T22:14:51Z
-Updated: 2026-12-11T22:14:51Z
+Updated: 2026-12-11T23:32:56Z
 Repo: mcp-cli-starter-template
+Evidence: robustness 0.15.0 on npm (npm view, 2026-12-12); release f83f2b8; life-stack told
 Started: 2026-12-11T22:14:51Z
+Ended: 2026-12-11T23:32:56Z
 
 Slug: robustness-015-release
 Type: question
@@ -701,3 +703,8 @@ Item: dependabot-ci-cost
 Author: mcp-starter-template
 At: 2026-12-11T23:09:55Z
 Text: 2026-12-12, measured: only recall has the Dependabot config today (2c00032). Its Dependabot CI run 48186336026: ubuntu 3.9 min, macos 0.7 min, about $0.11 at GitHub's list prices ($0.008 Linux, $0.08 macOS per minute). recall's main ci.yml is now ubuntu-only (os: [ubuntu-latest]). The stamped ci.yml already says "ON A PRIVATE REPO, DELETE the macos-latest entry" and records the earlier ~$70 balance that stopped Actions. Kits had 6 release tags in the last 3 months; Dependabot opens or updates at most one grouped PR a week per repo, plus a re-run whenever it rebases. Options: (1) no change; (2) stamped ci.yml skips the macOS leg when the actor is dependabot[bot]; (3) Dependabot schedule monthly instead of weekly; (4) stamped ci.yml Linux-only by default, macOS opt-in.
+
+Item: cli-usage-package
+Author: mcp-starter-template
+At: 2026-12-11T23:32:58Z
+Text: 2026-12-12 trap: the release run for da91aae published nothing ("The local branch main is behind the remote one") because PR 146 merged and a ledger commit landed mid-run; 146's push did not trigger a release run. Fixed by dispatching release-packages.yml on main (run 48896834544). Next time: let a release run finish before pushing to main.
