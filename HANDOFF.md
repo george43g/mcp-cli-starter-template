@@ -2742,7 +2742,7 @@ Nothing needs George. One pull request is open, PR 150 (the cli-usage release jo
 
 ### Now
 
-- 2026-12-13T18:09Z 2026-12-14: PR 150 merged as c2d49cd, its worktree removed, cli-usage-package closed; nothing is running. Next action: rename-g-agent-skills-refs, before 2026-12-17.
+- 2026-12-13T19:26Z PR 151 (f8f9d69) finished the rename and both skills items. Live work: docs/plans/2026-12-mcp-packaging.md, waiting on George (mcp-packaging-go). On a go: guidance page in mcp-starter-architect, then mcp-kit 4.0 on MCP SDK v2; ask before publishing.
 
 ### Constraints
 - George, 2026-12-12: "mcp-reuse-coordination: keep it paused".
