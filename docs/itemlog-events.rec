@@ -2247,3 +2247,39 @@ Line: Repos still on robustness below 0.15.0 keep the idle restart
 Definition: each listed repo's lockfile has robustness 0.15.0 or later, or its lead declined
 Created: 2026-12-13T16:39:53Z
 Repo: mcp-cli-starter-template
+
+Item: dependabot-ci-cost
+At: 2026-12-13T17:19:01Z
+Agent: mcp-starter-template
+Status: done
+Answer: George, 2026-12-14: "dependabot-ci-cost: no change."
+AnsweredBy: george
+Evidence: no change made
+
+Item: cli-usage-merge-and-bootstrap
+At: 2026-12-13T17:21:08Z
+Agent: mcp-starter-template
+Status: done
+Answer: George, 2026-12-14: ran the publish and npm trust commands: "it seems to have all worked without issue".
+AnsweredBy: george
+Evidence: npm view @george43g/cli-usage version = 0.1.0; trust 82eee916 for release-packages.yml; tag cli-usage-v0.1.0 on 61530ff
+
+Item: gh-workflow-scope
+At: 2026-12-13T17:21:10Z
+Agent: mcp-starter-template
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Give this Mac's GitHub CLI login the workflow scope?
+Line: Run: gh auth refresh -h github.com -s workflow (GitHub refuses my push of the cli-usage release job without it)
+Definition: branch ci/cli-usage-release is on GitHub, or George chose another route
+Created: 2026-12-13T17:21:10Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Run gh auth refresh -h github.com -s workflow, or say you would rather push the branch another way
+Parent: cli-usage-package
+
+Item: cli-usage-package
+At: 2026-12-13T17:21:12Z
+Agent: mcp-starter-template
+Status: paused
