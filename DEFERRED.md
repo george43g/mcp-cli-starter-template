@@ -3865,6 +3865,12 @@ legitimately (browser-tab's caveat, recorded in the script header).
 
 ## 49. Stamped agent skills fork on landing — all four downstream copies have drifted
 
+**Status**: ✅ **RESOLVED 2026-12-14.** George approved "reference beats copy" on
+2026-12-08 (via fleet-stack, on tooling-scout's verdict). The scaffolder stamps
+only the tool's own skill; `mcp-tool-author` and the security half of
+`pr-review-sop` are references of `mcp-starter-architect`. Phase 11 reports
+copies that older repos still carry. The original entry follows.
+
 **What:** the scaffolder stamps `.claude/skills/{mcp-tool-author,pr-review-sop}`
 into generated repos (via `11-agent-files/lib`). dotfiles' 2026-09-03 machine
 survey found all four downstream copies (both skills × browser-tab-mcp,

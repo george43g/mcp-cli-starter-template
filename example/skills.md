@@ -1,19 +1,24 @@
 # Skills index
 
-Every repo skill lives in `.agents/skills/<name>/` (read by Codex, opencode and
-Cursor). Claude Code reads `.claude/skills/<name>`, a tracked relative symlink
-to the same directory. Add or rename a skill, then run
-`link-repo-skills --apply` and commit both paths; `pnpm check:skills` fails on
-a missing or wrong link.
+Every repo skill's source lives in `skills/<name>/`. `.agents/skills/<name>`
+(Codex, opencode and Cursor) and `.claude/skills/<name>` (Claude Code) are
+tracked relative symlinks to it. After adding a skill, run
+`link-repo-skills --install <name>` and commit all three paths;
+`pnpm check:skills` fails on a missing or wrong link.
 
-Canonical agent skill: [`.agents/skills/example/SKILL.md`](.agents/skills/example/SKILL.md).
+This repo's own skill: [`skills/example/SKILL.md`](skills/example/SKILL.md).
 
-Portable workspace skills:
+Guidance shared by every repo built from this template is not copied here. It
+lives in the template repo, and each piece installs on its own:
 
-- [`cli-artifacts`](.agents/skills/cli-artifacts/SKILL.md) — keep CLI help docs, completions, and manpages synchronized, including when the MCP app is removed
-- [`workspace-scaffolding`](.agents/skills/workspace-scaffolding/SKILL.md) — choose and integrate official native generators for new leaf workspaces
+- [Adding an MCP tool](https://github.com/george43g/mcp-cli-starter-template/blob/main/skills/mcp-starter-architect/references/adding-a-tool.md) and the
+  [pull-request security checklist](https://github.com/george43g/mcp-cli-starter-template/blob/main/skills/mcp-starter-architect/references/pr-security-checklist.md)
+  are references of the `mcp-starter-architect` skill.
+- `cli-artifacts` keeps CLI help docs, completions and manpages in step,
+  including when the MCP app is removed.
+- `workspace-scaffolding` helps choose an official generator for a new
+  workspace package.
 
-Topic skills:
-
-- [`mcp-tool-author`](.agents/skills/mcp-tool-author/SKILL.md) — checklist for adding new MCP tools
-- [`pr-review-sop`](.agents/skills/pr-review-sop/SKILL.md) — security + quality SOP for PR review
+```bash
+npx skills add george43g/mcp-cli-starter-template --skill <name>
+```

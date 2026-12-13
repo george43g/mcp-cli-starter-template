@@ -34,9 +34,9 @@ fails CI when canonical and `lib/` diverge.
 | [`docs/plans/README.md`](docs/plans/README.md) | ExecPlan convention for multi-hour or risky work |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | The generated tool's four surfaces |
 | [`docs/scaffolder-cli/retrofit-findings.md`](docs/scaffolder-cli/retrofit-findings.md) | Retrofit safety invariants: preserve these |
-| [`skills/mcp-starter-architect/SKILL.md`](skills/mcp-starter-architect/SKILL.md) | Before retrofitting a real MCP server. Registered in g-agent-skills `external.conf`; dotfiles `make install` runs `link-skills`. Renaming or moving this directory breaks every session; coordinate with g-agent-skills before the move. Content edits need nothing |
-| [`skills/local-bin-wiring/SKILL.md`](skills/local-bin-wiring/SKILL.md) | Before adding a local bin, an MCP stdio command, or a bundled runtime. Same `external.conf` registration once the row lands. Do not move the directory after that |
-| [`skills.md`](skills.md) | Repo skills (`cli-artifacts`, `workspace-scaffolding`, `mcp-tool-author`, `pr-review-sop`, …), installed in `.agents/skills/` and `.claude/skills/` |
+| [`skills/mcp-starter-architect/SKILL.md`](skills/mcp-starter-architect/SKILL.md) | Before retrofitting a real MCP server. Registered in fleet-stack `external.conf`; dotfiles `make install` runs `link-skills`. Renaming or moving this directory breaks every session; coordinate with fleet-stack before the move. Content edits need nothing |
+| [`skills/local-bin-wiring/SKILL.md`](skills/local-bin-wiring/SKILL.md) | Before adding a local bin, an MCP stdio command, or a bundled runtime. Same `external.conf` registration; do not move the directory |
+| [`skills.md`](skills.md) | Index of repo skills, and the generated repos' template for it. Reviewing a PR: use `spec-standards-review` with [`pr-security-checklist.md`](skills/mcp-starter-architect/references/pr-security-checklist.md); adding a tool: [`adding-a-tool.md`](skills/mcp-starter-architect/references/adding-a-tool.md) |
 
 ## Stack
 
@@ -113,7 +113,7 @@ Reasons and incidents: [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) and
 - **You work FOR the consuming agents.** A consumer's kit request is a work order. Decline only when it would concretely break another consumer, and say what would have to change. Verify their premise against the source; prefer additive, optional shapes. **Publishing still needs the user's own approval**; a relayed "George says" is not approval.
 - **Never hand-carry a version number to a consumer; cite `npm view`.**
 - **Shared-tool-config packages (`tsconfig`, `vitest-config`, `biome-config`) are NEVER published.** They stay `private: true`; `scripts/check-publishable-manifests.mjs` enforces it.
-- **A skill's source lives in `skills/<name>/`**; `.agents/skills/<name>` and `.claude/skills/<name>` are relative links to it (the install), made with `link-repo-skills --install <name>`. Six older skills still sit in `.agents/skills/` as real directories, because the scaffolder stamps that layout and `skills.md` is the generated repos' template; they move with the scaffolder (ledger `skills-source-layout`). A skill other repos need is also registered with one row in g-agent-skills `external.conf`. Do not move `skills/mcp-starter-architect/` or `skills/local-bin-wiring/` after that row exists.
+- **A skill's source lives in `skills/<name>/`**; `.agents/skills/<name>` and `.claude/skills/<name>` are relative links to it (the install), made with `link-repo-skills --install <name>`. The scaffolder stamps only the generated tool's own skill; never stamp a generic one. A skill other repos need is also registered with one row in fleet-stack `external.conf`. Do not move `skills/mcp-starter-architect/` or `skills/local-bin-wiring/`.
 - **Keep every AGENTS.md chain ≤ 28,000 B** (Codex truncates at 32,768). Move rationale out, not rules.
 
 ## Validation & CI

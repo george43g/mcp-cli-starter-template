@@ -89,12 +89,10 @@ Per-app:
 - `pnpm --filter @george43g/example-repo-mcp tui` — launch the Ink TUI
 - `pnpm --filter @george43g/example-repo-mcp doctor` — preflight checks (Node version, deps, native module, env)
 
-Portable repo skills:
+Skills ([`skills.md`](skills.md) is the index; a skill's source lives in `skills/<name>/`):
 
-- `.agents/skills/cli-artifacts/SKILL.md` keeps the CLI artifact pipeline usable if
-  this MCP app is renamed, replaced, or removed.
-- `.agents/skills/workspace-scaffolding/SKILL.md` explains when to use an official
-  native generator for a new leaf workspace and when to keep the repo template.
+- **Adding or changing an MCP tool**: follow [adding-a-tool.md](https://github.com/george43g/mcp-cli-starter-template/blob/main/skills/mcp-starter-architect/references/adding-a-tool.md).
+- **Reviewing a pull request**: apply [pr-security-checklist.md](https://github.com/george43g/mcp-cli-starter-template/blob/main/skills/mcp-starter-architect/references/pr-security-checklist.md) as this repo's documented standard. Any failed check blocks the merge.
 
 ## Env layout (Vite-style precedence)
 

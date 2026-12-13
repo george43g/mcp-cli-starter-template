@@ -23,7 +23,7 @@
 
 import { exec as execCallback } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readFile, rename, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -171,19 +171,30 @@ async function renamePlaceholderPaths(name) {
   const candidates = [
     [join(REPO_ROOT, "apps", APP_NAME_PLACEHOLDER), join(REPO_ROOT, "apps", name)],
     [
-      join(REPO_ROOT, ".agents", "skills", `${NAME_PLACEHOLDER}-dev`),
-      join(REPO_ROOT, ".agents", "skills", `${name}-dev`),
-    ],
-    [
       join(REPO_ROOT, ".cursor", "rules", `${NAME_PLACEHOLDER}.mdc`),
       join(REPO_ROOT, ".cursor", "rules", `${name}.mdc`),
     ],
     [join(REPO_ROOT, "skills", NAME_PLACEHOLDER), join(REPO_ROOT, "skills", name)],
+    [
+      join(REPO_ROOT, "skills", `${NAME_PLACEHOLDER}-dev`),
+      join(REPO_ROOT, "skills", `${name}-dev`),
+    ],
   ];
   for (const [from, to] of candidates) {
     if (!existsSync(from)) continue;
     await mkdir(dirname(to), { recursive: true });
     await rename(from, to);
+  }
+  // Each skill is linked from both install trees by name, so its links move too.
+  for (const tree of [".agents", ".claude"]) {
+    for (const suffix of ["", "-dev"]) {
+      const link = join(REPO_ROOT, tree, "skills", `${NAME_PLACEHOLDER}${suffix}`);
+      const renamed = `${name}${suffix}`;
+      // A dangling link is the expected state here (its source just moved).
+      if (!(await lstat(link).catch(() => null))) continue;
+      await rm(link);
+      await symlink(`../../skills/${renamed}`, join(dirname(link), renamed), "dir");
+    }
   }
 }
 

@@ -10,7 +10,7 @@ metadata:
 
 One entry point for humans and machines: a repo `bin/` symlink to a zsh wrapper that `exec`s the runtime. The layers compose. They are not alternatives.
 
-Checked before writing this, 2026-10-20: `cli-convention` already places a typed tool on PATH via a committed `bin/` symlink and `shell/.zshenv`. life-stack `scripts/check-harness.mjs` already fails a dangling or non-relative `bin/` link. `g-agent-skills/external.conf` plus `link-skills` already symlinks a tool-owned skill into the global stores, and dotfiles `make install` calls that linker. MCPB already ships a Node runtime inside Claude for macOS and Windows plugin bundles. None of those state the argv, cwd, or stdout rules below, so this skill is the missing layer, not a second linker.
+Checked before writing this, 2026-10-20: `cli-convention` already places a typed tool on PATH via a committed `bin/` symlink and `shell/.zshenv`. life-stack `scripts/check-harness.mjs` already fails a dangling or non-relative `bin/` link. `fleet-stack/external.conf` plus `link-skills` already symlinks a tool-owned skill into the global stores, and dotfiles `make install` calls that linker. MCPB already ships a Node runtime inside Claude for macOS and Windows plugin bundles. None of those state the argv, cwd, or stdout rules below, so this skill is the missing layer, not a second linker.
 
 Evidence is Research Nerd, 2026-10-20, Linux x86_64. macOS `env -S`, `readlink -f`, and Gatekeeper on a copied Node were not tested. Where this file and that note disagree, re-measure before changing the rule.
 
@@ -78,17 +78,11 @@ Someone who rarely updates does not get a symlink to a git HEAD. They get a vers
 
 ## Global skill link
 
-This skill stays in this repo at `skills/local-bin-wiring/`. The owning agent edits it here. g-agent-skills does not get a copy.
+This skill stays in this repo at `skills/local-bin-wiring/`. The owning agent edits it here. fleet-stack does not get a copy.
 
-The global symlink is one row in `g-agent-skills/external.conf`. `link-skills` points `~/.agents/skills/local-bin-wiring` and `~/.claude/skills/local-bin-wiring` at this directory. Dotfiles `make install` runs that linker. `mappings.conf` does not list skills.
+The global symlink is one row in `fleet-stack/external.conf`. `link-skills` points `~/.agents/skills/local-bin-wiring` and `~/.claude/skills/local-bin-wiring` at this directory. Dotfiles `make install` runs that linker. `mappings.conf` does not list skills.
 
-After this directory is on `main`, the row to add there is:
-
-```text
-mcp-cli-starter-template/skills/local-bin-wiring | launch wrapper and argv-safe local bin wiring; skill stays in this repo
-```
-
-Do not rename or move this directory after that row exists. The link is the path.
+Do not rename or move this directory. The row names this path, so a move breaks the link on every host.
 
 ## Production
 
@@ -99,4 +93,4 @@ Bundling a runtime, MCPB, Bun, and a public HTTP install are in [PRODUCTION.md](
 - Do not use `pnpm start`, `npm start`, an alias, or `mise run` as the MCP command or the PATH entry.
 - Do not `console.log` from the wrapper or from anything it execs before the server speaks MCP.
 - Do not bundle a second Node or Bun for a checkout tool. The conditions that would change that are in PRODUCTION.md.
-- Do not copy this skill into `g-agent-skills/skills/`.
+- Do not copy this skill into `fleet-stack/skills/`.

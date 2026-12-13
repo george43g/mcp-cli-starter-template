@@ -8,7 +8,7 @@ import { CHAIN_BUDGET_BYTES, checkAgentsChains, describeChains } from "./lib/age
 
 /**
  * Fixture git repos, one per case. The selection cases are lifted from the
- * shared checker's pinned tests (g-agent-skills,
+ * shared checker's pinned tests (fleet-stack,
  * skills/harness-engineering/tests/test_check_instruction_chain.py) so the two
  * implementations agree: override precedence, whitespace-only shadowing,
  * tracked-only, symlinks counted at their target's size with no dedup, and a

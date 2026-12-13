@@ -73,7 +73,7 @@ same set on ubuntu + macos):
 1. **Trim.** Delete surfaces you won't ship — each is self-contained (see
    [ARCHITECTURE.md](ARCHITECTURE.md)).
 2. **Add your first tool.** Follow
-   [`.agents/skills/mcp-tool-author/SKILL.md`](../.agents/skills/mcp-tool-author/SKILL.md):
+   [the add-a-tool checklist](https://github.com/george43g/mcp-cli-starter-template/blob/main/skills/mcp-starter-architect/references/adding-a-tool.md):
    define the Zod schema, register it, wire its timeout, add a stress case.
 3. **Rename if needed.** The bin/scope are already `example-repo` / `@george43g`;
    adjust further in `package.json` and the workspace.

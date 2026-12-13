@@ -4,10 +4,10 @@
  * Repo-skill layout gate: `link-repo-skills --check` over each directory given
  * (default: the repo root).
  *
- * Every repo skill lives in `.agents/skills/<name>/`, which Codex, opencode and
- * Cursor read, with a tracked relative symlink `.claude/skills/<name>` →
- * `../../.agents/skills/<name>`, because Claude Code reads only
- * `.claude/skills`. The checker ships with the `repo-scoped-skills` skill
+ * Every repo skill's source lives in `skills/<name>/`, with a tracked relative
+ * symlink to it in `.agents/skills/` (Codex, opencode and Cursor) and one in
+ * `.claude/skills/` (Claude Code). The checker ships with the
+ * `repo-scoped-skills` skill
  * (installed at ~/.agents/skills/repo-scoped-skills), not in this repo, so the
  * rule changes in one place.
  *
@@ -55,7 +55,7 @@ for (const dir of dirs.length > 0 ? dirs : ["."]) {
 
 if (failed > 0) {
   console.error(
-    "\ncheck:skills failed. Fix: link-repo-skills --apply <dir>, then git add .agents/skills .claude/skills.",
+    "\ncheck:skills failed. Fix: link-repo-skills --apply <dir>, then git add skills .agents/skills .claude/skills.",
   );
   process.exit(1);
 }

@@ -63,22 +63,30 @@ See [RELEASE.md](RELEASE.md#what-is-never-published). `tsconfig`,
 `scripts/check-publishable-manifests.mjs` lists the publishable set and fails
 if any other package declares `publishConfig.access: "public"`.
 
-## Repo skills: `.agents/skills` plus one `.claude/skills` link each
+## Repo skills: source in `skills/`, one link per install tree
 
-Codex, opencode and Cursor read `.agents/skills/`, and Claude Code reads only
-`.claude/skills/`. So each skill's content lives once in
-`.agents/skills/<name>/`, and `.claude/skills/<name>` is a tracked relative
-symlink to it. Never link the whole `.claude/skills` directory: anything that
-writes into it would then write into `.agents/skills`. The scaffolder creates
-the same links in generated repos at stamp time, because `lib/` cannot carry a
-symlink (build-templates and the golden test walk regular files only).
+A skill's source lives once in `skills/<name>/`, where `npx skills add` and the
+fleet's tools look. Codex, opencode and Cursor read `.agents/skills/<name>`, and
+Claude Code reads only `.claude/skills/<name>`; both are tracked relative
+symlinks to the source, made with `link-repo-skills --install <name>`. Never
+link a whole install directory: anything that writes into it would then write
+into the source. The scaffolder creates the same links in generated repos at
+stamp time, because `lib/` cannot carry a symlink (build-templates and the
+golden test walk regular files only). Until 2026-12-14 the source sat in
+`.agents/skills/`.
 
-`skills/mcp-starter-architect/` is the one exception and stays where it is.
-dotfiles links that path machine-wide (`~/.claude/skills/` and
-`~/.agents/skills/`, George 2026-09-03, via g-agent-skills `external.conf`), so
-moving it breaks every session on the machine. Because it is linked
-machine-wide, every tool already sees it, and adding a repo copy would make it
-appear twice.
+**Generated repos get one skill, the tool's own.** Four generic skills were
+copied in as well until 2026-12-14, and every copy drifted from the template
+(DEFERRED #49). `mcp-tool-author` and the security half of `pr-review-sop` are
+now references of `mcp-starter-architect`; the review process itself is the
+fleet's `spec-standards-review` skill. George approved this on 2026-12-08, via
+fleet-stack.
+
+`skills/mcp-starter-architect/` and `skills/local-bin-wiring/` have no links in
+this repo. They are linked machine-wide (`~/.claude/skills/` and
+`~/.agents/skills/`, George 2026-09-03 and 2026-11-30, via fleet-stack
+`external.conf`), so a repo link would make each appear twice, and moving
+either breaks it in every session on the machine.
 
 ## MCP config: `.mcp.json` is canonical
 

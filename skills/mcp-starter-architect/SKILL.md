@@ -1,6 +1,6 @@
 ---
 name: mcp-starter-architect
-description: Use when scaffolding a new MCP+CLI+TUI tool from scratch, or when retrofitting an existing MCP server to match production-grade patterns. Covers the full 12-phase scaffolder rule-set (toolchain, robustness, dispatcher invariants, watchdog, MCP guardrails, native acceleration, docs, CI, release flow) with manual application steps per rule.
+description: Use when scaffolding a new MCP+CLI+TUI tool from scratch, when retrofitting an existing MCP server to match production-grade patterns, when adding or changing an MCP tool in a repo generated from mcp-cli-starter-template, or when reviewing a pull request to one for security. Covers the full 12-phase scaffolder rule-set (toolchain, robustness, dispatcher invariants, watchdog, MCP guardrails, native acceleration, docs, CI, release flow) with manual application steps per rule.
 metadata:
   owner: mcp-starter-template
   origin: fleet
@@ -20,7 +20,7 @@ For an automated version of the same work, run `mcp-scaffold init <dir>` or `mcp
 - Greenfield: user says "scaffold a new MCP tool" / "set up an MCP server from scratch" / asks for a Turborepo + Node MCP starter
 - Retrofit: user says "make my MCP server production-grade" / "add watchdog/logger/sanitization to my tool" / "apply these patterns to existing repo"
 - Audit: user wants to know which production-grade patterns their MCP server is missing
-- Skip if: user is just adding a single tool to an existing MCP server (use `mcp-tool-author` instead) or doing routine debugging
+- Skip if: user is just adding a single tool to an existing MCP server (read only [references/adding-a-tool.md](references/adding-a-tool.md)), reviewing a pull request (read only [references/pr-security-checklist.md](references/pr-security-checklist.md)) or doing routine debugging
 
 ---
 
@@ -53,9 +53,9 @@ example-repo/                           # the cloned tool, one git repo
 │   ├── biome-config/               # single biome.json source
 │   └── vitest-config/              # shared preset
 ├── docs/                           # Mintlify config + MDX + reference markdown
-├── .agents/skills/                 # every repo skill: example-repo (rewritten by AI),
-│                                   #   cli-artifacts, workspace-scaffolding, mcp-tool-author, pr-review-sop
-├── .claude/skills/<name>           # relative symlink per skill → ../../.agents/skills/<name>
+├── skills/example-repo/            # the tool's own skill, rewritten by AI; every repo skill's source goes here
+├── .agents/skills/<name>           # relative symlink per skill → ../../skills/<name>
+├── .claude/skills/<name>           # the same, for Claude Code
 ├── .github/workflows/              # ci + release (disabled) + readme-check + screenshots
 ├── .mcp.json / opencode.json / .cursor/mcp.json   # dev MCP proxy entries
 ├── AGENTS.md                       # canonical agent guide
@@ -246,11 +246,9 @@ Manual retrofit: even if you don't adopt Mintlify, the **public-style README** w
 - `.mcp.json`, `opencode.json`, `.cursor/mcp.json`, `.codex/config.toml` — dev MCP proxy entries using **relative paths** (the static template lesson: absolute paths break when the repo gets cloned to a new location).
 - `.cursor/rules/example-repo.mdc` — Cursor rules file pointing at AGENTS.md.
 - `.claude/settings.local.json` — permissions allowlist for read-only Bash + pnpm/git/gh + Context7 MCP + the dev MCP server.
-- `.agents/skills/mcp-tool-author/SKILL.md` — checklist for adding a new MCP tool (8 steps).
-- `.agents/skills/pr-review-sop/SKILL.md` — PR review SOP (security audit, CI checks, conventional commits).
-- `.agents/skills/example-repo/SKILL.md` — project-specific skill scaffold with top-comment instructions for the AI to rewrite once the tool exists.
-- `.agents/skills/{cli-artifacts,workspace-scaffolding}/` — portable workspace skills.
-- `.claude/skills/<name>` — one relative symlink per skill, `../../.agents/skills/<name>`, created at stamp time (Claude Code reads only `.claude/skills`; Codex, opencode and Cursor read `.agents/skills`). In an existing repo a skill still at a legacy path (`.claude/skills/<name>/` real directory, or `skills/<name>/`) is left in place and reported; move it with `git mv` and run `link-repo-skills --apply`.
+- `skills/example-repo/SKILL.md` — the tool's own skill: a scaffold with top-comment instructions for the AI to rewrite once the tool exists.
+- `.agents/skills/<name>` and `.claude/skills/<name>` — one relative symlink each, `../../skills/<name>`, created at stamp time (Claude Code reads only `.claude/skills`; Codex, opencode and Cursor read `.agents/skills`). In an existing repo a skill that is still a real directory in either tree is left in place and reported; `link-repo-skills --migrate` moves it.
+- No generic skill is copied in. Until 2026-12-14 four were, and every copy drifted. The tool checklist and the PR checks are now this skill's [references](references/adding-a-tool.md); `cli-artifacts` and `workspace-scaffolding` install on demand with `npx skills add george43g/mcp-cli-starter-template --skill <name>`.
 - `skills.md` — root index.
 - `.github/PULL_REQUEST_TEMPLATE.md` + `.github/ISSUE_TEMPLATE/{bug,feature}.md`.
 
@@ -438,8 +436,7 @@ If you're retrofitting BY HAND (not via the scaffolder), apply rules in this ord
 
 ## What this skill is NOT for
 
-- **Adding a single tool to an existing MCP server**: use `mcp-tool-author` (lives in `.agents/skills/mcp-tool-author/SKILL.md`).
-- **Reviewing PRs**: use `pr-review-sop`.
+- **The process of reviewing a PR**: use `spec-standards-review`. The MCP-specific checks it should apply are in [references/pr-security-checklist.md](references/pr-security-checklist.md).
 - **Routine debugging** of a tool that's already production-grade.
 
 ---

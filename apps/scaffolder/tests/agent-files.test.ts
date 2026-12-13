@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import {
   mkdir,
   mkdtemp,
+  readdir,
   readFile,
   readlink,
   realpath,
@@ -25,15 +26,17 @@ import { drawRecap } from "../src/ui/recap.js";
 const cleanup: string[] = [];
 
 /**
- * A skill link's target with `/` on every OS, after proving it resolves to the
- * skill directory. Node stores a relative Windows link target with `\`, so the
- * raw readlink is `..\..\.agents\skills\<name>` there (the fs helper's own
- * "already correct" comparison is separator-blind for the same reason).
+ * Both install links resolve to `skills/<name>/` and are relative. Node stores a
+ * relative Windows link target with `\`, so the raw readlink is
+ * `..\..\skills\<name>` there (the fs helper's own "already correct" comparison
+ * is separator-blind for the same reason).
  */
-async function skillLink(cwd: string, name: string): Promise<string> {
-  const link = join(cwd, ".claude/skills", name);
-  expect(await realpath(link)).toBe(await realpath(join(cwd, ".agents/skills", name)));
-  return (await readlink(link)).replace(/\\/g, "/");
+async function expectSkillLinked(cwd: string, name: string): Promise<void> {
+  for (const tree of [".agents/skills", ".claude/skills"]) {
+    const link = join(cwd, tree, name);
+    expect(await realpath(link)).toBe(await realpath(join(cwd, "skills", name)));
+    expect((await readlink(link)).replace(/\\/g, "/")).toBe(`../../skills/${name}`);
+  }
 }
 
 async function fixture(
@@ -98,9 +101,8 @@ describe("11-agent-files target-aware output", () => {
     expect(agents).toContain("`npm run test`");
     expect(agents).toContain("`node --test`");
     expect(agents).not.toMatch(/mcp-starter|Turborepo/);
-    expect(existsSync(join(cwd, ".agents/skills/openwrt-mcp/SKILL.md"))).toBe(true);
-    expect(await skillLink(cwd, "openwrt-mcp")).toBe("../../.agents/skills/openwrt-mcp");
-    expect(existsSync(join(cwd, "skills"))).toBe(false);
+    expect(existsSync(join(cwd, "skills/openwrt-mcp/SKILL.md"))).toBe(true);
+    await expectSkillLinked(cwd, "openwrt-mcp");
     expect(existsSync(join(cwd, ".cursor/rules/openwrt-mcp.mdc"))).toBe(true);
     expect(await readlink(join(cwd, "CLAUDE.md"))).toBe("AGENTS.md");
     // Cursor reads AGENTS.md + .cursor/rules/*.mdc; the legacy .cursorrules
@@ -126,48 +128,63 @@ describe("11-agent-files target-aware output", () => {
     // The cloud-agent dev skill is this repo's own, never stamped.
     expect(skills).not.toContain("-dev");
     expect(existsSync(join(cwd, ".codex/config.toml"))).toBe(true);
-    for (const skill of [
-      "foo-mcp",
-      "cli-artifacts",
-      "workspace-scaffolding",
-      "mcp-tool-author",
-      "pr-review-sop",
-    ]) {
-      expect(existsSync(join(cwd, `.agents/skills/${skill}/SKILL.md`))).toBe(true);
-      expect(await skillLink(cwd, skill)).toBe(`../../.agents/skills/${skill}`);
-      // Resolves: Claude Code reads the same SKILL.md through the link.
-      expect(existsSync(join(cwd, `.claude/skills/${skill}/SKILL.md`))).toBe(true);
-    }
-    expect(existsSync(join(cwd, "skills"))).toBe(false);
+    // Only the tool's own skill. A copied generic skill drifts (DEFERRED #49).
+    expect(await readdir(join(cwd, "skills"))).toEqual(["foo-mcp"]);
+    await expectSkillLinked(cwd, "foo-mcp");
   });
 
-  it("leaves skills at legacy paths in place and says how to move them", async () => {
+  it("leaves a skill whose source is still in an install tree, and says how to move it", async () => {
+    for (const tree of [".agents/skills", ".claude/skills"]) {
+      const cwd = await fixture(
+        { name: "@scope/foo-mcp", packageManager: "pnpm@10.29.3" },
+        { starter: true },
+      );
+      await mkdir(join(cwd, tree, "foo-mcp"), { recursive: true });
+      await writeFile(join(cwd, tree, "foo-mcp/SKILL.md"), "tailored\n");
+
+      for (const force of [false, true]) {
+        const result = await new AgentFilesMigration().apply(await context(cwd, force));
+        expect(await readFile(join(cwd, tree, "foo-mcp/SKILL.md"), "utf8")).toBe("tailored\n");
+        // No template beside the tailored copy: two skills under one name drift.
+        expect(existsSync(join(cwd, "skills/foo-mcp"))).toBe(false);
+        const followUps = result.followUps?.join("\n") ?? "";
+        expect(followUps).toContain(`${tree}/foo-mcp`);
+        expect(followUps).toContain("link-repo-skills --migrate");
+      }
+    }
+  });
+
+  it("links a tailored skill already in skills/ without touching it", async () => {
     const cwd = await fixture(
       { name: "@scope/foo-mcp", packageManager: "pnpm@10.29.3" },
       { starter: true },
     );
-    await mkdir(join(cwd, ".claude/skills/mcp-tool-author"), { recursive: true });
-    await writeFile(join(cwd, ".claude/skills/mcp-tool-author/SKILL.md"), "tailored\n");
     await mkdir(join(cwd, "skills/foo-mcp"), { recursive: true });
     await writeFile(join(cwd, "skills/foo-mcp/SKILL.md"), "user skill\n");
 
-    for (const force of [false, true]) {
-      const result = await new AgentFilesMigration().apply(await context(cwd, force));
-      expect(await readFile(join(cwd, ".claude/skills/mcp-tool-author/SKILL.md"), "utf8")).toBe(
-        "tailored\n",
-      );
-      expect(await readFile(join(cwd, "skills/foo-mcp/SKILL.md"), "utf8")).toBe("user skill\n");
-      // No second copy beside the legacy one: Codex and Claude would each see a different skill.
-      expect(existsSync(join(cwd, ".agents/skills/mcp-tool-author"))).toBe(false);
-      expect(existsSync(join(cwd, ".agents/skills/foo-mcp"))).toBe(false);
-      const followUps = result.followUps?.join("\n") ?? "";
-      expect(followUps).toContain(
-        "git mv .claude/skills/mcp-tool-author .agents/skills/mcp-tool-author",
-      );
-      expect(followUps).toContain("git mv skills/foo-mcp .agents/skills/foo-mcp");
-    }
-    // Skills with no legacy copy are still stamped and linked.
-    expect(await skillLink(cwd, "pr-review-sop")).toBe("../../.agents/skills/pr-review-sop");
+    const result = await new AgentFilesMigration().apply(await context(cwd));
+    expect(await readFile(join(cwd, "skills/foo-mcp/SKILL.md"), "utf8")).toBe("user skill\n");
+    expect(result.filesDivergent).toContain("skills/foo-mcp/SKILL.md");
+    await expectSkillLinked(cwd, "foo-mcp");
+  });
+
+  it("reports retired skill copies and deletes none", async () => {
+    const cwd = await fixture(
+      { name: "@scope/foo-mcp", packageManager: "pnpm@10.29.3" },
+      { starter: true },
+    );
+    await mkdir(join(cwd, ".agents/skills/pr-review-sop"), { recursive: true });
+    await writeFile(join(cwd, ".agents/skills/pr-review-sop/SKILL.md"), "tailored\n");
+    await mkdir(join(cwd, "skills/mcp-tool-author"), { recursive: true });
+
+    const result = await new AgentFilesMigration().apply(await context(cwd, true));
+    const followUps = result.followUps?.join("\n") ?? "";
+    expect(followUps).toContain(
+      "Retired skill copies: skills/mcp-tool-author, .agents/skills/pr-review-sop.",
+    );
+    expect(await readFile(join(cwd, ".agents/skills/pr-review-sop/SKILL.md"), "utf8")).toBe(
+      "tailored\n",
+    );
   });
 
   it("creates only missing skill links on re-run and keeps a divergent one", async () => {
@@ -176,14 +193,14 @@ describe("11-agent-files target-aware output", () => {
       { starter: true },
     );
     await new AgentFilesMigration().apply(await context(cwd));
-    await rm(join(cwd, ".claude/skills/cli-artifacts"));
-    await rm(join(cwd, ".claude/skills/pr-review-sop"));
-    await symlink("elsewhere", join(cwd, ".claude/skills/pr-review-sop"));
+    await rm(join(cwd, ".agents/skills/foo-mcp"));
+    await rm(join(cwd, ".claude/skills/foo-mcp"));
+    await symlink("elsewhere", join(cwd, ".claude/skills/foo-mcp"));
 
     const result = await new AgentFilesMigration().apply(await context(cwd));
-    expect(result.filesChanged).toEqual([".claude/skills/cli-artifacts"]);
-    expect(result.filesDivergent).toEqual([".claude/skills/pr-review-sop"]);
-    expect(await readlink(join(cwd, ".claude/skills/pr-review-sop"))).toBe("elsewhere");
+    expect(result.filesChanged).toEqual([".agents/skills/foo-mcp"]);
+    expect(result.filesDivergent).toEqual([".claude/skills/foo-mcp"]);
+    expect(await readlink(join(cwd, ".claude/skills/foo-mcp"))).toBe("elsewhere");
   });
 
   it("reports a skill link the OS refuses instead of failing the run", async () => {
@@ -206,9 +223,9 @@ describe("11-agent-files target-aware output", () => {
     const result = await new AgentFilesMigration().apply(ctx);
     expect(result.status).toBe("applied");
     expect(result.followUps?.join("\n")).toMatch(
-      /Could not create \.claude\/skills\/cli-artifacts \(EPERM\).*Developer Mode/,
+      /Could not create \.claude\/skills\/foo-mcp \(EPERM\).*Developer Mode/,
     );
-    expect(existsSync(join(cwd, ".agents/skills/cli-artifacts/SKILL.md"))).toBe(true);
+    expect(existsSync(join(cwd, "skills/foo-mcp/SKILL.md"))).toBe(true);
     expect(await readlink(join(cwd, "CLAUDE.md"))).toBe("AGENTS.md");
   });
 
@@ -235,9 +252,9 @@ describe("11-agent-files target-aware output", () => {
     expect(result.filesDivergent).toEqual(expect.arrayContaining(["AGENTS.md", "CLAUDE.md"]));
     expect(await readFile(join(cwd, "AGENTS.md"), "utf8")).toBe("user agents\n");
     expect(await readFile(join(cwd, "CLAUDE.md"), "utf8")).toBe("user claude\n");
-    // A skill at the pre-.agents path is the user's: kept, indexed, not duplicated.
+    // A tailored skill in skills/ is the user's: kept, indexed and linked.
     expect(await readFile(join(cwd, "skills/foo/SKILL.md"), "utf8")).toBe("user skill\n");
-    expect(existsSync(join(cwd, ".agents/skills/foo"))).toBe(false);
+    await expectSkillLinked(cwd, "foo");
     expect(await readFile(join(cwd, "skills.md"), "utf8")).toContain("(skills/foo/SKILL.md)");
   });
 
@@ -277,9 +294,9 @@ describe("11-agent-files target-aware output", () => {
     expect(await readFile(join(cwd, "AGENTS.md"), "utf8")).toContain("Package manager: `npm`");
     expect(await readlink(join(cwd, "CLAUDE.md"))).toBe("AGENTS.md");
     expect(existsSync(join(cwd, ".cursorrules"))).toBe(false);
-    // --force overwrites the migration's own paths, never a skill at a legacy one.
-    expect(await readFile(join(cwd, "skills/foo/SKILL.md"), "utf8")).toBe("user skill\n");
-    expect(existsSync(join(cwd, ".agents/skills/foo"))).toBe(false);
+    // skills/<name>/ is the migration's own path now, so --force replaces it too.
+    expect(await readFile(join(cwd, "skills/foo/SKILL.md"), "utf8")).toContain("name: foo");
+    await expectSkillLinked(cwd, "foo");
   });
 
   it("renders the skeleton follow-up in the recap", async () => {

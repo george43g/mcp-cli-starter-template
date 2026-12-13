@@ -113,7 +113,7 @@ describe("migrate command safety defaults", () => {
     }
   });
 
-  it("ships a named CLI artifact baseline and portable workspace skills", async () => {
+  it("ships a named CLI artifact baseline and the tool's own skill", async () => {
     const cwd = await target();
     vi.spyOn(process.stdout, "write").mockImplementation(() => true);
     await buildProgram().parseAsync(
@@ -130,10 +130,9 @@ describe("migrate command safety defaults", () => {
       join(app, "completions", "fresh-tool.fish"),
       join(app, "man", "fresh-tool.1"),
       join(app, "docs", "cli", "index.md"),
-      join(cwd, ".agents", "skills", "cli-artifacts", "SKILL.md"),
-      join(cwd, ".agents", "skills", "workspace-scaffolding", "SKILL.md"),
-      // Claude Code reads the same skills through the per-skill link.
-      join(cwd, ".claude", "skills", "cli-artifacts", "SKILL.md"),
+      join(cwd, "skills", "fresh-tool", "SKILL.md"),
+      // Each tool reads the same skill through the link in its install tree.
+      join(cwd, ".agents", "skills", "fresh-tool", "SKILL.md"),
       join(cwd, ".claude", "skills", "fresh-tool", "SKILL.md"),
       join(cwd, ".codex", "config.toml"),
       join(cwd, "docs", "NATIVE_SCAFFOLDERS.md"),

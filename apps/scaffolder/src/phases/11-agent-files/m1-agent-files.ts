@@ -8,13 +8,13 @@
  *   - .cursor/rules/example-repo.mdc (Cursor rules pointer)
  *   - .codex/config.toml (Codex's project MCP config, same servers as .mcp.json)
  *   - .claude/settings.local.json
- *   - .agents/skills/{example-repo,cli-artifacts,workspace-scaffolding,
- *     mcp-tool-author,pr-review-sop}/ + skills.md
- *   - .claude/skills/<name> → ../../.agents/skills/<name>, one link per skill
- *     (skill-links.ts), so Claude Code and every other tool read one copy
+ *   - skills/example-repo/ (the tool's own skill) + skills.md. Generic skills
+ *     are not copied in; every copy drifted (DEFERRED #49)
+ *   - .agents/skills/<name> and .claude/skills/<name> → ../../skills/<name>,
+ *     one link per tree (skill-links.ts), so every tool reads one source
  *   - .github/PULL_REQUEST_TEMPLATE.md + .github/ISSUE_TEMPLATE/{bug,feature}.md
  *
- * Path-level substitution: paths like `.agents/skills/example-repo/SKILL.md` and
+ * Path-level substitution: paths like `skills/example-repo/SKILL.md` and
  * `.cursor/rules/example-repo.mdc` get resolved at write time (portPackage now
  * substitutes both content AND path).
  *
@@ -35,12 +35,13 @@ import { requireRepoName } from "../../core/target-inspection.js";
 import { nameUpperOf, substitute } from "../../core/templating.js";
 import { TEMPLATES } from "../../generated/templates.js";
 import {
-  AGENTS_SKILLS_DIR,
   findLegacySkill,
   type LegacySkill,
   legacyFollowUp,
   linkSkills,
   refusedFollowUp,
+  retiredFollowUp,
+  SKILLS_DIR,
   skillNamesIn,
 } from "./skill-links.js";
 
@@ -92,9 +93,11 @@ export default class AgentFilesMigration extends Migration {
 
     const allChanged = [...(templateResult.filesChanged ?? []), ...symlinkChanged];
     const allDivergent = [...(templateResult.filesDivergent ?? []), ...symlinkDivergent];
-    const skillFollowUps = [legacyFollowUp(legacy), refusedFollowUp(skillLinks.refused)].filter(
-      (line): line is string => line !== undefined,
-    );
+    const skillFollowUps = [
+      legacyFollowUp(legacy),
+      await retiredFollowUp(ctx),
+      refusedFollowUp(skillLinks.refused),
+    ].filter((line): line is string => line !== undefined);
     const notes = [
       ...(templateResult.notes ?? []),
       ...(symlinkChanged.length ? [`symlinks: ${symlinkChanged.join(", ")}`] : []),
@@ -122,7 +125,7 @@ export default class AgentFilesMigration extends Migration {
 /** Skill directories the full template stamps, with the repo name substituted. */
 function templateSkillNames(name: string): string[] {
   const paths = Object.keys(TEMPLATES)
-    .filter((key) => key.startsWith(`${LIB_PREFIX}${AGENTS_SKILLS_DIR}/`))
+    .filter((key) => key.startsWith(`${LIB_PREFIX}${SKILLS_DIR}/`))
     .map((key) => substitute(key.slice(LIB_PREFIX.length), { name, nameUpper: nameUpperOf(name) }));
   return skillNamesIn(paths);
 }
@@ -132,7 +135,7 @@ async function writeMinimalAgentFiles(
   legacySkill: LegacySkill | undefined,
 ): Promise<MigrationResult> {
   const name = requireRepoName(ctx.config);
-  const skillPath = `${legacySkill?.path ?? `${AGENTS_SKILLS_DIR}/${name}`}/SKILL.md`;
+  const skillPath = `${legacySkill?.path ?? `${SKILLS_DIR}/${name}`}/SKILL.md`;
   const files: Array<readonly [string, string]> = [
     ["AGENTS.md", renderMinimalAgents(ctx, name)],
     [`.cursor/rules/${name}.mdc`, renderMinimalCursorRule()],
@@ -262,7 +265,7 @@ TODO: Add the most useful failure modes and recovery commands.
 function renderMinimalSkillsIndex(name: string, skillPath: string): string {
   return `# Skills index
 
-Repo skills live in \`.agents/skills/<name>/\`; Claude Code reads \`.claude/skills/<name>\`, a relative symlink to the same directory.
+Repo skills live in \`skills/<name>/\`. \`.agents/skills/<name>\` and \`.claude/skills/<name>\` are relative symlinks to the same directory, one for each set of tools.
 
 - [\`${name}\`](${skillPath}) — project skill skeleton; complete it with the real tools and workflows before relying on it.
 `;

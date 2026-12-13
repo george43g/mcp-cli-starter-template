@@ -121,13 +121,13 @@ The starter ships two demo tools plus a dev-only log inspector. Replace these wi
 
 ## The companion skill
 
-This repo ships an agent skill that teaches an AI agent how to use your tool end-to-end. It lives at `.agents/skills/example/SKILL.md` and is meant to be rewritten by you (or by the AI itself, after first reading the tool) to document the tool's actual behavior.
+This repo ships an agent skill that teaches an AI agent how to use your tool end-to-end. It lives at `skills/example/SKILL.md` and is meant to be rewritten by you (or by the AI itself, after first reading the tool) to document the tool's actual behavior.
 
-Inside this repo every agent already sees it: Codex, opencode and Cursor read `.agents/skills/`, and Claude Code reads `.claude/skills/example`, a tracked relative symlink to the same directory. To use it from other repos too, link it into your user skills directory:
+Inside this repo every agent already sees it: Codex, opencode and Cursor read `.agents/skills/example`, and Claude Code reads `.claude/skills/example`. Both are tracked relative symlinks to that directory. To use it from other repos too, link it into your user skills directory:
 
 ```bash
-ln -s "$(pwd)/.agents/skills/example" ~/.claude/skills/example
-ln -s "$(pwd)/.agents/skills/example" ~/.agents/skills/example
+ln -s "$(pwd)/skills/example" ~/.claude/skills/example
+ln -s "$(pwd)/skills/example" ~/.agents/skills/example
 ```
 
 ## Docs
@@ -143,10 +143,9 @@ ln -s "$(pwd)/.agents/skills/example" ~/.agents/skills/example
 | [`docs/RELEASE.md`](docs/RELEASE.md) | Enabling semantic-release for npm publish |
 | [`docs/NATIVE_SCAFFOLDERS.md`](docs/NATIVE_SCAFFOLDERS.md) | When to use official generators for new leaf workspaces |
 
-The repo-level `.agents/skills/cli-artifacts/SKILL.md` preserves usage docs,
-completions, and manpage generation if this MCP app is replaced or removed.
-`.agents/skills/workspace-scaffolding/SKILL.md` guides native generator selection for
-new apps and packages.
+[`skills.md`](skills.md) lists the shared skills that install on demand, such
+as `cli-artifacts`, which keeps usage docs, completions and the manpage going if
+this MCP app is replaced or removed.
 
 ## What's inside (template author's eyes only)
 
@@ -179,7 +178,7 @@ mise.toml                   toolchain pins (node, pnpm) + named tasks
 .github/workflows/          ci.yml, release.yml (disabled by default), readme-check.yml, screenshots.yml
 .github/dependabot.yml      weekly pull request when a shared kit has a newer release
 docs/                       Mintlify-ready (docs.json + MDX pages)
-.agents/skills/example/             Repo-installable companion skill (rewrite at scaffold time)
+skills/example/        Repo-installable companion skill (rewrite at scaffold time)
 ```
 
 ## License
