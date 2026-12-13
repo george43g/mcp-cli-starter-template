@@ -2044,7 +2044,7 @@ Value: 2026-12-06T11:16:09Z
 %type: At,Created,ProgressAt Stamp_t
 %type: BlockedOn regexp /^(george|[A-Za-z0-9][A-Za-z0-9._-]{0,63})$/
 %type: Repo,MovedTo regexp /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
-%type: Type enum question task decision idea info message cron incident commitment
+%type: Type enum question task decision idea info message cron incident commitment standing
 %type: Status enum next started later circle-back paused done dropped
 %type: Title,Asks,Trigger line
 %type: Line line
@@ -2230,3 +2230,20 @@ At: 2026-12-11T23:32:56Z
 Agent: mcp-starter-template
 Status: done
 Evidence: robustness 0.15.0 on npm (npm view, 2026-12-12); release f83f2b8; life-stack told
+
+Item: cli-usage-package
+At: 2026-12-13T16:39:18Z
+Agent: mcp-starter-template
+Status: started
+
+Item: robustness-015-uptake
+At: 2026-12-13T16:39:53Z
+Agent: mcp-starter-template
+Type: task
+Status: later
+Owner: mcp-starter-template
+Title: Consumers on robustness below 0.15.0 still have the idle restart on: browser-tab-mcp, EQStack (telephony, imsg, gmail), recall; up-bank when it is back
+Line: Repos still on robustness below 0.15.0 keep the idle restart
+Definition: each listed repo's lockfile has robustness 0.15.0 or later, or its lead declined
+Created: 2026-12-13T16:39:53Z
+Repo: mcp-cli-starter-template
