@@ -2,7 +2,7 @@
 
 ## Status
 
-`active` (2026-12-14). Research done and design proposed; nothing built yet. Waiting for George's go (`mcp-packaging-go` in `docs/itemlog.rec`).
+`active` (2026-12-14). Research done and design proposed; nothing built yet. George said go on 2026-12-14: *"yes go ahead, either drive a subagent or a shadow or implementer session"*. The order he set: write the implementation plan, then a checkpoint, then he compacts this session, then build. Publishing mcp-kit 4.0 still needs his own yes.
 
 - 2026-12-14: PR 151 (`f8f9d69`) moved skill sources into `skills/` here and in generated repos, which stage 3 needed, and gave `mcp-starter-architect` a `references/` folder, where stage 1's page goes.
 - 2026-12-14: tooling-scout answered (bus query 6erEwNipLljF; `~/repos/tooling-scout/knowledge/mcp-plugin-packaging.md`). Decisions 2, 4 and 5 and stages 3 and 4 changed as a result.

@@ -545,18 +545,22 @@ Started: 2026-12-13T19:11:01Z
 
 Slug: mcp-packaging-go
 Type: question
-Status: next
+Status: done
 Owner: mcp-starter-template
 Title: Go ahead with the MCP packaging plan?
 Line: Say go on the MCP packaging plan: guidance page, then the shared MCP library on the new SDK
 Definition: George approves, changes or drops the plan
 Created: 2026-12-13T19:16:22Z
-Updated: 2026-12-13T19:26:43Z
+Updated: 2026-12-13T23:46:22Z
 Repo: mcp-cli-starter-template
 BlockedOn: george
 Asks: Say go or change the plan. The private-or-public question is withdrawn
+Answer: George, 2026-12-14: "yes go ahead, either drive a subagent or a shadow or implementer session, I'll open a grok in this window - i already told it its a shadow. prepare to make a plan in the next turn, after which you write a checkpoint and I'll compact you - then you can implement the plan"
+AnsweredBy: george
 Parent: mcp-packaging-standards
+Evidence: go on docs/plans/2026-12-mcp-packaging.md
 Link: docs/plans/2026-12-mcp-packaging.md
+Ended: 2026-12-13T23:46:22Z
 
 Slug: tui-design-baseline
 Type: task
@@ -844,3 +848,8 @@ Item: mcp-packaging-standards
 Author: mcp-starter-template
 At: 2026-12-13T21:57:57Z
 Text: paused: mcp-starter-template started tui-design-baseline (one started item per owner)
+
+Item: mcp-packaging-standards
+Author: mcp-starter-template
+At: 2026-12-13T23:47:25Z
+Text: 2026-12-14: George approved (mcp-packaging-go). Grok shadow mcp-cli-starter-template-grok, pane %284, has the read-only task sdk-v2-map: what moving mcp-kit to SDK v2 changes. Agreement, brief and REPORT.md are in .fleet-local/shadow/ (not in git). Next: verify its report, write the implementation plan into docs/plans/2026-12-mcp-packaging.md, checkpoint; George compacts; then build in a worktree.
