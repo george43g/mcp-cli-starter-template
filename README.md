@@ -130,7 +130,7 @@ against a generic repository, or select one migration with `migrate <id>`.
 
 Names and package managers are inspected before migrations run. Existing repos derive the bare tool name from `package.json` and detect pnpm/npm/Bun from `--package-manager`, package metadata, then lockfiles. Phase 11 emits minimal documentation with the detected package manager and real scripts for non-starter layouts. Fresh scaffolds are intentionally **pnpm-only**; `init` or `migrate --mode new` rejects npm/Bun before writing files.
 
-Fresh output includes a committed first baseline of CLI help markdown, bash/zsh/fish completions, and a manpage. The generated `cli-artifacts` skill keeps that pipeline portable if the MCP app is later removed, while `workspace-scaffolding` records when to use an official framework generator for a new leaf package. See [Native scaffolder policy](docs/NATIVE_SCAFFOLDERS.md).
+Fresh output includes a committed first baseline of CLI help markdown, bash/zsh/fish completions, and a manpage. The `cli-artifacts` skill, installable from this repo, keeps that pipeline portable if the MCP app is later removed, while `workspace-scaffolding` records when to use an official framework generator for a new leaf package. See [Native scaffolder policy](docs/NATIVE_SCAFFOLDERS.md).
 
 ## Repo layout
 
@@ -157,7 +157,9 @@ docs/                     Mintlify config + MDX pages + reference markdown
 docs/scaffolder-cli/      generated per-subcommand markdown
 man/                      generated mcp-scaffold(1) manpage
 skills/
-  mcp-starter-architect/  comprehensive AI guide — every rule, every retrofit step
+  mcp-starter-architect/  comprehensive AI guide — every rule, every retrofit step, plus the
+                          add-a-tool and PR-security checklists in references/
+  local-bin-wiring/       launch wrappers for local CLIs and MCP stdio servers
   example-repo/           cloned-tool's project skill scaffold
   cli-artifacts/          portable CLI artifact maintenance workflow
   workspace-scaffolding/  native-generator selection workflow

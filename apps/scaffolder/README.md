@@ -253,9 +253,9 @@ Existing targets are inspected before migrations run: the tool name is derived f
 Fresh scaffolds remain intentionally **pnpm-only**. Passing npm or Bun to `init` or `migrate --mode new` fails before filesystem writes; npm/Bun detection in existing mode is for accurate target documentation, while full infrastructure migrations remain pnpm/Turborepo-oriented.
 
 Fresh output also ships the initial `usage(1)` help docs, completions, and
-manpage rather than waiting for a first manual regeneration. Generated
-`cli-artifacts` and `workspace-scaffolding` skills keep that workflow portable
-and explain where official leaf-package generators fit. The root scaffold stays
+manpage rather than waiting for a first manual regeneration. The
+`cli-artifacts` and `workspace-scaffolding` skills, installable from this repo
+with `npx skills add`, keep that workflow portable and explain where official leaf-package generators fit. The root scaffold stays
 deterministic; `create-turbo` is a whole-repository bootstrapper, not an
 in-place conversion primitive.
 

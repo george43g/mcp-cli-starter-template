@@ -5,8 +5,10 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -50,6 +52,12 @@ function rename(name) {
       mcpServers: { "example-repo-mcp-dev": { args: ["apps/example-repo-mcp/src"] } },
     }),
   );
+  mkdirSync(join(root, "skills", "example-repo"), { recursive: true });
+  writeFileSync(join(root, "skills", "example-repo", "SKILL.md"), "name: example-repo\n");
+  for (const tree of [".agents", ".claude"]) {
+    mkdirSync(join(root, tree, "skills"), { recursive: true });
+    symlinkSync("../../skills/example-repo", join(root, tree, "skills", "example-repo"), "dir");
+  }
   const git = (...a) => execFileSync("git", a, { cwd: root, stdio: "ignore" });
   git("init", "-q");
   git("add", "-A");
@@ -72,6 +80,12 @@ describe("init-template", () => {
       assert.deepEqual(Object.keys(pkg.bin), [name]);
       const mcp = JSON.parse(readFileSync(join(root, ".mcp.json"), "utf8"));
       assert.deepEqual(mcp.mcpServers[`${name}-dev`].args, [`apps/${name}/src`]);
+      // Both install links follow the renamed skill; nothing dangles.
+      for (const tree of [".agents", ".claude"]) {
+        assert.deepEqual(readdirSync(join(root, tree, "skills")), [name]);
+        const skill = readFileSync(join(root, tree, "skills", name, "SKILL.md"), "utf8");
+        assert.equal(skill, `name: ${name}\n`);
+      }
     });
   }
 });

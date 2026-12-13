@@ -13,7 +13,7 @@ repository itself owns the architecture.
 | Turborepo root | Deterministic `turbo.json`, workspace file, and root package | Do not run `create-turbo` inside a target. It bootstraps a whole new monorepo and its default/example apps are not this scaffold's MCP/CLI/TUI architecture. |
 | MCP/CLI/TUI app | Project template + migrations | No upstream native generator produces this combined app or its dispatcher/lifecycle policies. |
 | Vite, Biome, Vitest, napi-rs | Versioned dependencies plus tailored config/source | Their generic starters do not express the repository's shared packages, golden mirrors, optional native fallback, or CI contract. |
-| Future framework leaf app | Not currently generated | Prefer that framework's official `create-*` command inside `apps/<name>` and integrate it using the generated `workspace-scaffolding` skill. |
+| Future framework leaf app | Not currently generated | Prefer that framework's official `create-*` command inside `apps/<name>` and integrate it using the `workspace-scaffolding` skill. |
 
 Current `create-turbo` supports selecting npm, Yarn, pnpm, or Bun, skipping the
 install, choosing an example, and pinning the Turbo version. Those controls make
@@ -36,9 +36,10 @@ Use dependency updates and official codemods for existing packages. Keep root
 assembly deterministic so a fresh scaffold is reproducible and the golden drift
 tests remain meaningful.
 
-Generated repositories include:
+Two skills go with this policy. They are not copied into generated repositories;
+install one with
+`npx skills add george43g/mcp-cli-starter-template --skill <name>`:
 
-- `.agents/skills/workspace-scaffolding/SKILL.md` for choosing and integrating native
-  leaf generators.
-- `.agents/skills/cli-artifacts/SKILL.md` for retaining CLI help, completions, and
-  manpage generation even when the MCP app is removed.
+- `workspace-scaffolding` for choosing and integrating native leaf generators.
+- `cli-artifacts` for retaining CLI help, completions, and manpage generation
+  even when the MCP app is removed.

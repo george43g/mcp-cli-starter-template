@@ -35,7 +35,6 @@ const SCAN_ROOTS = [
   "apps/scaffolder/README.md",
   "docs",
   "skills",
-  ".agents/skills",
 ];
 
 /** Symlink → required target, both relative to repo root. */

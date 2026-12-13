@@ -259,7 +259,8 @@ to generate markdown help, bash/zsh/fish completions, and manpages. Fresh
 scaffolds now contain the first generated baseline, and missing artifacts fail
 the freshness check rather than passing as an uninitialized state.
 
-Generated repos also contain:
+Generated repos also contained, until 2026-12-14, the first two of these (now
+installed on demand from this repo):
 
 - `skills/cli-artifacts/SKILL.md`, which explains how to retain or relocate the
   pipeline when the MCP app is removed.

@@ -32,7 +32,7 @@ const SCAN_ROOTS = [
   "llms-install.md",
   "skills.md",
   "docs",
-  ".agents/skills",
+  "skills",
 ];
 
 /** Symlink → required target, both relative to repo root. */

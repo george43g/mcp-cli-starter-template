@@ -29,10 +29,10 @@ repo's root, and as the root of the generated repo it is. The implementation is
 scaffolder also stamps, so generated repos enforce the same budget.
 
 **`pnpm check:skills`** — `link-repo-skills --check` (from the
-`repo-scoped-skills` skill) over this repo and `example/`. Repo skills live in
-`.agents/skills/<name>/`, which Codex, opencode and Cursor read. Claude Code
-reads only `.claude/skills/`, so each skill has a tracked relative symlink
-`.claude/skills/<name>` → `../../.agents/skills/<name>`. Until 2026-09-26 this
+`repo-scoped-skills` skill) over this repo and `example/`. A skill's source
+lives in `skills/<name>/`. Codex, opencode and Cursor read
+`.agents/skills/<name>` and Claude Code reads `.claude/skills/<name>`; both are
+tracked relative symlinks to the source. Until 2026-09-26 this
 repo had one skill only Codex could see and two only Claude could see.
 
 The checker lives with the skill, not in this repo, so the rule changes in one
