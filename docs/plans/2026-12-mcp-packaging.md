@@ -93,6 +93,51 @@ Rejected: one repository per client, as Firecrawl does; serving skills through o
 
 Stage 2 comes before the rest of the template work because skills over MCP depend on it. The first consumer is recall, if its lead agrees.
 
+## Implementation draft
+
+**Not finished and not approved.** Findings and a draft order, saved 2026-12-14 before a compaction. This section outranks the copy in `~/.claude/plans/`. Grok (instance `mcp-cli-starter-template-grok`) writes the code in a worktree the lead creates; the lead reviews, reruns the gates, merges, and asks George before anything publishes.
+
+### Findings (read from source or the SDK v2 docs on 2026-12-14)
+
+**The kit**
+- `packages/mcp-kit/src/transports/stdio.ts:31` `startStdio({ server, entrypoint })` installs our lifecycle handlers, then connects. SDK v2's `serveStdio(factory)` wants a factory and serves old clients by default.
+- `packages/mcp-kit/src/transports/http.ts:91` `startHttpServer({ server, ... })` holds one server and one session transport for everyone. v2's `createMcpHandler(factory)` builds a fresh server per request and has no sessions; old clients are served that way by default. `toNodeHandler` from `@modelcontextprotocol/node` mounts it on plain `node:http`.
+- v2's handler checks no token, Host or Origin. Our bearer check, 4 MB body limit and `/health` stay in front of it. Host and Origin checks are new; the SDK ships helpers for loopback binds.
+- `tool-registry.ts:15-16,118-125` `ToolFilterContext` uses `authInfo`, `sessionId` and `requestInfo`. `RequestInfo` no longer exists in v2 and `sessionId` has no meaning on the new protocol.
+- v2 puts nothing new on the wire unless a server is started through `serveStdio` or `createMcpHandler`.
+- The codemod changed 11 files on a clone; mcp-kit's 115 tests then passed, with one type error (`RequestInfo`) and two marked spots (`testing.test.ts:154,158`).
+
+**The template app and its scripts (not covered by the codemod)**
+- `apps/example-repo-mcp/src/index.ts` builds one `Server` and passes it to both transports. It needs a `buildServer()` factory.
+- `apps/example-repo-mcp/scripts/mcp-dev-proxy.ts:109-228` saves the old `initialize` handshake and replays it when the server restarts. New-protocol clients never send one. Check what a new client sees after a restart, including how it learns that tools changed.
+- `apps/example-repo-mcp/scripts/stress-mcp.ts:471-507` asserts an `mcp-session-id` header, so the HTTP cases must change. The assertion count is quoted elsewhere (`pnpm check:stress-count`).
+- `docs/HTTP_MODE.md:70` says sessions are stateful.
+- Each of these has a byte-identical copy under `apps/scaffolder/src/phases/*/lib/`, plus regenerated `example/`.
+
+**Release order**
+- mcp-kit 3.0 is the precedent: PR #140 (`4efde48`) changed the kit and the template app together. The "Scaffolder E2E smoke" check was red on purpose, because generated repos install the kit from npm and the new version was not out yet. The release then fixed it. The implementer first simulated the post-release state with the packed kit.
+- An intended major needs both `!` in the title and the breaking-change footer in the commit body.
+- While the release runs, push nothing to `main`, or it publishes nothing. Check `npm view` afterwards.
+
+**Consumers** (mcp-kit range today): recall `^3.2.0`, tapo `^3.2.0`, browser-tab-mcp and tmux-control-mcp `3.2.0`, telephony-mcp and up-bank-mcp `^2.0.0` (up-bank is offline). gmail-mcp and imsg-mcp don't use mcp-kit. Nobody moves until they edit their own range. Peer repos are read-only from here.
+
+**Deadline:** SDK v1 is promised fixes "for at least six months after the v2 release (2026-07-27)".
+
+### Draft build order (to be confirmed)
+
+1. **Guidance page** in `skills/mcp-starter-architect/references/` on skills, plugins and the new protocol, linking the SDK's official skills. Publishes nothing, live at once through the global link.
+2. **mcp-kit 4.0 and the template app, one PR**, in a worktree: v2 SDK, both protocols from one factory, a `skills` option built on `loadSkills()`, dev proxy and stress harness updated, tests with both an old and a new client. Merge only on George's yes.
+3. **After the release:** confirm on npm, check `example/` resynced and CI is green.
+4. **Trial consumer:** ask recall's lead to move, and confirm in a live Claude Code session that its skill appears.
+5. **Later, separate PRs:** opt-in plugin files and their CI check; the MCPB repair (DEFERRED #3).
+
+### Finish the plan
+
+1. Read and verify Grok's `REPORT.md`.
+2. Settle, with a small trial where it's cheap: does 4.0 accept a built server as well as a factory; what the dev proxy must do for new clients; what `ToolFilterContext` becomes; the shape of the `skills` option and the switch that turns it off.
+3. Write the final steps with exact files, the task brief for Grok, and the verification section (`pnpm verify`, `pnpm stress`, packed-kit simulation, old and new client over stdio and HTTP, a live Claude Code check).
+4. Replace this draft section with the final steps and bring them to George for approval. Then build.
+
 ## Validation
 
 To be filled per stage. Each stage names the client it was run in, and a manifest that only validates does not count as working.
