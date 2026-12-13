@@ -2353,3 +2353,10 @@ At: 2026-12-13T19:25:46Z
 Agent: mcp-starter-template
 Status: done
 Evidence: PR 151 merged f8f9d69: source in skills/ here, in lib/ and in example/; link-repo-skills --check clean
+
+Item: mcp-packaging-go
+At: 2026-12-13T19:26:43Z
+Agent: mcp-starter-template
+Title: Go ahead with the MCP packaging plan?
+Line: Say go on the MCP packaging plan: guidance page, then the shared MCP library on the new SDK
+Asks: Say go or change the plan. The private-or-public question is withdrawn

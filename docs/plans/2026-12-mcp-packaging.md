@@ -2,7 +2,10 @@
 
 ## Status
 
-`active` (2026-12-14). Research done and design proposed; nothing built yet. Waiting for tooling-scout's answer on generators and installers (bus query 6erEwNipLljF), due 2026-12-15 09:00 AEDT, before stage 3 starts.
+`active` (2026-12-14). Research done and design proposed; nothing built yet. Waiting for George's go (`mcp-packaging-go` in `docs/itemlog.rec`).
+
+- 2026-12-14: PR 151 (`f8f9d69`) moved skill sources into `skills/` here and in generated repos, which stage 3 needed, and gave `mcp-starter-architect` a `references/` folder, where stage 1's page goes.
+- 2026-12-14: tooling-scout answered (bus query 6erEwNipLljF; `~/repos/tooling-scout/knowledge/mcp-plugin-packaging.md`). Decisions 2, 4 and 5 and stages 3 and 4 changed as a result.
 
 - 2026-12-14: George's request: *"i want all these features somehow made easier or more available to all the mcp tools that we build by including commonly used code, structures or boilerplate in the libraries and packages we have to support them"*, and *"check for prior art or already existing solutions we can adopt rather than building our own"*. He left the route open: *"maybe its an update to global skills, or specific skills published from this repo"*.
 
@@ -11,7 +14,7 @@
 An MCP app built from this template gets the current standards by default, from the kits and the scaffolder:
 
 1. Adding the server to a client that supports skills over MCP makes its skills appear.
-2. One command installs the server and its skills as a plugin in Claude Code and Codex. Other clients read the same folder where they support the format.
+2. A server meant for other people installs with its skills as a plugin, with one command, in Claude Code and Codex. Other clients read the same folder where they support the format.
 3. Clients on the older protocol keep working.
 4. An agent that owns an MCP server finds the guidance through a skill it already has.
 
@@ -57,15 +60,22 @@ Measured 2026-12-14 unless marked otherwise.
 | SDK v2 `loadSkills()` over stdio | A v2 client negotiates the new protocol, lists the skill and reads it. A v1 client connects, calls the tool and sees the skill as an ordinary resource |
 | Official codemod on a clone of this repo | Changes 11 files. mcp-kit's 115 tests pass; one type error (`RequestInfo`) and two marked spots remain |
 
-Not tried: Cursor, opencode, Claude Desktop, and Claude Code's live listing of a skill served over MCP.
+tooling-scout's own trials the same day agree on Codex and Claude Code, and add:
+
+- `claude plugin validate` passes even when the MCP server is ignored, so a check must also count the servers that load.
+- In Claude Code, `.claude-plugin/plugin.json` can point at the portable file with `"mcpServers": "./mcp.json"`. It does not expand `${PLUGIN_ROOT}`, so a server file inside the plugin still needs its own Claude entry.
+- The portable format bans variables in headers, so a plugin cannot carry a bearer token.
+- `add-mcp` copies `Bearer ${TOKEN}` unchanged into every client. Codex sends it literally and opencode needs another syntax, so use it only for servers with OAuth or no login.
+
+Not tried by either of us: Cursor, opencode, Claude Desktop, and Claude Code's live listing of a skill served over MCP.
 
 ## Decisions
 
 1. **Adopt the official SDK v2 for skills, and write no protocol code.** `loadSkills("./skills").attach(server)` does the listing, digests and file reads. mcp-kit exposes it as an option that points at the app's `skills/` folder.
-2. **The app's `skills/` folder is the only source.** The plugin and the server both read it, so nothing is copied between repositories.
+2. **Private, single-user servers get skills over MCP, not a plugin.** That covers nearly all of ours. A plugin install is a cached copy, so each edit needs a version bump, and a server listed in both a plugin and mcpsync is set up twice. A server gets a plugin when it is public or a second person installs it. The app's `skills/` folder is the only source either way.
 3. **A skill must not show twice.** Claude Code's docs say to put each skill in the plugin or the server, not both. The server offers its skills by default, and the generated plugin starts it with an environment switch that turns them off.
-4. **Two manifests, generated from `package.json`, checked in CI** against the official schemas and with `claude plugin validate`. Adopt a generator if tooling-scout finds one that fits; otherwise this is one small script in the template.
-5. **Installing a bare server into many clients: use [`add-mcp`](https://github.com/neon-solutions/add-mcp)** (Apache-2.0, 652,000 downloads a week, supports opencode, Codex, Cursor and Grok). Provisional until tooling-scout answers. life-stack's mcpsync keeps its own job of keeping configs in step.
+4. **The plugin files are opt-in per app**: one small script writes them from `package.json`, because tooling-scout found no generator that covers our clients. CI checks them against the official schemas, with `claude plugin validate --strict`, and by counting loaded servers. Runner-up: rulesync (MIT), worth it only if we also ship commands, subagents or hooks; it does not write the manifests.
+5. **Installing a bare server into many clients: use [`add-mcp`](https://github.com/neon-solutions/add-mcp)** (Apache-2.0, 652,000 downloads a week, supports opencode, Codex, Cursor and Grok), for servers with OAuth or no login. George's own machines stay on life-stack's mcpsync.
 6. **Guidance goes into the global skill we already own, `mcp-starter-architect`**, as one reference page. SDK detail comes from the official skills `mcp-typescript-sdk-skills` and `mcp-typescript-sdk-upgrade-to-v2`, linked rather than rewritten.
 7. **Auth: only remote servers need the OAuth parts.** Our servers are local, or HTTP with a bearer token on a private network. SDK v2 brings the current rules; add a template for them when the first remote server exists.
 
@@ -77,8 +87,8 @@ Rejected: one repository per client, as Firecrawl does; serving skills through o
 |---|---|---|
 | 1 | Add the packaging reference to `mcp-starter-architect`; do it with `skills-ownership-consolidation`, which edits the same skill | No |
 | 2 | mcp-kit 4.0: SDK v2, old and new protocol from one entry point, `skills` option. Breaking, because `startStdio({ server })` must take a factory | Yes, George approves |
-| 3 | Template: `skills/`, the two manifests, a generator and a CI check; a migration so existing repos get them | No |
-| 4 | One marketplace listing for George's tools, so one command finds them all | George decides whether it is public |
+| 3 | Template: an opt-in script that writes the plugin files, and its CI check. The `skills/` folder is already there (PR 151) | No |
+| 4 | Only when the first server is public or shared: a marketplace listing | George decides then |
 | 5 | Repair the MCPB bundle (DEFERRED #3) by bundling dependencies into `dist/` | No |
 
 Stage 2 comes before the rest of the template work because skills over MCP depend on it. The first consumer is recall, if its lead agrees.
