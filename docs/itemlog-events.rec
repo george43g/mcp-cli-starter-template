@@ -2335,3 +2335,21 @@ BlockedOn: george
 Asks: Say go or change the plan; and private or public for the plugin listing
 Parent: mcp-packaging-standards
 Link: docs/plans/2026-12-mcp-packaging.md
+
+Item: rename-g-agent-skills-refs
+At: 2026-12-13T19:25:44Z
+Agent: mcp-starter-template
+Status: done
+Evidence: PR 151 merged f8f9d69; only dated history in DEFERRED.md and docs/agent-handoff keeps the old name
+
+Item: skills-ownership-consolidation
+At: 2026-12-13T19:25:45Z
+Agent: mcp-starter-template
+Status: done
+Evidence: PR 151 merged f8f9d69
+
+Item: skills-source-layout
+At: 2026-12-13T19:25:46Z
+Agent: mcp-starter-template
+Status: done
+Evidence: PR 151 merged f8f9d69: source in skills/ here, in lib/ and in example/; link-repo-skills --check clean
