@@ -525,6 +525,18 @@ Parent: cli-usage-package
 Evidence: gh auth status lists the workflow scope; branch pushed
 Ended: 2026-12-13T18:06:24Z
 
+Slug: mcp-packaging-standards
+Type: task
+Status: started
+Owner: mcp-starter-template
+Title: Give every MCP tool we build the current packaging standards: bundled skills, plugins for Claude Code/Codex/opencode/Cursor, auth and server manifests, one-click install; adopt prior art first (George 2026-12-14)
+Line: Adopt current MCP packaging standards (skills, plugins, manifests, auth) for all our MCP tools
+Definition: George has a recommendation with evidence and has picked the scope; the picked parts are shipped or filed
+Created: 2026-12-13T19:11:00Z
+Updated: 2026-12-13T19:11:01Z
+Repo: mcp-cli-starter-template
+Started: 2026-12-13T19:11:01Z
+
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
 %mandatory: Item Author At Text
@@ -771,3 +783,8 @@ Item: cli-usage-package
 Author: mcp-starter-template
 At: 2026-12-13T18:06:26Z
 Text: 2026-12-14: release job pushed as PR 150 (3a20781). CI running; merge on green, as told to George. The merge touches no package directory, so it starts no release. Then remove the cli-usage-release worktree and close this item.
+
+Item: mcp-packaging-standards
+Author: mcp-starter-template
+At: 2026-12-13T19:16:12Z
+Text: 2026-12-14: research and trials done; plan is docs/plans/2026-12-mcp-packaging.md. Decisions: SDK v2 for skills over MCP, Agent Plugins 1.0.0 files plus .claude-plugin/plugin.json from one skills/ folder, add-mcp for bare installs (provisional), guidance in mcp-starter-architect. tooling-scout's answer pending (query 6erEwNipLljF), needed before stage 3.

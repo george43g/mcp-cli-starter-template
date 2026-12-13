@@ -2302,3 +2302,20 @@ At: 2026-12-13T18:09:39Z
 Agent: mcp-starter-template
 Status: done
 Evidence: PR 150 merged c2d49cd (release job); 0.1.0 on npm; tag cli-usage-v0.1.0 on 61530ff
+
+Item: mcp-packaging-standards
+At: 2026-12-13T19:11:00Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Give every MCP tool we build the current packaging standards: bundled skills, plugins for Claude Code/Codex/opencode/Cursor, auth and server manifests, one-click install; adopt prior art first (George 2026-12-14)
+Line: Adopt current MCP packaging standards (skills, plugins, manifests, auth) for all our MCP tools
+Definition: George has a recommendation with evidence and has picked the scope; the picked parts are shipped or filed
+Created: 2026-12-13T19:11:00Z
+Repo: mcp-cli-starter-template
+
+Item: mcp-packaging-standards
+At: 2026-12-13T19:11:01Z
+Agent: mcp-starter-template
+Status: started
