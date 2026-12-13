@@ -2360,3 +2360,48 @@ Agent: mcp-starter-template
 Title: Go ahead with the MCP packaging plan?
 Line: Say go on the MCP packaging plan: guidance page, then the shared MCP library on the new SDK
 Asks: Say go or change the plan. The private-or-public question is withdrawn
+
+Item: tui-design-baseline
+At: 2026-12-13T21:57:56Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Answer the executive's QUERY KM6sZC5uW6Mq: which TUI design asks our kits meet, what to adopt, the rule and the trial tool
+Line: Answer the executive on TUI design: what exists, what to adopt, which tool first
+Definition: Answer sent to executive; George decides from it
+Created: 2026-12-13T21:57:56Z
+Repo: mcp-cli-starter-template
+
+Item: tui-design-baseline
+At: 2026-12-13T21:57:57Z
+Agent: mcp-starter-template
+Status: started
+
+Item: mcp-packaging-standards
+At: 2026-12-13T21:57:57Z
+Agent: mcp-starter-template
+Status: paused
+
+Item: tui-design-baseline
+At: 2026-12-13T22:00:09Z
+Agent: mcp-starter-template
+Status: done
+Evidence: ANSWER sent to ag-in-executive 2026-12-14; verdict: no design library, fit cli-kit's table, one rules page, trial fleet list
+
+Item: cli-kit-table-fit
+At: 2026-12-13T22:00:10Z
+Agent: mcp-starter-template
+Type: task
+Status: later
+Owner: mcp-starter-template
+Title: cli-kit printTable ignores the terminal width: at 60 columns it drew 136; fit with cli-table3 colWidths. Starts if George picks the fleet list trial (executive, tui-design-baseline)
+Line: Make cli-kit's table fit the terminal (136 wide at 60 columns today)
+Definition: printTable fits the terminal width and truncates; released with George's approval, or dropped
+Created: 2026-12-13T22:00:10Z
+Repo: mcp-cli-starter-template
+
+Item: mcp-packaging-standards
+At: 2026-12-13T22:00:11Z
+Agent: mcp-starter-template
+Status: started
