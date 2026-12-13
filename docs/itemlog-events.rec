@@ -2283,3 +2283,16 @@ Item: cli-usage-package
 At: 2026-12-13T17:21:12Z
 Agent: mcp-starter-template
 Status: paused
+
+Item: gh-workflow-scope
+At: 2026-12-13T18:06:24Z
+Agent: mcp-starter-template
+Status: done
+Answer: George, 2026-12-14: "gh-workflow-scope: done"
+AnsweredBy: george
+Evidence: gh auth status lists the workflow scope; branch pushed
+
+Item: cli-usage-package
+At: 2026-12-13T18:06:25Z
+Agent: mcp-starter-template
+Status: started

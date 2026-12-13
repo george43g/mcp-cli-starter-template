@@ -372,15 +372,14 @@ Ended: 2026-12-06T09:11:31Z
 
 Slug: cli-usage-package
 Type: task
-Status: paused
+Status: started
 Owner: mcp-starter-template
 Title: Own @george43g/cli-usage: move life-stack's packages/cli-usage here, publish via bootstrap and Trusted Publisher, add a release job (after George approves cli-usage-public-package)
 Created: 2026-12-06T09:12:22Z
-Updated: 2026-12-13T17:21:12Z
+Updated: 2026-12-13T18:06:25Z
 Repo: mcp-cli-starter-template
 Trigger: george("approves cli-usage-public-package (fleet-stack)")
 Started: 2026-12-08T07:36:27Z
-Paused: 2026-12-13T17:21:12Z
 
 Slug: cli-usage-merge-and-bootstrap
 Type: question
@@ -508,17 +507,21 @@ Repo: mcp-cli-starter-template
 
 Slug: gh-workflow-scope
 Type: question
-Status: next
+Status: done
 Owner: mcp-starter-template
 Title: Give this Mac's GitHub CLI login the workflow scope?
 Line: Run: gh auth refresh -h github.com -s workflow (GitHub refuses my push of the cli-usage release job without it)
 Definition: branch ci/cli-usage-release is on GitHub, or George chose another route
 Created: 2026-12-13T17:21:10Z
-Updated: 2026-12-13T17:21:10Z
+Updated: 2026-12-13T18:06:24Z
 Repo: mcp-cli-starter-template
 BlockedOn: george
 Asks: Run gh auth refresh -h github.com -s workflow, or say you would rather push the branch another way
+Answer: George, 2026-12-14: "gh-workflow-scope: done"
+AnsweredBy: george
 Parent: cli-usage-package
+Evidence: gh auth status lists the workflow scope; branch pushed
+Ended: 2026-12-13T18:06:24Z
 
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
@@ -761,3 +764,8 @@ Item: cli-usage-package
 Author: mcp-starter-template
 At: 2026-12-13T17:21:12Z
 Text: GitHub refuses the workflow-file push until George adds the workflow scope (gh-workflow-scope)
+
+Item: cli-usage-package
+Author: mcp-starter-template
+At: 2026-12-13T18:06:26Z
+Text: 2026-12-14: release job pushed as PR 150 (3a20781). CI running; merge on green, as told to George. The merge touches no package directory, so it starts no release. Then remove the cli-usage-release worktree and close this item.
