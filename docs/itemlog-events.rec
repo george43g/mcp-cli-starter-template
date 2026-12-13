@@ -2296,3 +2296,9 @@ Item: cli-usage-package
 At: 2026-12-13T18:06:25Z
 Agent: mcp-starter-template
 Status: started
+
+Item: cli-usage-package
+At: 2026-12-13T18:09:39Z
+Agent: mcp-starter-template
+Status: done
+Evidence: PR 150 merged c2d49cd (release job); 0.1.0 on npm; tag cli-usage-v0.1.0 on 61530ff

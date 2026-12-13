@@ -2740,6 +2740,10 @@ Where this block and a conversation summary disagree, this block is correct. Ope
 ### State
 Nothing needs George. One pull request is open, PR 150 (the cli-usage release job), with its three OS jobs still running at 05:06 AEDT; it is to be merged when they pass.
 
+### Now
+
+- 2026-12-13T18:09Z 2026-12-14: PR 150 merged as c2d49cd, its worktree removed, cli-usage-package closed; nothing is running. Next action: rename-g-agent-skills-refs, before 2026-12-17.
+
 ### Constraints
 - George, 2026-12-12: "mcp-reuse-coordination: keep it paused".
 - George, 2026-12-12: "up bank remains terminated/offline for now". Don't message up-bank.

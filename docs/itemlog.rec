@@ -372,14 +372,16 @@ Ended: 2026-12-06T09:11:31Z
 
 Slug: cli-usage-package
 Type: task
-Status: started
+Status: done
 Owner: mcp-starter-template
 Title: Own @george43g/cli-usage: move life-stack's packages/cli-usage here, publish via bootstrap and Trusted Publisher, add a release job (after George approves cli-usage-public-package)
 Created: 2026-12-06T09:12:22Z
-Updated: 2026-12-13T18:06:25Z
+Updated: 2026-12-13T18:09:39Z
 Repo: mcp-cli-starter-template
 Trigger: george("approves cli-usage-public-package (fleet-stack)")
+Evidence: PR 150 merged c2d49cd (release job); 0.1.0 on npm; tag cli-usage-v0.1.0 on 61530ff
 Started: 2026-12-08T07:36:27Z
+Ended: 2026-12-13T18:09:39Z
 
 Slug: cli-usage-merge-and-bootstrap
 Type: question
