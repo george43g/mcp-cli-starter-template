@@ -8,6 +8,7 @@
  * seeded key sequences run through both, and every handler call must match.
  */
 
+import { isDeepStrictEqual } from "node:util";
 import { defineKeymap, vimNavigation } from "@george43g/keymap";
 import { describe, expect, it, vi } from "vitest";
 
@@ -264,8 +265,18 @@ describe("createVimKeyRouter — identical to the old useVimKeys", () => {
           continue;
         }
         compared += 1;
-        expect(newLog).toEqual(oldLog);
-        expect(router.getCount()).toBe(legacy.getCount());
+        // `expect` costs far more than the comparison: two calls per sequence
+        // put this near the 5 s limit on CI's Linux runner, and over it on
+        // 2026-12-14. So compare first, and call `expect` only for its diff.
+        const sameCount = router.getCount() === legacy.getCount();
+        if (!sameCount || !isDeepStrictEqual(newLog, oldLog)) {
+          expect({ seq, calls: newLog, sameCount }).toEqual({
+            seq,
+            calls: oldLog,
+            sameCount: true,
+          });
+          expect.fail(`sequence ${seq} differs in a way toEqual does not show`);
+        }
       }
       // The excluded class (a pending g broken by another key) stays small.
       expect(compared).toBeGreaterThan(3800);
