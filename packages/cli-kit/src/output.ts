@@ -21,7 +21,7 @@
 
 import { stripVTControlCharacters } from "node:util";
 import Table from "cli-table3";
-import { isCI, isStdoutTTY } from "./tty.js";
+import { colorEnabled, isCI, isStdoutTTY } from "./tty.js";
 
 export type OutputMode = "human" | "json";
 
@@ -53,17 +53,62 @@ export function resolveOutputMode(flags: OutputFlags = {}): OutputMode {
   return "human";
 }
 
-export interface TableSpec<T> {
-  head: string[];
-  rows: (item: T) => Array<string | number>;
+/** One column. A plain string in `head` is a column with only a label. */
+export interface TableColumn {
+  label: string;
+  /** Hidden first. A lower number goes before a higher one. Omit, and the column stays. */
+  priority?: number;
+  /** Stays, and is narrowed only after every other column is at its minimum. */
+  keep?: boolean;
+  /** Right-align the header and the cells. For numbers. */
+  align?: "right";
 }
 
-/** Narrowest column worth drawing: one character and cli-table3's two padding spaces. */
+export interface TableSpec<T> {
+  head: Array<string | TableColumn>;
+  rows: (item: T) => Array<string | number>;
+  /** `grid` draws borders. `plain` separates columns with two spaces. */
+  style?: "grid" | "plain";
+}
+
+/** Narrowest grid column: one character and cli-table3's two padding spaces. */
 const MIN_COLUMN = 3;
+/** Don't cut a column below this until every droppable column is gone. */
+const READABLE = 12;
+
+interface Column {
+  label: string;
+  priority?: number;
+  keep: boolean;
+  align: "left" | "right";
+  /** A string head. Those tables keep the original widest-first cut. */
+  plain: boolean;
+  index: number;
+  natural: number;
+}
+
+function normalizeHead(head: Array<string | TableColumn>): Column[] {
+  return head.map((entry, index) => {
+    if (typeof entry === "string") {
+      return { label: entry, keep: false, align: "left", plain: true, index, natural: 0 };
+    }
+    return {
+      label: entry.label,
+      ...(entry.priority !== undefined ? { priority: entry.priority } : {}),
+      keep: entry.keep === true,
+      align: entry.align === "right" ? "right" : "left",
+      plain: false,
+      index,
+      natural: 0,
+    };
+  });
+}
 
 /**
  * Column widths that fit `available`, taking space only from the widest
  * columns. Narrow ones (a name, a state) keep their full text.
+ * Plain-string heads still use this: stopping at the readable floor would
+ * move the cut onto a different column and change the bytes.
  */
 function shrinkColumns(natural: number[], available: number): number[] {
   const widths = [...natural];
@@ -77,42 +122,227 @@ function shrinkColumns(natural: number[], available: number): number[] {
   return widths;
 }
 
+function gridStyle(): { head: string[]; border?: string[] } {
+  // cli-table3 paints the head cyan and the rules grey unless told not to.
+  return colorEnabled() ? { head: ["cyan"] } : { head: [], border: [] };
+}
+
+/** Box-drawing off. `middle` is the gap between columns. */
+const PLAIN_CHARS = {
+  top: "",
+  "top-mid": "",
+  "top-left": "",
+  "top-right": "",
+  bottom: "",
+  "bottom-mid": "",
+  "bottom-left": "",
+  "bottom-right": "",
+  left: "",
+  "left-mid": "",
+  mid: "",
+  "mid-mid": "",
+  right: "",
+  "right-mid": "",
+  middle: "  ",
+} as const;
+
+/** Drop trailing spaces. A colour code in that tail is kept whole. */
+function stripTrailingSpaces(line: string): string {
+  return line.replace(/(?: |\u001b\[[0-9;]*m)+$/g, (tail) => tail.replace(/ /g, ""));
+}
+
+function renderGrid(
+  head: string[],
+  rows: string[][],
+  colWidths?: number[],
+  aligns?: Array<"left" | "right">,
+  plain = false,
+): string {
+  const table = new Table({
+    head,
+    ...(plain
+      ? {
+          chars: PLAIN_CHARS,
+          style: {
+            head: colorEnabled() ? ["cyan"] : [],
+            border: [],
+            "padding-left": 0,
+            "padding-right": 0,
+          },
+        }
+      : { style: gridStyle() }),
+    ...(colWidths ? { colWidths } : {}),
+    ...(aligns?.some((align) => align === "right") ? { colAligns: aligns } : {}),
+  });
+  for (const row of rows) table.push(row);
+  const text = table.toString();
+  if (!plain) return text;
+  return text.split("\n").map(stripTrailingSpaces).join("\n");
+}
+
+function borderWidths(text: string): number[] {
+  const border = stripVTControlCharacters(text.slice(0, text.indexOf("\n")));
+  return border
+    .slice(1, -1)
+    .split("┬")
+    .map((segment) => segment.length);
+}
+
+function shrinkTo(
+  columns: Column[],
+  available: number,
+  limitOf: (column: Column) => number,
+): number[] {
+  const widths = columns.map((column) => column.natural);
+  let excess = widths.reduce((sum, width) => sum + width, 0) - available;
+  while (excess > 0) {
+    const othersAbove = columns.some(
+      (column, index) => !column.keep && widths[index]! > limitOf(column),
+    );
+    let best = -1;
+    for (let index = 0; index < columns.length; index++) {
+      const column = columns[index];
+      if (!column || widths[index]! <= limitOf(column)) continue;
+      if (column.keep && othersAbove) continue;
+      if (best === -1 || widths[index]! >= widths[best]!) best = index;
+    }
+    if (best === -1) break;
+    widths[best]!--;
+    excess--;
+  }
+  return widths;
+}
+
+function lowestPriority(columns: Column[]): Column | undefined {
+  if (columns.length <= 1) return undefined;
+  let victim: Column | undefined;
+  for (const column of columns) {
+    if (column.priority === undefined || column.keep) continue;
+    if (
+      !victim ||
+      column.priority < victim.priority! ||
+      (column.priority === victim.priority && column.index < victim.index)
+    ) {
+      victim = column;
+    }
+  }
+  return victim;
+}
+
+function fitColumns(
+  columns: Column[],
+  availableFor: (count: number) => number,
+  minimum: number,
+): {
+  shown: Column[];
+  widths: number[];
+  dropped: Column[];
+} {
+  let shown = columns.slice();
+  const dropped: Column[] = [];
+  while (true) {
+    const available = availableFor(shown.length);
+    // A keep column has no floor to fall to while another column can still go.
+    const floored = shrinkTo(shown, available, (column) =>
+      column.keep ? column.natural : Math.min(column.natural, READABLE),
+    );
+    const fitted = floored.reduce((sum, width) => sum + width, 0) <= available;
+    if (fitted) return { shown, widths: floored, dropped };
+    const victim = lowestPriority(shown);
+    if (!victim) {
+      return { shown, widths: shrinkTo(shown, available, () => minimum), dropped };
+    }
+    dropped.push(victim);
+    shown = shown.filter((column) => column !== victim);
+  }
+}
+
+function hiddenLine(dropped: Column[], width: number): string {
+  const names = dropped
+    .slice()
+    .sort((a, b) => a.index - b.index)
+    .map((column) => column.label);
+  const list = `hidden: ${names.join(", ")}`;
+  const hinted = `${list} (widen the window to see them)`;
+  const text = hinted.length <= width ? hinted : list;
+  // One borderless cell, so the cut is the library's, including colour codes.
+  const table = new Table({
+    chars: PLAIN_CHARS,
+    style: { head: [], border: [], "padding-left": 0, "padding-right": 0 },
+    colWidths: [Math.max(width, 1)],
+  });
+  table.push([text]);
+  return table
+    .toString()
+    .split("\n")
+    .map(stripTrailingSpaces)
+    .filter((line) => line.length > 0)
+    .join("\n");
+}
+
 /**
  * Print a table. On a terminal narrower than the table, the widest columns are
- * cut with "…" so each row keeps its line instead of wrapping. Piped output is
- * never cut: whatever reads it has no width to fit.
+ * cut with "…" so each row keeps its line instead of wrapping. A column with
+ * a `priority` is hidden, lowest number first, once cutting would pass the
+ * readable floor. Piped output is never cut: whatever reads it has no width
+ * to fit.
  */
 export function printTable<T>(items: T[], spec: TableSpec<T>): void {
   if (items.length === 0) {
     process.stdout.write("(no results)\n");
     return;
   }
-  const rows = items.map((item) => spec.rows(item) as string[]);
-  const render = (colWidths?: number[]): string => {
-    const table = new Table({
-      head: spec.head,
-      style: { head: ["cyan"] },
-      ...(colWidths ? { colWidths } : {}),
-    });
-    for (const row of rows) table.push(row);
-    return table.toString();
-  };
+  const columns = normalizeHead(spec.head);
+  const rows = items.map((item) => spec.rows(item).map((cell) => String(cell)));
+  const labels = columns.map((column) => column.label);
+  const aligns = columns.map((column) => column.align);
+  const style = spec.style ?? "grid";
+  const term = isStdoutTTY() ? process.stdout.columns : undefined;
 
-  let text = render();
-  const columns = isStdoutTTY() ? process.stdout.columns : undefined;
-  if (columns) {
-    // Read the widths off the library's own top border, so measuring and
-    // drawing cannot disagree about colour codes or double-width characters.
-    const border = stripVTControlCharacters(text.slice(0, text.indexOf("\n")));
-    if (border.length > columns) {
-      const natural = border
-        .slice(1, -1)
-        .split("┬")
-        .map((segment) => segment.length);
-      text = render(shrinkColumns(natural, columns - natural.length - 1));
+  // String heads on the grid are the original renderer, byte for byte.
+  if (style === "grid" && columns.every((column) => column.plain)) {
+    let text = renderGrid(labels, rows);
+    if (term) {
+      const natural = borderWidths(text);
+      if (natural.reduce((sum, width) => sum + width, 0) + natural.length + 1 > term) {
+        text = renderGrid(labels, rows, shrinkColumns(natural, term - natural.length - 1));
+      }
     }
+    process.stdout.write(`${text}\n`);
+    return;
   }
-  process.stdout.write(`${text}\n`);
+
+  if (!term) {
+    process.stdout.write(`${renderGrid(labels, rows, undefined, aligns, style === "plain")}\n`);
+    return;
+  }
+
+  // One measurement: the grid's own border. Plain columns are that width
+  // minus the two padding spaces the grid always adds.
+  const border = borderWidths(renderGrid(labels, rows));
+  const measured = columns.map((column, index) => ({
+    ...column,
+    natural: style === "plain" ? (border[index] ?? 0) - 2 : (border[index] ?? 0),
+  }));
+
+  const fitted = fitColumns(
+    measured,
+    style === "grid" ? (count) => term - count - 1 : (count) => term - 2 * (count - 1),
+    style === "grid" ? MIN_COLUMN : 1,
+  );
+  const shownLabels = fitted.shown.map((column) => column.label);
+  const shownAligns = fitted.shown.map((column) => column.align);
+  const shownRows = rows.map((row) => fitted.shown.map((column) => row[column.index] ?? ""));
+  const unchanged = fitted.widths.every((width, index) => width === fitted.shown[index]?.natural);
+  const text = renderGrid(
+    shownLabels,
+    shownRows,
+    unchanged ? undefined : fitted.widths,
+    shownAligns,
+    style === "plain",
+  );
+  const hidden = fitted.dropped.length > 0 ? hiddenLine(fitted.dropped, term) : "";
+  process.stdout.write(hidden ? `${text}\n${hidden}\n` : `${text}\n`);
 }
 
 export function printJson(value: unknown): void {
