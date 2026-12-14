@@ -261,8 +261,11 @@ describe("writePerAppAgentFiles()", () => {
     expect(result.filesChanged).toContain(".claude/skills/bar");
     const skill = await readFile(join(cwd, "skills/bar/SKILL.md"), "utf8");
     expect(skill).toMatch(/^name: bar$/m);
-    expect(await readlink(join(cwd, ".agents/skills/bar"))).toBe("../../skills/bar");
-    expect(await readlink(join(cwd, ".claude/skills/bar"))).toBe("../../skills/bar");
+    // Windows reports a link's target with backslashes.
+    const linkTarget = async (link: string) =>
+      (await readlink(join(cwd, link))).replaceAll("\\", "/");
+    expect(await linkTarget(".agents/skills/bar")).toBe("../../skills/bar");
+    expect(await linkTarget(".claude/skills/bar")).toBe("../../skills/bar");
   });
 
   it("keys a -mcp app's dev server as <name>-dev, never doubling the suffix", async () => {
