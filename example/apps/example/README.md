@@ -54,6 +54,15 @@ intended one (`unknown argument uper; did you mean upper?`), instead of the key
 being silently dropped. The advertised input schema stays open. A tool can opt
 out with `strictArgs: false` in its definition.
 
+## Skill
+
+The server offers its own skill, `skills/example/`, to clients that load
+skills over MCP. Claude Code lists it as `<server>:example`. The skill
+starts as a placeholder and is **not offered until you write it**: describe
+your real tools in `SKILL.md`, delete the "AI AGENT INSTRUCTIONS" block, then
+rebuild and restart. `MCP_DISABLE_SKILLS=1` turns it off; the dev server sets
+that, because this repo already links the skill as a file.
+
 ## TUI keys
 
 Every key the TUI binds is declared in one table, `src/tui/keymap.ts`: the

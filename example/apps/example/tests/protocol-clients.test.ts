@@ -11,6 +11,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { Client as ClientV1 } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport as StdioV1 } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { describe, expect, it } from "vitest";
+import { hasWrittenSkill } from "../src/skills.js";
 
 const appRoot = path.resolve(import.meta.dirname, "..");
 const entry = path.join(appRoot, "src/index.ts");
@@ -42,7 +43,7 @@ describe("both clients", { timeout: 30_000 }, () => {
     }
   });
 
-  it("lists and reads the skill for a new client", async () => {
+  it("lists tools for a new client, and its skill once that is written", async () => {
     const client = new ClientV2(
       { name: "v2", version: "0" },
       { versionNegotiation: { mode: "auto" } },
@@ -52,6 +53,10 @@ describe("both clients", { timeout: 30_000 }, () => {
     try {
       const tools = await client.listTools();
       expect(tools.tools.map((tool) => tool.name)).toContain("health_check");
+      const caps = client.getServerCapabilities() as { extensions?: Record<string, unknown> };
+      const offered = caps.extensions?.["io.modelcontextprotocol/skills"] !== undefined;
+      expect(offered).toBe(hasWrittenSkill());
+      if (!offered) return;
       const { skills } = await new SkillsClient(client).list();
       expect(skills.map((skill) => skill.frontmatter.name)).toContain("example");
       const skill = skills.find((item) => item.frontmatter.name === "example");

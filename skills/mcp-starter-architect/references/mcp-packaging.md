@@ -29,6 +29,23 @@ A client that has the skill as a file AND connects to the server lists it twice:
 
 Before you move, look for the skill in `~/.claude/skills`, in the repo's `.claude/skills`, and in any plugin. If a client has the file, keep the file and set `MCP_DISABLE_SKILLS=1` on that client's server entry. Your own repo is the usual case: it links its skill, and its dev server offers the same one. The template's dev server entries set the switch already. Never serve a skill that is installed globally for another reason.
 
+## First, check the skill is written
+
+A scaffolded `SKILL.md` opens with an "AI AGENT INSTRUCTIONS" block that tells its reader to rewrite the file. Served as it is, every connected agent gets that instruction. Rewrite the skill for your real tools and delete the block before you offer it. The template's `src/skills.ts` does not offer a skill that still has the block.
+
+## Files to copy
+
+From `apps/example-repo-mcp/` in mcp-cli-starter-template, renamed for your app:
+
+| File | What it does |
+|---|---|
+| `src/skills.ts` | Finds the skill, loads it once, refuses the placeholder |
+| `scripts/copy-app-skill.mjs` | Copies the skill into `dist/`; add it after `vite build` in `build:ts` |
+| `scripts/mcp-dev-proxy.ts` | Exits with its host, and works with new clients |
+| `tests/protocol-clients.test.ts`, `tests/skills.test.ts`, `tests/copy-app-skill.test.ts`, `tests/mcp-dev-proxy.test.ts` | Old and new clients, and the three files above |
+
+Also copy the HTTP cases of `scripts/stress-mcp.ts`. Add `@modelcontextprotocol/client` as a devDependency. In `turbo.json`, `build` needs `$TURBO_ROOT$/skills/**` as an input, and `test` needs `scripts/**`, or both replay stale results.
+
 ## Move from `server` to `createServer`
 
 1. Keep `startStdio({ server })` and `startHttpServer({ server })` for any caller that already built a server. That path stays on the old protocol. Do not wrap that server in a factory. The SDK closes the first server it built when a client falls back.
@@ -45,7 +62,16 @@ Use Claude Code 2.1.331 or later. `claude -p` and the Agent SDK do not load skil
 
 `/mcp`, then open the server. It shows `Protocol: 2026-07-28` and `1 skill`. `/skills` lists the skill as `<server name>:<skill name>`, marked `mcp`. Opening it shows the text of `SKILL.md`. Then call a tool, so you know the old work still runs.
 
-If the protocol line shows an older date, the server is still on the old path (`startStdio({ server })`), not the factory.
+The resource count goes up by one. That is the skill's own file, not a bug.
+
+**No skill? Read the protocol line first.**
+
+| `/mcp` shows | Cause | Fix |
+|---|---|---|
+| `Protocol: 2026-07-28`, no skill | Not written yet, switched off, or not in `dist/skills/` | Read the server's log for `skill_` and `skills_` warnings |
+| No `Protocol` line | Claude Code used the old protocol. Either the server is still on `startStdio({ server })`, or it started too slowly | See below |
+
+**A slow start loses the skill, with no error.** Claude Code gives a starting stdio server about 3 seconds to answer, then falls back to the old protocol, which has no skills. recall measured it with delayed copies of one server: 2.7 s kept the skill, 3.4 s lost it. A busy Mac or a dev proxy can be enough. Reconnect from `/mcp` and it comes back. To confirm, look in `~/Library/Caches/claude-cli-nodejs/<project>/mcp-logs-<server>/` for "answered the server/discover probe after its bound". Point clients at the built `dist/cli.js`, not at `tsx` or `pnpm`, and do no slow work before the server starts.
 
 An old client, one that only speaks the 2025 protocol, must still initialize and list tools.
 

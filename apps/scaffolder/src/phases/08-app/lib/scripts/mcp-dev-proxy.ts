@@ -281,6 +281,14 @@ try {
 
 process.stdin.on("data", processStdinChunk);
 
+// The host is gone once stdin closes. Without this the proxy, and the server it
+// keeps restarting, outlive a host that never sends a signal.
+process.stdin.on("end", () => {
+  isShuttingDown = true;
+  killChildGroup("SIGTERM");
+  process.exit(0);
+});
+
 process.on("SIGINT", () => {
   isShuttingDown = true;
   killChildGroup("SIGINT");
