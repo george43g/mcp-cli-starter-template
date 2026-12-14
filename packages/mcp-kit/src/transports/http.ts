@@ -16,14 +16,15 @@
  * The bearer-token check is constant-time to prevent timing attacks.
  */
 
+import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 import http from "node:http";
 import { formatHealthText, snapshotHealth } from "@george43g/robustness";
 import { Server as McpServer } from "@modelcontextprotocol/sdk/server/index.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import type { McpServerFactory } from "@modelcontextprotocol/server";
 
-export interface HttpServerOptions {
-  server: McpServer;
+type HttpServerCommon = {
   port: number;
   bind: string;
   /**
@@ -40,7 +41,13 @@ export interface HttpServerOptions {
   tokenEnv?: string;
   getCounters: () => { toolCalls: number; recentErrors: number };
   log?: (line: string) => void;
-}
+};
+
+export type HttpServerOptions = HttpServerCommon &
+  (
+    | { server: McpServer; createServer?: never; allowedOrigins?: never }
+    | { createServer: McpServerFactory; server?: never; allowedOrigins?: string[] }
+  );
 
 export interface HttpServerHandle {
   close(): Promise<void>;
@@ -88,10 +95,17 @@ async function readJsonBody(req: http.IncomingMessage): Promise<unknown> {
   });
 }
 
+type OriginGuard = (req: http.IncomingMessage, res: http.ServerResponse) => boolean;
+
 export async function startHttpServer(opts: HttpServerOptions): Promise<HttpServerHandle> {
+  const created = opts.createServer;
+  const built = opts.server;
+  if ((created == null) === (built == null)) {
+    throw new Error("startHttpServer: pass exactly one of `server` or `createServer`");
+  }
+
   const log = opts.log ?? ((line: string) => process.stderr.write(`${line}\n`));
   const tokenEnv = opts.tokenEnv ?? "MCP_HTTP_TOKEN";
-
   const expectedToken = opts.token ?? process.env[tokenEnv];
   if (!expectedToken || expectedToken.trim().length === 0) {
     throw new Error(
@@ -100,12 +114,59 @@ export async function startHttpServer(opts: HttpServerOptions): Promise<HttpServ
     );
   }
 
-  const transport = new StreamableHTTPServerTransport({
-    sessionIdGenerator: () => randomUUID(),
-  });
-  // The SDK's Transport interface declares optional callbacks as required
-  // fields under `exactOptionalPropertyTypes`. Connect via a structural cast.
-  await opts.server.connect(transport as unknown as Parameters<McpServer["connect"]>[0]);
+  let validateOrigin: OriginGuard | undefined;
+  let handleMcp: (req: http.IncomingMessage, res: http.ServerResponse) => Promise<void>;
+  // An open subscriptions/listen stream pins the socket. End it before
+  // httpServer.close(), which otherwise waits for that connection.
+  let closeFirst: (() => Promise<void>) | undefined;
+  let closeAfter: (() => Promise<void>) | undefined;
+
+  if (created) {
+    const [{ createMcpHandler }, node] = await Promise.all([
+      import("@modelcontextprotocol/server"),
+      import("@modelcontextprotocol/node"),
+    ]);
+    validateOrigin = opts.allowedOrigins
+      ? node.originValidation(opts.allowedOrigins)
+      : node.localhostOriginValidation();
+    // The SDK tells a 2025-protocol tool that its client has gone through a
+    // Request's abort signal, which Node holds weakly: after a garbage
+    // collection the tool never heard (20 of 20, SDK 2.5.0, Node 24.22). So
+    // close that request's own server when its response closes. The 2026-07-28
+    // path does not have the problem.
+    const openResponse = new AsyncLocalStorage<http.ServerResponse>();
+    const createServer: McpServerFactory = async (ctx) => {
+      const server = await created(ctx);
+      const res = ctx.era === "legacy" ? openResponse.getStore() : undefined;
+      const close = () => void server.close().catch(() => {});
+      if (res?.destroyed) close();
+      else res?.once("close", close);
+      return server;
+    };
+    const handler = createMcpHandler(createServer, {
+      onerror: (err) => log(`http_error: ${err.message}`),
+    });
+    const nodeHandler = node.toNodeHandler(handler);
+    handleMcp = (req, res) =>
+      openResponse.run(res, () => nodeHandler(req as Parameters<typeof nodeHandler>[0], res));
+    closeFirst = () => handler.close();
+  } else {
+    if (!built) {
+      throw new Error("startHttpServer: pass exactly one of `server` or `createServer`");
+    }
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: () => randomUUID(),
+    });
+    // The SDK's Transport interface declares optional callbacks as required
+    // fields under `exactOptionalPropertyTypes`. Connect via a structural cast.
+    await built.connect(transport as unknown as Parameters<McpServer["connect"]>[0]);
+    handleMcp = async (req, res) => {
+      let body: unknown;
+      if ((req.method ?? "GET") === "POST") body = await readJsonBody(req);
+      await transport.handleRequest(req, res, body);
+    };
+    closeAfter = () => transport.close();
+  }
 
   const httpServer = http.createServer(async (req, res) => {
     try {
@@ -127,6 +188,8 @@ export async function startHttpServer(opts: HttpServerOptions): Promise<HttpServ
         return;
       }
 
+      if (validateOrigin && !validateOrigin(req, res)) return;
+
       const authHeader = (req.headers.authorization ?? "").trim();
       const provided = authHeader.startsWith("Bearer ")
         ? authHeader.slice("Bearer ".length).trim()
@@ -140,12 +203,7 @@ export async function startHttpServer(opts: HttpServerOptions): Promise<HttpServ
         return;
       }
 
-      let body: unknown;
-      if (method === "POST") {
-        body = await readJsonBody(req);
-      }
-
-      await transport.handleRequest(req, res, body);
+      await handleMcp(req, res);
     } catch (err) {
       const e = err as Error;
       log(`http_error: ${e.message}`);
@@ -181,8 +239,9 @@ export async function startHttpServer(opts: HttpServerOptions): Promise<HttpServ
     port: actualPort,
     url,
     async close() {
+      if (closeFirst) await closeFirst();
       await new Promise<void>((resolveClose) => httpServer.close(() => resolveClose()));
-      await transport.close();
+      if (closeAfter) await closeAfter();
     },
   };
 }

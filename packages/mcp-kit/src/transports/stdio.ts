@@ -19,23 +19,57 @@ import {
   logStartup,
   registerCleanup,
   startHeapMonitor,
+  warn,
 } from "@george43g/robustness";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import type { McpServerFactory } from "@modelcontextprotocol/server";
 
-export interface StartStdioOptions {
-  server: Server;
-  entrypoint: string;
-}
+export type StartStdioOptions = { entrypoint: string } & (
+  | { server: Server; createServer?: never }
+  | { createServer: McpServerFactory; server?: never }
+);
 
-export async function startStdio({ server, entrypoint }: StartStdioOptions): Promise<void> {
+export async function startStdio(opts: StartStdioOptions): Promise<void> {
+  const entrypoint = opts.entrypoint;
+  const created = opts.createServer;
+  const built = opts.server;
+  if ((created == null) === (built == null)) {
+    throw new Error("startStdio: pass exactly one of `server` or `createServer`");
+  }
+
+  if (created) {
+    // Before any stdin handling. An await after resume drops the client's
+    // first bytes, and the import itself is the await.
+    const { serveStdio } = await import("@modelcontextprotocol/server/stdio");
+    installShutdownHandlers();
+    enableOrphanWatchdog();
+    installWatchdog();
+    startHeapMonitor();
+    logStartup(entrypoint);
+    enableStdinEofDetection();
+    const handle = serveStdio(created, {
+      onerror: (err) => warn("mcp_stdio", { message: err.message }),
+    });
+    registerCleanup(() => handle.close());
+    registerShutdownMarker();
+    return;
+  }
+
   installShutdownHandlers();
   enableStdinEofDetection();
   enableOrphanWatchdog();
   installWatchdog();
   startHeapMonitor();
   logStartup(entrypoint);
+  registerShutdownMarker();
 
+  if (!built) throw new Error("startStdio: pass exactly one of `server` or `createServer`");
+  const transport = new StdioServerTransport();
+  await built.connect(transport);
+}
+
+function registerShutdownMarker(): void {
   // Without this, `logStartup` has no counterpart: every clean exit looks like
   // a crash to the rule AGENTS.md states ("file without `shutdown` = crash"),
   // and stdin EOF — the MCP host going away, the most common exit of all —
@@ -64,7 +98,4 @@ export async function startStdio({ server, entrypoint }: StartStdioOptions): Pro
     markerWritten = true;
     logShutdown(getShutdownCause());
   });
-
-  const transport = new StdioServerTransport();
-  await server.connect(transport);
 }

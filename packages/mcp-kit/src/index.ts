@@ -1,3 +1,6 @@
+export type { McpServer, McpServerFactory } from "@modelcontextprotocol/server";
+export type { CreateMcpServerOptions } from "./create-server.js";
+export { createMcpServer } from "./create-server.js";
 export type {
   BuildDispatcherOptions,
   Dispatch,
@@ -21,6 +24,7 @@ export type {
 } from "./resources.js";
 export { buildResourcesHandler } from "./resources.js";
 export { CONTENT_BUDGET, sanitize, sanitizeContent } from "./sanitize.js";
+export { loadSkillFolders } from "./skills.js";
 export type {
   AnyToolDefinition,
   AnyZodSchema,
