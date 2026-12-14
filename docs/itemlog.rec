@@ -871,3 +871,8 @@ Item: mcp-packaging-standards
 Author: mcp-starter-template
 At: 2026-12-14T01:19:52Z
 Text: Kit part written by Grok (6c65cb4, local branch feat/mcp-kit-dual-protocol). My review sent it back with 14 points: .fleet-local/shadow/mcp-kit-dual-protocol/REVIEW-1.md. Three are measured bugs: HTTP close hangs on an open listen stream, both options accepted, a failing resource list breaks all tools.
+
+Item: mcp-packaging-standards
+Author: mcp-starter-template
+At: 2026-12-14T01:46:01Z
+Text: Kit passed review at 2e86de4: draft PR 153, verified additive against the unmodified generated app. Do not merge without George's yes (it publishes). Grok is now on template-skills-over-mcp, in its own worktree stacked on that branch.

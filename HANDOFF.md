@@ -2740,6 +2740,10 @@ Where this block and a conversation summary disagree, this block is correct. Ope
 ### State
 George approved the build plan on 2026-12-14. It is in `docs/plans/2026-12-mcp-packaging.md`, section "Build plan" (`d3a72a9`). Grok is writing step 1, the kit, in its own worktree. Nothing is published or merged.
 
+### Now
+
+- 2026-12-14T01:46Z Kit reviewed, draft PR 153 (2e86de4); merging it publishes, so it needs George's yes. Grok is on template-skills-over-mcp (brief in .fleet-local/shadow/). Next: check PR 153's CI, review the template diff, run the live Claude Code check.
+
 ### Constraints
 - George, 2026-12-14: "yes go ahead, either drive a subagent or a shadow or implementer session, I'll open a grok in this window".
 - Merging the kit PR publishes `@george43g/mcp-kit`. It needs George's own separate yes, asked only after both branches are proven, including the live Claude Code check.
