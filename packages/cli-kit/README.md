@@ -13,7 +13,10 @@ The package includes:
   Explicit requests (`json`, `human`) outrank the inferred signals (non-TTY,
   `CI`).
   On a terminal, a table wider than the window has its widest columns cut with
-  "…", so a row never wraps. Piped and JSON output is never cut.
+  "…", so a row never wraps. A column with a `priority` is hidden, lowest
+  number first, once cutting would leave it unreadable, and named under the
+  table. Piped and JSON output is never cut. With colour off (`NO_COLOR` or
+  `disableColors()`), the table is plain text, borders included.
 - `bindEnvFlags()` / `applyEnvFromFlags()` — declare a flag once and have the
   matching environment variable stay in sync.
 - `runRepl()` / `parseConsoleInput()` — a dispatcher-driven interactive shell.
@@ -21,6 +24,34 @@ The package includes:
   positional-argument aliases on top. Works over a pipe as well as a terminal.
 - `isInteractive()`, `isCI()`, `isStdoutTTY()`, `colorEnabled()` and friends —
   TTY/CI detection, plus `color` / `disableColors`.
+
+## Narrow terminals
+
+A `head` entry is a string, or a column with a `label` and optional `priority`,
+`keep`, and `align`. `priority` (a lower number goes first) is what makes a
+column hideable. `keep` is never hidden, and is cut only after every other
+column is at its minimum. `align: "right"` lines up numbers, header included.
+`style: "plain"` has no borders and two spaces between columns.
+
+```ts
+printTable(agents, {
+  head: [
+    { label: "name", keep: true },
+    { label: "pid", priority: 1, align: "right" },
+    "state",
+  ],
+  rows: (agent) => [agent.name, agent.pid, agent.state],
+});
+```
+
+```
+name         state
+fleet-stack  working
+hidden: pid (widen the window to see them)
+```
+
+A pipe still prints every column at full width. A head of plain strings prints
+the same bytes as before, while colour is on.
 
 ## Install
 
