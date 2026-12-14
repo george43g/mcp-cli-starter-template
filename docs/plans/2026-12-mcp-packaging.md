@@ -2,7 +2,7 @@
 
 ## Status
 
-`active` (2026-12-14). Research done and design proposed; nothing built yet. George said go on 2026-12-14: *"yes go ahead, either drive a subagent or a shadow or implementer session"*. The order he set: write the implementation plan, then a checkpoint, then he compacts this session, then build. Publishing mcp-kit 4.0 still needs his own yes.
+`active` (2026-12-14). Design and build plan approved by George; building. Publishing the kit (merging PR A) needs his own separate yes.
 
 - 2026-12-14: PR 151 (`f8f9d69`) moved skill sources into `skills/` here and in generated repos, which stage 3 needed, and gave `mcp-starter-architect` a `references/` folder, where stage 1's page goes.
 - 2026-12-14: tooling-scout answered (bus query 6erEwNipLljF; `~/repos/tooling-scout/knowledge/mcp-plugin-packaging.md`). Decisions 2, 4 and 5 and stages 3 and 4 changed as a result.
@@ -86,62 +86,102 @@ Rejected: one repository per client, as Firecrawl does; serving skills through o
 | # | Work | Publishes? |
 |---|---|---|
 | 1 | Add the packaging reference to `mcp-starter-architect`; do it with `skills-ownership-consolidation`, which edits the same skill | No |
-| 2 | mcp-kit 4.0: SDK v2, old and new protocol from one entry point, `skills` option. Breaking, because `startStdio({ server })` must take a factory | Yes, George approves |
+| 2 | mcp-kit 3.x, additive: `createServer` serves the old and new protocol, with skills (see Build plan). 4.0 later drops the old SDK | Yes, George approves |
 | 3 | Template: an opt-in script that writes the plugin files, and its CI check. The `skills/` folder is already there (PR 151) | No |
 | 4 | Only when the first server is public or shared: a marketplace listing | George decides then |
 | 5 | Repair the MCPB bundle (DEFERRED #3) by bundling dependencies into `dist/` | No |
 
 Stage 2 comes before the rest of the template work because skills over MCP depend on it. The first consumer is recall, if its lead agrees.
 
-## Implementation draft
+## Build plan
 
-**Not finished and not approved.** Findings and a draft order, saved 2026-12-14 before a compaction. This section outranks the copy in `~/.claude/plans/`. Grok (instance `mcp-cli-starter-template-grok`) writes the code in a worktree the lead creates; the lead reviews, reruns the gates, merges, and asks George before anything publishes.
+Approved by George 2026-12-14. Where it differs from the decisions and stages above, this section wins.
 
-### Findings (read from source or the SDK v2 docs on 2026-12-14)
+### What changed since the approved design
 
-**The kit**
-- `packages/mcp-kit/src/transports/stdio.ts:31` `startStdio({ server, entrypoint })` installs our lifecycle handlers, then connects. SDK v2's `serveStdio(factory)` wants a factory and serves old clients by default.
-- `packages/mcp-kit/src/transports/http.ts:91` `startHttpServer({ server, ... })` holds one server and one session transport for everyone. v2's `createMcpHandler(factory)` builds a fresh server per request and has no sessions; old clients are served that way by default. `toNodeHandler` from `@modelcontextprotocol/node` mounts it on plain `node:http`.
-- v2's handler checks no token, Host or Origin. Our bearer check, 4 MB body limit and `/health` stay in front of it. Host and Origin checks are new; the SDK ships helpers for loopback binds.
-- `tool-registry.ts:15-16,118-125` `ToolFilterContext` uses `authInfo`, `sessionId` and `requestInfo`. `RequestInfo` no longer exists in v2 and `sessionId` has no meaning on the new protocol.
-- v2 puts nothing new on the wire unless a server is started through `serveStdio` or `createMcpHandler`.
-- The codemod changed 11 files on a clone; mcp-kit's 115 tests then passed, with one type error (`RequestInfo`) and two marked spots (`testing.test.ts:154,158`).
+**The kit release is now an ordinary 3.x update, not a breaking 4.0.** The old and new SDKs are separate npm packages, so the kit can carry both for a while:
 
-**The template app and its scripts (not covered by the codemod)**
-- `apps/example-repo-mcp/src/index.ts` builds one `Server` and passes it to both transports. It needs a `buildServer()` factory.
-- `apps/example-repo-mcp/scripts/mcp-dev-proxy.ts:109-228` saves the old `initialize` handshake and replays it when the server restarts. New-protocol clients never send one. Check what a new client sees after a restart, including how it learns that tools changed.
-- `apps/example-repo-mcp/scripts/stress-mcp.ts:471-507` asserts an `mcp-session-id` header, so the HTTP cases must change. The assertion count is quoted elsewhere (`pnpm check:stress-count`).
-- `docs/HTTP_MODE.md:70` says sessions are stateful.
-- Each of these has a byte-identical copy under `apps/scaffolder/src/phases/*/lib/`, plus regenerated `example/`.
+- `startStdio({ server })` and `startHttpServer({ server })` stay exactly as they are.
+- A new `createServer` option beside them serves both protocols.
+- No consumer breaks, and no CI check has to be red on purpose.
+- It follows our own rule: publish a kit API first, use it in the template second.
 
-**Release order**
-- mcp-kit 3.0 is the precedent: PR #140 (`4efde48`) changed the kit and the template app together. The "Scaffolder E2E smoke" check was red on purpose, because generated repos install the kit from npm and the new version was not out yet. The release then fixed it. The implementer first simulated the post-release state with the packed kit.
-- An intended major needs both `!` in the title and the breaking-change footer in the commit body.
-- While the release runs, push nothing to `main`, or it publishes nothing. Check `npm view` afterwards.
+Cost: one extra SDK in every install until 4.0 removes the old one. 4.0 becomes a later, separate decision, once consumers have moved. The old SDK's promised support can end from 2027-01-27.
 
-**Consumers** (mcp-kit range today): recall `^3.2.0`, tapo `^3.2.0`, browser-tab-mcp and tmux-control-mcp `3.2.0`, telephony-mcp and up-bank-mcp `^2.0.0` (up-bank is offline). gmail-mcp and imsg-mcp don't use mcp-kit. Nobody moves until they edit their own range. Peer repos are read-only from here.
+### Decisions settled
 
-**Deadline:** SDK v1 is promised fixes "for at least six months after the v2 release (2026-07-27)".
+| Question | Answer | Why |
+|---|---|---|
+| Can callers still pass a built server? | Yes, through the old path, on the old protocol only. A built server is never wrapped in a factory | Grok said no for 4.0, because the SDK closes the first server it builds when a client falls back. That rules out wrapping, not keeping the old path |
+| How does an app build its server? | New `createMcpServer({ name, version, instructions, registry, dispatch, includeDevOnly, resources, skills })` in the kit, returning the SDK's `McpServer` | The SDK attaches skills only to `McpServer`, and that collides with the resource handlers our apps set by hand. Most consumers also copy these ~30 lines |
+| Which skills are served? | Only those the app names; the template names its own (`skills/example-repo`) | Repo-root `skills/` also holds maintainer skills, as in recall |
+| How are skill files read? | Once at startup, into memory, with the SDK's `memorySkillFiles` | The SDK's folder loader returns an error for a file edited while the server runs. Rebuilding would break skills in every open session |
+| Off switch | `MCP_DISABLE_SKILLS=1`, like today's `MCP_DISABLE_RESOURCES=1` | A plugin that bundles the same skill sets it, so the skill does not show twice |
+| What do tool filters receive? | The same `ToolFilterContext`, filled from the new SDK's context | Nothing breaks; it can be reshaped in 4.0 |
+| HTTP sessions | None on the new path; old clients are served per request | SDK default, and the trial worked without a session header |
+| HTTP safety | Keep our token check and `/health`. Add the SDK's Origin check with an `allowedOrigins` option. No Host check | Requests without an Origin still pass. A Host check would refuse the reverse-proxy setup in `docs/HTTP_MODE.md`, and the token already blocks the attack it guards against |
+| Closing stdin | Keep our handler | Grok suggested dropping it. It records the `stdin_eof` shutdown cause that the stress harness asserts |
+| Dev proxy | No replay for new clients; add a test that proves it | Each new-protocol request carries its own version details, so a restarted server picks up from the next request |
 
-### Draft build order (to be confirmed)
+**Trial, 2026-12-14** (SDK 2.5.0, in process over its HTTP handler): one factory with our own tool handlers, a fixed resource, a live resource list and a skill answered old and new requests correctly. Stdio was tried earlier with `loadSkills`. Claude Code's live listing is still untested.
 
-1. **Guidance page** in `skills/mcp-starter-architect/references/` on skills, plugins and the new protocol, linking the SDK's official skills. Publishes nothing, live at once through the global link.
-2. **mcp-kit 4.0 and the template app, one PR**, in a worktree: v2 SDK, both protocols from one factory, a `skills` option built on `loadSkills()`, dev proxy and stress harness updated, tests with both an old and a new client. Merge only on George's yes.
-3. **After the release:** confirm on npm, check `example/` resynced and CI is green.
-4. **Trial consumer:** ask recall's lead to move, and confirm in a live Claude Code session that its skill appears.
-5. **Later, separate PRs:** opt-in plugin files and their CI check; the MCPB repair (DEFERRED #3).
+### Steps
 
-### Finish the plan
+#### 1. Kit: additive release (PR A)
 
-1. Read and verify Grok's `REPORT.md`.
-2. Settle, with a small trial where it's cheap: does 4.0 accept a built server as well as a factory; what the dev proxy must do for new clients; what `ToolFilterContext` becomes; the shape of the `skills` option and the switch that turns it off.
-3. Write the final steps with exact files, the task brief for Grok, and the verification section (`pnpm verify`, `pnpm stress`, packed-kit simulation, old and new client over stdio and HTTP, a live Claude Code check).
-4. Replace this draft section with the final steps and bring them to George for approval. Then build.
+Files in `packages/mcp-kit/`:
+
+- `src/create-server.ts` (new): `createMcpServer()`.
+  - Tool handlers go on `mcp.server`, using the existing registry and dispatcher, and pass the abort signal and filter context through.
+  - Attach skills first, then resources.
+  - Resources keep the `ResourcesProvider` shape and reuse `buildResourcesHandler().onRead`. Entries that match a template are listed live (telephony's call list needs this); the rest are registered when the server is built.
+- `src/skills.ts` (new): `loadSkillFolders(dirs)` reads the named folders and returns the SDK catalog. It logs a warning for a missing folder or an invalid skill, and never stops the server.
+- `src/transports/stdio.ts`: accept `{ createServer, entrypoint }` through `serveStdio`, with the same lifecycle handlers. Register `handle.close()` as a cleanup. Call `serveStdio` in the same tick as the stdin handler, or early input is lost.
+- `src/transports/http.ts`: accept `{ createServer, allowedOrigins }` through `createMcpHandler` and `toNodeHandler`. The SDK's own 4 MB limit replaces our body reader on this path.
+- `package.json`: add `@modelcontextprotocol/server` pinned `~2.5.0` (the SDK marks `attach` experimental, so minors can change it) and `@modelcontextprotocol/node`. Add `@modelcontextprotocol/client` for tests.
+- `README.md`: the new API and a short "move from `server` to `createServer`" section.
+- Tests: old and new client, each over stdio and HTTP, covering tools, resources, skills and the off switch. Also a probe that falls back to the old protocol, Origin refused and allowed, and all existing tests unchanged.
+
+#### 2. Template (PR B, stacked on A; merges after A is published)
+
+- `apps/example-repo-mcp/src/index.ts`: export `buildMcpServer()` and pass it to both transports. `src/commands/http.ts` takes the factory.
+- `src/skills.ts` (new) finds the skill in `dist/skills/` when built and in repo-root `skills/` when run from source. A small build script copies it into `dist/`, so npm and the Claude Desktop bundle carry it.
+- `package.json`: the app no longer imports the old SDK in `src/`; it stays as a test dependency for the old-client test.
+- `scripts/stress-mcp.ts`: drop the session-header assertion, add new-protocol and skills cases, then fix every quoted count (`pnpm check:stress-count`).
+- `scripts/mcp-dev-proxy.ts`: comment, plus a restart test with a new client.
+- Docs: `docs/HTTP_MODE.md`, `docs/internals/http-mode.mdx`, the stack lines in `AGENTS.md` and its template, `.env.example`.
+- Guidance page `skills/mcp-starter-architect/references/mcp-packaging.md`: when to use skills over MCP or a plugin, how to move a server, and links to the SDK's official skills.
+- Sync the `apps/scaffolder/src/phases/*/lib/` copies, add the new files to the scaffolder, and run `pnpm regen:example`.
+
+#### 3. Prove it, then ask George to publish
+
+A and B are both built and tested together before anything merges, including the live Claude Code check below. Then the lead asks George for **his yes to merge PR A, which publishes the kit**. While that release runs, nothing else is pushed to `main`. The lead confirms it with `npm view`, then rebase and merge PR B, which publishes nothing.
+
+#### 4. First consumer
+
+Ask recall's lead to move, using only the guidance page. Accepted when recall's skill appears in a live Claude Code session and an old client still works. The others are told it is available and move when they choose; up-bank is left alone.
+
+#### 5. Later, separate PRs
+
+Opt-in plugin files with their CI check, the Claude Desktop bundle repair (DEFERRED #3), and kit 4.0 without the old SDK.
+
+### Who does what
+
+- **Grok writes the code**, one PR at a time, as a contributor in worktrees the lead creates: `~/worktrees/mcp-cli-starter-template/mcp-kit-dual-protocol`, then `template-skills-over-mcp` beside it. It commits there and never pushes. The lead widens its working agreement before the first brief.
+- **The lead** reviews every diff, reruns all checks, pushes, opens PRs and merges. Merging PR A waits for George's yes.
 
 ## Validation
 
-To be filled per stage. Each stage names the client it was run in, and a manifest that only validates does not count as working.
+1. `pnpm verify` and `pnpm stress` on each branch. `pnpm check:registry-boundary` is expected to fail on B until A is published, then must pass.
+2. Old and new SDK clients against the built app, over stdio and HTTP.
+3. Pack the kit, install it into a freshly scaffolded repo, then typecheck, test, build and stress it there.
+4. Scaffold an existing 3.2-style app against the packed kit with no code changes: it must still pass. This proves the release is additive.
+5. **Live Claude Code (2.1.331 or later), in a visible pane:** add the template server, confirm its skill is listed and loads, confirm `MCP_DISABLE_SKILLS=1` hides it, and confirm tools still work after a dev-proxy restart.
+6. Startup time of the CLI before and after, since the kit now loads two SDKs. If it is noticeably slower, load the new SDK only when a server starts.
+
+A manifest that only validates does not count as working. Results are added here as they are measured.
 
 ## Recovery
 
-No code has changed. Before stage 2, consumers stay on mcp-kit 3.x, which keeps working with every current client we use. mcp-kit 4.0 is a major release, so no repo moves until it edits its own range.
+- Claude Code does not show the skill in check 5: stop before publishing and bring George what was seen.
+- A problem after the kit is published: consumers are unaffected until they pass `createServer`, so fix forward with a patch.
