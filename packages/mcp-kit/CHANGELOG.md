@@ -1,3 +1,10 @@
+# [@george43g/mcp-kit-v3.3.0](https://github.com/george43g/mcp-cli-starter-template/compare/mcp-kit-v3.2.0...mcp-kit-v3.3.0) (2026-12-14)
+
+
+### Features
+
+* **mcp-kit:** serve skills and both MCP protocol versions from a createServer factory ([#153](https://github.com/george43g/mcp-cli-starter-template/issues/153)) ([9e237fb](https://github.com/george43g/mcp-cli-starter-template/commit/9e237fb8c70df7b37c21cf9bd8ffa887ba8aaef5))
+
 # [@george43g/mcp-kit-v3.2.0](https://github.com/george43g/mcp-cli-starter-template/compare/mcp-kit-v3.1.0...mcp-kit-v3.2.0) (2026-12-06)
 
 
