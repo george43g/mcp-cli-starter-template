@@ -735,7 +735,7 @@ Title: Kit: identity for servers and resources, and addresses with a path
 Line: Pass title, icon and description for servers and resources, so apps can draw them without anyone typing
 Definition: SDK v2 supports title, description, icons and websiteUrl. Claude's directory requires title and read-only/destructive hints on every tool. Done: options in createMcpServer, set in the template, conformance helper warns when missing.
 Created: 2026-12-14T08:51:30Z
-Updated: 2026-12-14T20:01:20Z
+Updated: 2026-12-14T20:24:32Z
 Repo: mcp-cli-starter-template
 Parent: mcp-packaging-standards
 Link: docs/MCP_STANDARDS_2026-12.md
@@ -900,15 +900,17 @@ Confirm: yes
 
 Slug: template-skill-real-folder-test
 Type: task
-Status: next
+Status: paused
 Owner: mcp-starter-template
 Title: Template test that loads the app's real skill folder
 Line: A skill whose header is invalid YAML is skipped silently; add a template test that catches it
 Definition: browser-tab-mcp, 2026-12-15: tmux-control's description had an unquoted ": ", so the kit skipped the skill with only a warning, and the template's tests stayed green because they use a made-up skill. Done when a written skill that fails to load fails the app's test, and the placeholder still passes.
 Created: 2026-12-14T20:12:15Z
-Updated: 2026-12-14T20:12:15Z
+Updated: 2026-12-14T20:24:32Z
 Repo: mcp-cli-starter-template
 Parent: mcp-server-identity
+Started: 2026-12-14T20:24:30Z
+Paused: 2026-12-14T20:24:32Z
 
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
@@ -1251,3 +1253,18 @@ Item: mcp-skills-uptake
 Author: mcp-starter-template
 At: 2026-12-14T20:12:16Z
 Text: browser-tab-mcp and tmux-control-mcp: PR 237 open, both skills load live in Claude Code 2.1.346 (their check). browser-tab keeps its global file: its server is connected only in its own repo.
+
+Item: mcp-server-identity
+Author: mcp-starter-template
+At: 2026-12-14T20:24:30Z
+Text: paused: mcp-starter-template started template-skill-real-folder-test (one started item per owner)
+
+Item: template-skill-real-folder-test
+Author: mcp-starter-template
+At: 2026-12-14T20:24:32Z
+Text: paused: mcp-starter-template started mcp-server-identity (one started item per owner)
+
+Item: mcp-skills-uptake
+Author: mcp-starter-template
+At: 2026-12-14T20:24:36Z
+Text: browser-tab-mcp PR 237 merged (bf266c7) and deployed 2026-12-15: browser-tab and tmux-control serve their skills, loaded live in Claude Code 2.1.346 (their check).

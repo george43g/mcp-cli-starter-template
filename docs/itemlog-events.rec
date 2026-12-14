@@ -1308,3 +1308,23 @@ Definition: browser-tab-mcp, 2026-12-15: tmux-control's description had an unquo
 Created: 2026-12-14T20:12:15Z
 Repo: mcp-cli-starter-template
 Parent: mcp-server-identity
+
+Item: template-skill-real-folder-test
+At: 2026-12-14T20:24:30Z
+Agent: mcp-starter-template
+Status: started
+
+Item: mcp-server-identity
+At: 2026-12-14T20:24:30Z
+Agent: mcp-starter-template
+Status: paused
+
+Item: mcp-server-identity
+At: 2026-12-14T20:24:32Z
+Agent: mcp-starter-template
+Status: started
+
+Item: template-skill-real-folder-test
+At: 2026-12-14T20:24:32Z
+Agent: mcp-starter-template
+Status: paused

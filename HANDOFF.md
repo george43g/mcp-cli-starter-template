@@ -2738,7 +2738,7 @@ Nothing mid-flight. Acts on either Blocked-on-you item, peer evidence, or DEFERR
 Where this block and a conversation summary disagree, this block is correct. Open work lives in `docs/itemlog.rec`; run `itemlog summary --all` first.
 
 ### State
-Server and resource identity is half done: the kit part is PR 158 and waits on George's yes to publish, and Grok is building the template part. Nothing waits on George. cli-kit 2.1.0 shipped, and the skill rule is settled and written down.
+Server and resource identity is half done: the kit part is PR 158 and waits on George's yes to publish, and the template part is built and waits on that release. Nothing waits on George. cli-kit 2.1.0 shipped, and the skill rule is settled and written down.
 
 ### Constraints
 - George, 2026-12-15, from his board: "allow skill-server-first". His reason, earlier that day: "simply rely on the existence of the MCP config to drive the inclusion of its corresponding skill, which will also always be version matched".
@@ -2757,7 +2757,7 @@ Server and resource identity is half done: the kit part is PR 158 and waits on G
 ### Open
 - `mcp-server-identity` · mcp-starter-template: Grok is building the kit part. The template part follows: addresses as `<tool>://<group>/<item>`, `health://` still readable for a while, a default icon, title, description and website.
 - `own-repo-skill-from-server` · mcp-starter-template: later. Generated repos still link their own skill for Claude Code and switch it off in the dev server. It waits for fleet-stack's `link-repo-skills --check` to accept a skill linked for other agents only (exits 1 today). The dev server answers in 0.6-0.8 s, so the 3 s limit is not a problem.
-- `mcp-skills-uptake` · mcp-starter-template: recall done. browser-tab-mcp and tmux-control-mcp are in its open PR 237. No reply yet from life-stack or eqstack.
+- `mcp-skills-uptake` · mcp-starter-template: recall, browser-tab-mcp and tmux-control-mcp done. No reply yet from life-stack or eqstack.
 - `mcp-packaging-standards` · mcp-starter-template: plan step 5 remains (plugin files, MCPB, kit 4.0).
 - `mcp-conformance-ci`, `mcpb-keep-or-drop`, `scaffold-no-http-noop`, `dev-proxy-windows` · mcp-starter-template: not started. `mcp-plugin-files`, `mcp-remote-login`: later.
 - `sdk-v2-lost-abort-upstream` · mcp-starter-template: posting the SDK bug publicly needs George's yes.
@@ -2778,18 +2778,19 @@ Server and resource identity is half done: the kit part is PR 158 and waits on G
 - Brief Grok with `~/.agents/skills/shadow-agent/bin/pane-send grok <file>`.
 
 ### Tree
-`~/repos/mcp-cli-starter-template` on `main`, level with origin once this checkpoint is pushed. Two worktrees: `mcp-kit-identity` (`feat/mcp-kit-identity`, mine now: Grok's commit plus my fix) and `template-identity` (`feat/template-identity`, stacked on it, Grok's). No release running.
+`~/repos/mcp-cli-starter-template` on `main`, level with origin once this checkpoint is pushed. Two worktrees, both mine now: `mcp-kit-identity` (`feat/mcp-kit-identity`, PR 158) and `template-identity` (`feat/template-identity`, stacked on it, not pushed). Grok is idle with no task. No release running.
 
 ### Resume
-Grok's kit part was reviewed on 2026-12-15 and accepted. Both old and new clients see every field over HTTP and stdio. One fix added on top: a malformed date, size or priority on one resource hid the whole list, so the kit drops that field and logs it.
+Both halves are built and reviewed. The review found that on the `createServer` path a client could read only listed addresses, so the template's old `health://` failed in real clients although the report said it worked. Fixed in the kit (`256fe88`, in PR 158). A fresh `my-tool` on the packed kit passed every check, and both old and new clients read old and new addresses.
 
-Running:
-1. **PR 158, waiting, nothing to run** (`feat/mcp-kit-identity`, the kit half). Verify and stress passed locally. CI is green on all three systems (2026-12-15). Merge only when both of these hold: George allowed `kit-identity-publish-ok`, and Grok's template half works on this kit. Squash-merge; that publishes mcp-kit. Push nothing to `main` while the release runs.
-2. **Grok** (`mcp-cli-starter-template-grok`, pane `%284`) on `template-identity`. Brief: `.fleet-local/shadow/template-identity/BRIEF.md`. Done when `REPORT.md` is beside it and "template-identity: DONE" is on `ag-in-mcp-starter-template`. Its PR merges only after the kit is on npm; until then `check:registry-boundary` fails there by design.
+Running: a background command in this session runs `pnpm verify` and `pnpm stress` in both worktrees, then waits for PR 158's CI. If it is gone, run them again.
 
-Skill files: `browser-tab` keeps its global file, because its server is connected only in its own repo (checked 2026-12-15). No row needs fleet-stack's "served" link option now, and it was told so. browser-tab-mcp's PR 237 moves both its tools. Also to do in the template PR: `template-skill-real-folder-test`.
+Then, in order:
+1. When George allows `kit-identity-publish-ok` and everything is green: squash-merge PR 158. That publishes mcp-kit. Push nothing to `main` while the release runs. Confirm with `npm view @george43g/mcp-kit version` (above 3.3.0).
+2. Drop the three kit commits from the template branch with `git rebase --onto origin/main 256fe88's copy`, run `pnpm regen:example`, verify, open its PR, and merge it when green. It holds the test for `template-skill-real-folder-test`.
+3. In `mcp-packaging.md`: the template's skill test now loads the real folder, and a new section on names, icons and addresses. Then tell recall, browser-tab-mcp, life-stack and eqstack.
 
-Next action: whichever of the two running jobs finishes first.
+Skill files: `browser-tab` keeps its global file, because its server is connected only in its own repo (checked 2026-12-15). fleet-stack parked its "served" link option until a globally connected server serves its own skill. browser-tab-mcp's PR 237 is merged and deployed: browser-tab and tmux-control both serve their skills.
 
 ## History
 
