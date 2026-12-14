@@ -19,11 +19,16 @@
 import { randomUUID } from "node:crypto";
 import http from "node:http";
 import { formatHealthText, snapshotHealth } from "@george43g/robustness";
+import {
+  localhostOriginValidation,
+  originValidation,
+  toNodeHandler,
+} from "@modelcontextprotocol/node";
 import { Server as McpServer } from "@modelcontextprotocol/sdk/server/index.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { createMcpHandler, type McpServerFactory } from "@modelcontextprotocol/server";
 
-export interface HttpServerOptions {
-  server: McpServer;
+type HttpServerCommon = {
   port: number;
   bind: string;
   /**
@@ -40,7 +45,13 @@ export interface HttpServerOptions {
   tokenEnv?: string;
   getCounters: () => { toolCalls: number; recentErrors: number };
   log?: (line: string) => void;
-}
+};
+
+export type HttpServerOptions = HttpServerCommon &
+  (
+    | { server: McpServer; createServer?: never; allowedOrigins?: never }
+    | { createServer: McpServerFactory; server?: never; allowedOrigins?: string[] }
+  );
 
 export interface HttpServerHandle {
   close(): Promise<void>;
@@ -89,6 +100,10 @@ async function readJsonBody(req: http.IncomingMessage): Promise<unknown> {
 }
 
 export async function startHttpServer(opts: HttpServerOptions): Promise<HttpServerHandle> {
+  if (opts.createServer) return startHttpFromFactory(opts);
+  if (!opts.server) {
+    throw new Error("startHttpServer: pass exactly one of `server` or `createServer`");
+  }
   const log = opts.log ?? ((line: string) => process.stderr.write(`${line}\n`));
   const tokenEnv = opts.tokenEnv ?? "MCP_HTTP_TOKEN";
 
@@ -183,6 +198,106 @@ export async function startHttpServer(opts: HttpServerOptions): Promise<HttpServ
     async close() {
       await new Promise<void>((resolveClose) => httpServer.close(() => resolveClose()));
       await transport.close();
+    },
+  };
+}
+
+async function startHttpFromFactory(opts: HttpServerOptions): Promise<HttpServerHandle> {
+  if (!opts.createServer) {
+    throw new Error("startHttpServer: pass exactly one of `server` or `createServer`");
+  }
+  const createServer = opts.createServer;
+  const log = opts.log ?? ((line: string) => process.stderr.write(`${line}\n`));
+  const tokenEnv = opts.tokenEnv ?? "MCP_HTTP_TOKEN";
+  const expectedToken = opts.token ?? process.env[tokenEnv];
+  if (!expectedToken || expectedToken.trim().length === 0) {
+    throw new Error(
+      `HTTP mode requires a non-empty bearer token: set ${tokenEnv}, or pass one ` +
+        `as \`token\`. Generate one with: openssl rand -hex 32`,
+    );
+  }
+
+  const validateOrigin = opts.allowedOrigins
+    ? originValidation(opts.allowedOrigins)
+    : localhostOriginValidation();
+  const handler = createMcpHandler(createServer, {
+    onerror: (err) => log(`http_error: ${err.message}`),
+  });
+  const nodeHandler = toNodeHandler(handler);
+
+  const httpServer = http.createServer(async (req, res) => {
+    try {
+      const url = req.url ?? "/";
+      const method = req.method ?? "GET";
+
+      if (method === "GET" && (url === "/health" || url.startsWith("/health?"))) {
+        const snap = snapshotHealth(opts.getCounters());
+        res.writeHead(snap.status === "unhealthy" ? 503 : 200, {
+          "content-type": "text/plain; charset=utf-8",
+        });
+        res.end(formatHealthText(snap));
+        return;
+      }
+
+      if (!url.startsWith("/mcp")) {
+        res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
+        res.end("Not found. Use POST /mcp for MCP requests, GET /health for status.");
+        return;
+      }
+
+      if (!validateOrigin(req, res)) return;
+
+      const authHeader = (req.headers.authorization ?? "").trim();
+      const provided = authHeader.startsWith("Bearer ")
+        ? authHeader.slice("Bearer ".length).trim()
+        : "";
+      if (!provided || !timingSafeEqual(provided, expectedToken)) {
+        res.writeHead(401, {
+          "content-type": "text/plain; charset=utf-8",
+          "www-authenticate": 'Bearer realm="mcp"',
+        });
+        res.end("Unauthorized. Provide an Authorization: Bearer <token> header.");
+        return;
+      }
+
+      await nodeHandler(req as Parameters<typeof nodeHandler>[0], res);
+    } catch (err) {
+      const e = err as Error;
+      log(`http_error: ${e.message}`);
+      if (!res.headersSent) {
+        res.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
+        res.end(`Internal error: ${e.message}`);
+      } else {
+        try {
+          res.end();
+        } catch {
+          // swallow
+        }
+      }
+    }
+  });
+
+  await new Promise<void>((resolveListen, rejectListen) => {
+    httpServer.once("error", rejectListen);
+    httpServer.listen(opts.port, opts.bind, () => {
+      httpServer.off("error", rejectListen);
+      resolveListen();
+    });
+  });
+
+  const addr = httpServer.address();
+  const actualPort = typeof addr === "object" && addr ? addr.port : opts.port;
+  const url = `http://${opts.bind}:${actualPort}`;
+  log(`MCP HTTP listening on ${url}`);
+  log(`  POST ${url}/mcp     — MCP Streamable HTTP (Authorization: Bearer required)`);
+  log(`  GET  ${url}/health  — health snapshot (no auth)`);
+
+  return {
+    port: actualPort,
+    url,
+    async close() {
+      await new Promise<void>((resolveClose) => httpServer.close(() => resolveClose()));
+      await handler.close();
     },
   };
 }

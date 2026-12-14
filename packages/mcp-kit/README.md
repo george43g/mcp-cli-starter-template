@@ -272,6 +272,76 @@ import { startHttpServer } from "@george43g/mcp-kit/http";
 HTTP is single-tenant by design: one server process, one identity. The bearer
 token is caller-supplied or read from `MCP_HTTP_TOKEN`.
 
+`startStdio({ server })` and `startHttpServer({ server })` speak the 2025
+protocol, on the v1 SDK, and are unchanged.
+
+## Both protocols: `createServer`
+
+Pass a factory instead of a built server and the same process serves 2025
+clients and protocol 2026-07-28. The factory is called once per stdio
+connection (twice if a client probes and then falls back) and once per HTTP
+request. Build the server inside it. Do not close over one `McpServer` and
+return it.
+
+```ts
+import { createMcpServer, loadSkillFolders, startStdio } from "@george43g/mcp-kit";
+
+const skills = await loadSkillFolders([new URL("../skills/example-repo", import.meta.url).pathname]);
+
+await startStdio({
+  entrypoint: "example-repo-mcp",
+  createServer: () =>
+    createMcpServer({
+      name: "example-repo-mcp",
+      version: "0.0.0",
+      registry,
+      dispatch,
+      resources,
+      skills,
+    }),
+});
+```
+
+HTTP is the same option, plus an optional `allowedOrigins` list of hostnames
+(`localhost`, `127.0.0.1`). Omit it and the SDK's localhost set is used. A
+request with no `Origin` is allowed. A foreign `Origin` is 403. There is no
+`Host` check: a reverse proxy's `Host` is not the client's, and the bearer
+token is what blocks a request that is not ours. The body limit is the SDK's
+4 MiB. `/health` stays unauthenticated.
+
+`loadSkillFolders` reads each named skill folder (the one that contains
+`SKILL.md`) into memory. A missing folder, a symlink, or an invalid skill is
+logged and skipped. `MCP_DISABLE_SKILLS=1`, or a load that produced nothing,
+returns `undefined`, and the server does not advertise skills.
+
+### Moving from `server` to `createServer`
+
+Before:
+
+```ts
+const server = new Server({ name, version }, { capabilities: { tools: {} } });
+server.setRequestHandler(ListToolsRequestSchema, async () => ({
+  tools: registry.toMcpTools(includeDevOnly),
+}));
+server.setRequestHandler(CallToolRequestSchema, async (request, extra) =>
+  dispatch(request.params.name, request.params.arguments, extra.signal),
+);
+await startStdio({ server, entrypoint });
+```
+
+After:
+
+```ts
+await startStdio({
+  entrypoint,
+  createServer: () =>
+    createMcpServer({ name, version, registry, dispatch, includeDevOnly, resources, skills }),
+});
+```
+
+The old call keeps working. Nothing in an existing app has to change until it
+wants the new protocol or skills.
+
 ## Untrusted content
 
 `sanitize()` strips control characters and bounds length (default 4096 — sized

@@ -45,6 +45,11 @@
     "!dist/tsconfig.tsbuildinfo",
     "src",
     "!src/**/*.test.ts",
+    "!src/**/*.fixture.ts",
+    "!dist/**/*.fixture.js",
+    "!dist/**/*.fixture.js.map",
+    "!dist/**/*.fixture.d.ts",
+    "!dist/**/*.fixture.d.ts.map",
     "README.md",
     "LICENSE"
   ],
@@ -57,7 +62,9 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@modelcontextprotocol/node": "2.1.2",
     "@modelcontextprotocol/sdk": "^1.29.0",
+    "@modelcontextprotocol/server": "~2.5.0",
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1"
   },
@@ -65,6 +72,7 @@
     "@george43g/robustness": "workspace:*",
     "@george43g/tsconfig": "workspace:*",
     "@george43g/vitest-config": "workspace:*",
+    "@modelcontextprotocol/client": "2.5.0",
     "@semantic-release/changelog": "^6.0.3",
     "@semantic-release/git": "^10.0.1",
     "@semantic-release/npm": "^13.1.5",
