@@ -11,14 +11,13 @@
 import { lstat, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { warn } from "@george43g/robustness";
-import {
-  memorySkillFiles,
-  type SkillCatalog,
-  SkillsExtension,
-} from "@modelcontextprotocol/server/ext/skills";
+import type { SkillCatalog } from "@modelcontextprotocol/server/ext/skills";
 
 export async function loadSkillFolders(dirs: string[]): Promise<SkillCatalog | undefined> {
   if (process.env.MCP_DISABLE_SKILLS === "1") return undefined;
+  const { SkillsExtension, memorySkillFiles } = await import(
+    "@modelcontextprotocol/server/ext/skills"
+  );
 
   const files: Record<string, Uint8Array> = {};
   for (const dir of dirs) {

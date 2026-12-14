@@ -8,13 +8,12 @@
 
 import { debug, error, info, warn } from "@george43g/robustness";
 import type { RequestInfo } from "@modelcontextprotocol/sdk/types.js";
-import {
-  type CallToolResult,
-  type ListToolsResult,
+import type {
+  CallToolResult,
+  ListToolsResult,
   McpServer,
-  type ReadResourceResult,
-  ResourceTemplate,
-  type ServerContext,
+  ReadResourceResult,
+  ServerContext,
 } from "@modelcontextprotocol/server";
 import type { SkillCatalog } from "@modelcontextprotocol/server/ext/skills";
 import type { Dispatch } from "./dispatch.js";
@@ -28,15 +27,16 @@ import type { ToolFilterContext, ToolRegistry } from "./tool-registry.js";
 export interface CreateMcpServerOptions {
   name: string;
   version: string;
-  instructions?: string;
+  instructions?: string | undefined;
   registry: ToolRegistry;
   dispatch: Dispatch;
   includeDevOnly?: boolean;
-  resources?: ResourcesProvider;
-  skills?: SkillCatalog;
+  resources?: ResourcesProvider | undefined;
+  skills?: SkillCatalog | undefined;
 }
 
 export async function createMcpServer(opts: CreateMcpServerOptions): Promise<McpServer> {
+  const { McpServer, ResourceTemplate } = await import("@modelcontextprotocol/server");
   const mcp = new McpServer(
     { name: opts.name, version: opts.version },
     {
@@ -64,7 +64,7 @@ export async function createMcpServer(opts: CreateMcpServerOptions): Promise<Mcp
     return result as CallToolResult;
   });
 
-  if (opts.resources) await registerResources(mcp, opts.resources);
+  if (opts.resources) await registerResources(mcp, opts.resources, ResourceTemplate);
   return mcp;
 }
 
@@ -92,13 +92,27 @@ function filterContext(ctx: ServerContext): ToolFilterContext {
   };
 }
 
-async function registerResources(mcp: McpServer, provider: ResourcesProvider): Promise<void> {
+type SdkTemplate = typeof import("@modelcontextprotocol/server").ResourceTemplate;
+
+async function registerResources(
+  mcp: McpServer,
+  provider: ResourcesProvider,
+  Template: SdkTemplate,
+): Promise<void> {
   const handlers = buildResourcesHandler({ provider });
-  const templates = provider.listTemplates ? await provider.listTemplates() : [];
-  const listed = provider.list ? await provider.list() : [];
+  // A throw here used to reject the factory, so tools/list answered 500.
+  // On the old path only the resources request failed. Log and continue.
+  const templates = await listedOrEmpty(
+    () => (provider.listTemplates ? provider.listTemplates() : []),
+    "resources_list_templates_failed",
+  );
+  const listed = await listedOrEmpty(
+    () => (provider.list ? provider.list() : []),
+    "resources_list_failed",
+  );
 
   for (const entry of listed) {
-    if (owningTemplate(entry.uri, templates) !== undefined) continue;
+    if (owningTemplate(entry.uri, templates, Template) !== undefined) continue;
     mcp.registerResource(entry.name, entry.uri, resourceMeta(entry), async (uri) =>
       asReadResult(await handlers.onRead({ params: { uri: uri.href } })),
     );
@@ -107,11 +121,11 @@ async function registerResources(mcp: McpServer, provider: ResourcesProvider): P
   for (const template of templates) {
     mcp.registerResource(
       template.name,
-      new ResourceTemplate(template.uriTemplate, {
+      new Template(template.uriTemplate, {
         list: async () => {
           const now = provider.list ? await provider.list() : [];
           const resources = now
-            .filter((entry) => owningTemplate(entry.uri, templates) === template)
+            .filter((entry) => owningTemplate(entry.uri, templates, Template) === template)
             .map((entry) => ({
               uri: entry.uri,
               name: entry.name,
@@ -127,19 +141,27 @@ async function registerResources(mcp: McpServer, provider: ResourcesProvider): P
   }
 }
 
-function owningTemplate(uri: string, templates: readonly KitTemplate[]): KitTemplate | undefined {
-  return templates.find((template) => uriMatches(uri, template.uriTemplate));
+async function listedOrEmpty<T>(
+  load: () => Promise<readonly T[]> | readonly T[],
+  msg: string,
+): Promise<T[]> {
+  try {
+    return [...(await load())];
+  } catch (err) {
+    warn(msg, { message: err instanceof Error ? err.message : String(err) });
+    return [];
+  }
 }
 
-function uriMatches(uri: string, template: string): boolean {
-  const pattern = template
-    .split(/(\{[^{}]+\})/)
-    .map((part) => {
-      if (part.startsWith("{") && part.endsWith("}")) return "[^/]+";
-      return part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    })
-    .join("");
-  return new RegExp(`^${pattern}$`).test(uri);
+function owningTemplate(
+  uri: string,
+  templates: readonly KitTemplate[],
+  Template: SdkTemplate,
+): KitTemplate | undefined {
+  return templates.find(
+    (template) =>
+      new Template(template.uriTemplate, { list: undefined }).uriTemplate.match(uri) !== null,
+  );
 }
 
 function asReadResult(result: {

@@ -292,7 +292,7 @@ importers:
   packages/mcp-kit:
     dependencies:
       '@modelcontextprotocol/node':
-        specifier: 2.1.2
+        specifier: ~2.1.2
         version: 2.1.2(@modelcontextprotocol/server@2.5.0)
       '@modelcontextprotocol/sdk':
         specifier: ^1.29.0

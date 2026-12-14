@@ -8,13 +8,17 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
+import http from "node:http";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { clearLogs, getLogs } from "@george43g/robustness";
 import {
   Client as ClientV2,
   StreamableHTTPClientTransport as HttpV2,
 } from "@modelcontextprotocol/client";
+import { SkillsClient } from "@modelcontextprotocol/client/ext/skills";
 import { StdioClientTransport as StdioV2 } from "@modelcontextprotocol/client/stdio";
 import { Client as ClientV1 } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport as StdioV1 } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -32,8 +36,18 @@ import {
 } from "./index.js";
 
 const repoRoot = path.resolve(import.meta.dirname, "../../..");
-const tsx = createRequire(path.join(repoRoot, "package.json")).resolve("tsx/cli");
+// The tsx CLI wrapper SIGKILLs a busy child and orphans the real one.
+// Load the register hook instead. See TSX_IMPORT in apps/example-repo-mcp/scripts/stress-mcp.ts.
+const tsxLoader = [
+  "--import",
+  pathToFileURL(createRequire(path.join(repoRoot, "package.json")).resolve("tsx")).href,
+];
 const fixture = path.resolve(import.meta.dirname, "dual-protocol.fixture.ts");
+const modernMeta = {
+  "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+  "io.modelcontextprotocol/clientInfo": { name: "dual", version: "0" },
+  "io.modelcontextprotocol/clientCapabilities": {},
+};
 const children: ChildProcess[] = [];
 
 afterEach(async () => {
@@ -56,6 +70,17 @@ describe("createServer serves both protocols", () => {
         port: 0,
         bind: "127.0.0.1",
         getCounters: () => ({ toolCalls: 0, recentErrors: 0 }),
+      }),
+    ).rejects.toThrow(/exactly one/);
+    await expect(
+      startHttpServer({
+        port: 0,
+        bind: "127.0.0.1",
+        getCounters: () => ({ toolCalls: 0, recentErrors: 0 }),
+        // @ts-expect-error both: server is not a built server
+        server: {},
+        // @ts-expect-error both: createServer is not a factory
+        createServer: () => ({}),
       }),
     ).rejects.toThrow(/exactly one/);
   });
@@ -83,6 +108,8 @@ describe("createServer serves both protocols", () => {
           expect(skillUri).toBeTruthy();
           const body = await client.readResource({ uri: skillUri ?? "" });
           expect(resourceText(body.contents[0] ?? {})).toContain("Hello from the skill");
+          const skills = await new SkillsClient(client).list();
+          expect(skills.skills.map((entry) => entry.frontmatter.name)).toContain("demo");
         } else {
           const client = session.client as ClientV1;
           const tools = await client.listTools();
@@ -96,6 +123,10 @@ describe("createServer serves both protocols", () => {
           expect(listed.resources.some((r) => r.uri === "health://status")).toBe(true);
           const read = await client.readResource({ uri: "health://status" });
           expect(resourceText(read.contents[0] ?? {})).toBe("body:health://status");
+          const skillUri = listed.resources.find((r) => r.uri.includes("SKILL.md"))?.uri;
+          expect(skillUri).toBeTruthy();
+          const skillBody = await client.readResource({ uri: skillUri ?? "" });
+          expect(resourceText(skillBody.contents[0] ?? {})).toContain("Hello from the skill");
         }
       } finally {
         await session.close();
@@ -118,6 +149,8 @@ describe("createServer serves both protocols", () => {
       const skillUri = listed.resources.find((r) => r.uri.includes("SKILL.md"))?.uri ?? "";
       const body = await v2.client.readResource({ uri: skillUri });
       expect(resourceText(body.contents[0] ?? {})).toContain("Hello from the skill");
+      const skills = await new SkillsClient(v2.client).list();
+      expect(skills.skills.map((entry) => entry.frontmatter.name)).toContain("demo");
       await v2.close();
 
       const v1 = await connectHttp(http.url, "v1");
@@ -128,6 +161,14 @@ describe("createServer serves both protocols", () => {
         CallToolResultSchema,
       );
       expect(textOf(oldCall)).toContain("ok");
+      const oldListed = await v1.client.listResources();
+      expect(oldListed.resources.some((r) => r.uri === "health://status")).toBe(true);
+      const oldRead = await v1.client.readResource({ uri: "health://status" });
+      expect(resourceText(oldRead.contents[0] ?? {})).toBe("body:health://status");
+      const oldSkill = oldListed.resources.find((r) => r.uri.includes("SKILL.md"))?.uri ?? "";
+      expect(oldSkill).toBeTruthy();
+      const oldSkillBody = await v1.client.readResource({ uri: oldSkill });
+      expect(resourceText(oldSkillBody.contents[0] ?? {})).toContain("Hello from the skill");
       await v1.close();
     } finally {
       await http.close();
@@ -280,6 +321,53 @@ describe("createServer serves both protocols", () => {
     }
   });
 
+  it("delivers cancellation on protocol 2026-07-28 over stdio and HTTP", async () => {
+    const file = path.join(mkdtempSync(path.join(tmpdir(), "dual-signal-")), "signal");
+    const child = spawnFixture({ FIXTURE_TRANSPORT: "stdio", FIXTURE_SIGNAL_FILE: file });
+    child.stdin?.write(
+      `${JSON.stringify({
+        jsonrpc: "2.0",
+        id: 2,
+        method: "tools/call",
+        params: { name: "wait", arguments: {}, _meta: modernMeta },
+      })}\n${JSON.stringify({
+        jsonrpc: "2.0",
+        method: "notifications/cancelled",
+        params: { requestId: 2, _meta: modernMeta },
+      })}\n`,
+    );
+    await expect.poll(() => readMaybe(file), { timeout: 4_000 }).toContain("aborted");
+
+    const httpFile = path.join(mkdtempSync(path.join(tmpdir(), "dual-signal-")), "signal");
+    const http = await startHttp({ FIXTURE_SIGNAL_FILE: httpFile });
+    try {
+      const controller = new AbortController();
+      const pending = fetch(`${http.url}/mcp`, {
+        method: "POST",
+        signal: controller.signal,
+        headers: {
+          authorization: "Bearer fixture-token",
+          "content-type": "application/json",
+          accept: "application/json, text/event-stream",
+          "mcp-protocol-version": "2026-07-28",
+          "mcp-method": "tools/call",
+          "mcp-name": "wait",
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 2,
+          method: "tools/call",
+          params: { name: "wait", arguments: {}, _meta: modernMeta },
+        }),
+      });
+      setTimeout(() => controller.abort(), 50);
+      await pending.catch(() => undefined);
+      await expect.poll(() => readMaybe(httpFile), { timeout: 4_000 }).toContain("aborted");
+    } finally {
+      await http.close();
+    }
+  });
+
   it("loads skills in-process and serves the factory over HTTP here", async () => {
     const skill = writeSkill();
     const loaded = await loadSkillFolders([skill]);
@@ -350,17 +438,122 @@ describe("createServer serves both protocols", () => {
     } finally {
       await handle.close();
     }
+  });
 
-    await startStdio({
-      entrypoint: "in-process",
+  it("closes an open subscriptions/listen stream before the HTTP socket", async () => {
+    const registry = makeRegistry([]);
+    const handle = await startHttpServer({
       createServer: () =>
         createMcpServer({
-          name: "in-process",
+          name: "close",
           version: "0.0.0",
           registry,
-          dispatch,
+          dispatch: buildDispatcher({ registry }),
+          resources: {
+            list: () => [{ uri: "a://b", name: "a" }],
+            read: (uri: string) => ({ uri, mimeType: "text/plain", text: "" }),
+          },
         }),
+      port: 0,
+      bind: "127.0.0.1",
+      token: "t",
+      getCounters: () => ({ toolCalls: 0, recentErrors: 0 }),
+      log: () => {},
     });
+    let ended = false;
+    let status = 0;
+    let bytes = "";
+    const req = http.request(
+      `${handle.url}/mcp`,
+      {
+        method: "POST",
+        headers: {
+          authorization: "Bearer t",
+          "content-type": "application/json",
+          accept: "application/json, text/event-stream",
+          "mcp-protocol-version": "2026-07-28",
+          "mcp-method": "subscriptions/listen",
+        },
+      },
+      (res) => {
+        status = res.statusCode ?? 0;
+        res.on("data", (chunk: Buffer) => {
+          bytes += chunk.toString("utf8");
+        });
+        res.on("end", () => {
+          ended = true;
+        });
+      },
+    );
+    req.on("error", () => {});
+    req.end(
+      JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "subscriptions/listen",
+        params: { notifications: { resourcesListChanged: true }, _meta: modernMeta },
+      }),
+    );
+    try {
+      await expect.poll(() => bytes.length, { timeout: 4_000 }).toBeGreaterThan(0);
+      expect(status).toBe(200);
+      expect(ended).toBe(false);
+      const outcome = await Promise.race([
+        handle.close().then(() => "closed" as const),
+        new Promise<"open">((resolve) => setTimeout(() => resolve("open"), 5_000)),
+      ]);
+      expect(outcome).toBe("closed");
+    } finally {
+      req.destroy();
+    }
+  }, 15_000);
+
+  it("keeps tools working when resource listing throws while building", async () => {
+    clearLogs();
+    const registry = makeRegistry([
+      {
+        name: "echo",
+        description: "Echo",
+        input: z.object({ x: z.string() }),
+        output: z.object({ y: z.string() }),
+        annotations: { readOnlyHint: true },
+        handler: async ({ x }: { x: string }) => ({ y: x }),
+      },
+    ]);
+    const handle = await startHttpServer({
+      createServer: () =>
+        createMcpServer({
+          name: "throw-list",
+          version: "0.0.0",
+          registry,
+          dispatch: buildDispatcher({ registry }),
+          resources: {
+            list: () => {
+              throw new Error("list broke");
+            },
+            listTemplates: () => {
+              throw new Error("templates broke");
+            },
+            read: (uri: string) => ({ uri, mimeType: "text/plain", text: uri }),
+          },
+        }),
+      port: 0,
+      bind: "127.0.0.1",
+      token: "fixture-token",
+      getCounters: () => ({ toolCalls: 0, recentErrors: 0 }),
+      log: () => {},
+    });
+    try {
+      const client = await connectHttp(handle.url, "v2");
+      const tools = await client.client.listTools();
+      expect(tools.tools.map((tool) => tool.name)).toContain("echo");
+      const logged = getLogs().join("\n");
+      expect(logged).toContain("resources_list_failed");
+      expect(logged).toContain("resources_list_templates_failed");
+      await client.close();
+    } finally {
+      await handle.close();
+    }
   });
 
   it("writes the stdin_eof shutdown marker exactly once", async () => {
@@ -397,7 +590,7 @@ async function connectStdio(era: "v1" | "v2", extra: Record<string, string>) {
   } as Record<string, string>;
   const params = {
     command: process.execPath,
-    args: [tsx, fixture],
+    args: [...tsxLoader, fixture],
     cwd: repoRoot,
     env,
     stderr: "pipe" as const,
@@ -475,7 +668,7 @@ async function connectHttp(url: string, era: "v1" | "v2", headers: Record<string
 }
 
 function spawnFixture(extra: Record<string, string>): ChildProcess {
-  const child = spawn(process.execPath, [tsx, fixture], {
+  const child = spawn(process.execPath, [...tsxLoader, fixture], {
     cwd: repoRoot,
     env: { ...process.env, ...extra },
     stdio: ["pipe", "pipe", "pipe"],

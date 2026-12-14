@@ -19,14 +19,9 @@
 import { randomUUID } from "node:crypto";
 import http from "node:http";
 import { formatHealthText, snapshotHealth } from "@george43g/robustness";
-import {
-  localhostOriginValidation,
-  originValidation,
-  toNodeHandler,
-} from "@modelcontextprotocol/node";
 import { Server as McpServer } from "@modelcontextprotocol/sdk/server/index.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import { createMcpHandler, type McpServerFactory } from "@modelcontextprotocol/server";
+import type { McpServerFactory } from "@modelcontextprotocol/server";
 
 type HttpServerCommon = {
   port: number;
@@ -99,14 +94,17 @@ async function readJsonBody(req: http.IncomingMessage): Promise<unknown> {
   });
 }
 
+type OriginGuard = (req: http.IncomingMessage, res: http.ServerResponse) => boolean;
+
 export async function startHttpServer(opts: HttpServerOptions): Promise<HttpServerHandle> {
-  if (opts.createServer) return startHttpFromFactory(opts);
-  if (!opts.server) {
+  const created = opts.createServer;
+  const built = opts.server;
+  if ((created == null) === (built == null)) {
     throw new Error("startHttpServer: pass exactly one of `server` or `createServer`");
   }
+
   const log = opts.log ?? ((line: string) => process.stderr.write(`${line}\n`));
   const tokenEnv = opts.tokenEnv ?? "MCP_HTTP_TOKEN";
-
   const expectedToken = opts.token ?? process.env[tokenEnv];
   if (!expectedToken || expectedToken.trim().length === 0) {
     throw new Error(
@@ -115,115 +113,44 @@ export async function startHttpServer(opts: HttpServerOptions): Promise<HttpServ
     );
   }
 
-  const transport = new StreamableHTTPServerTransport({
-    sessionIdGenerator: () => randomUUID(),
-  });
-  // The SDK's Transport interface declares optional callbacks as required
-  // fields under `exactOptionalPropertyTypes`. Connect via a structural cast.
-  await opts.server.connect(transport as unknown as Parameters<McpServer["connect"]>[0]);
+  let validateOrigin: OriginGuard | undefined;
+  let handleMcp: (req: http.IncomingMessage, res: http.ServerResponse) => Promise<void>;
+  // An open subscriptions/listen stream pins the socket. End it before
+  // httpServer.close(), which otherwise waits for that connection.
+  let closeFirst: (() => Promise<void>) | undefined;
+  let closeAfter: (() => Promise<void>) | undefined;
 
-  const httpServer = http.createServer(async (req, res) => {
-    try {
-      const url = req.url ?? "/";
-      const method = req.method ?? "GET";
-
-      if (method === "GET" && (url === "/health" || url.startsWith("/health?"))) {
-        const snap = snapshotHealth(opts.getCounters());
-        res.writeHead(snap.status === "unhealthy" ? 503 : 200, {
-          "content-type": "text/plain; charset=utf-8",
-        });
-        res.end(formatHealthText(snap));
-        return;
-      }
-
-      if (!url.startsWith("/mcp")) {
-        res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
-        res.end("Not found. Use POST /mcp for MCP requests, GET /health for status.");
-        return;
-      }
-
-      const authHeader = (req.headers.authorization ?? "").trim();
-      const provided = authHeader.startsWith("Bearer ")
-        ? authHeader.slice("Bearer ".length).trim()
-        : "";
-      if (!provided || !timingSafeEqual(provided, expectedToken)) {
-        res.writeHead(401, {
-          "content-type": "text/plain; charset=utf-8",
-          "www-authenticate": 'Bearer realm="mcp"',
-        });
-        res.end("Unauthorized. Provide an Authorization: Bearer <token> header.");
-        return;
-      }
-
+  if (created) {
+    const [{ createMcpHandler }, node] = await Promise.all([
+      import("@modelcontextprotocol/server"),
+      import("@modelcontextprotocol/node"),
+    ]);
+    validateOrigin = opts.allowedOrigins
+      ? node.originValidation(opts.allowedOrigins)
+      : node.localhostOriginValidation();
+    const handler = createMcpHandler(created, {
+      onerror: (err) => log(`http_error: ${err.message}`),
+    });
+    const nodeHandler = node.toNodeHandler(handler);
+    handleMcp = (req, res) => nodeHandler(req as Parameters<typeof nodeHandler>[0], res);
+    closeFirst = () => handler.close();
+  } else {
+    if (!built) {
+      throw new Error("startHttpServer: pass exactly one of `server` or `createServer`");
+    }
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: () => randomUUID(),
+    });
+    // The SDK's Transport interface declares optional callbacks as required
+    // fields under `exactOptionalPropertyTypes`. Connect via a structural cast.
+    await built.connect(transport as unknown as Parameters<McpServer["connect"]>[0]);
+    handleMcp = async (req, res) => {
       let body: unknown;
-      if (method === "POST") {
-        body = await readJsonBody(req);
-      }
-
+      if ((req.method ?? "GET") === "POST") body = await readJsonBody(req);
       await transport.handleRequest(req, res, body);
-    } catch (err) {
-      const e = err as Error;
-      log(`http_error: ${e.message}`);
-      if (!res.headersSent) {
-        res.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
-        res.end(`Internal error: ${e.message}`);
-      } else {
-        try {
-          res.end();
-        } catch {
-          // swallow
-        }
-      }
-    }
-  });
-
-  await new Promise<void>((resolveListen, rejectListen) => {
-    httpServer.once("error", rejectListen);
-    httpServer.listen(opts.port, opts.bind, () => {
-      httpServer.off("error", rejectListen);
-      resolveListen();
-    });
-  });
-
-  const addr = httpServer.address();
-  const actualPort = typeof addr === "object" && addr ? addr.port : opts.port;
-  const url = `http://${opts.bind}:${actualPort}`;
-  log(`MCP HTTP listening on ${url}`);
-  log(`  POST ${url}/mcp     — MCP Streamable HTTP (Authorization: Bearer required)`);
-  log(`  GET  ${url}/health  — health snapshot (no auth)`);
-
-  return {
-    port: actualPort,
-    url,
-    async close() {
-      await new Promise<void>((resolveClose) => httpServer.close(() => resolveClose()));
-      await transport.close();
-    },
-  };
-}
-
-async function startHttpFromFactory(opts: HttpServerOptions): Promise<HttpServerHandle> {
-  if (!opts.createServer) {
-    throw new Error("startHttpServer: pass exactly one of `server` or `createServer`");
+    };
+    closeAfter = () => transport.close();
   }
-  const createServer = opts.createServer;
-  const log = opts.log ?? ((line: string) => process.stderr.write(`${line}\n`));
-  const tokenEnv = opts.tokenEnv ?? "MCP_HTTP_TOKEN";
-  const expectedToken = opts.token ?? process.env[tokenEnv];
-  if (!expectedToken || expectedToken.trim().length === 0) {
-    throw new Error(
-      `HTTP mode requires a non-empty bearer token: set ${tokenEnv}, or pass one ` +
-        `as \`token\`. Generate one with: openssl rand -hex 32`,
-    );
-  }
-
-  const validateOrigin = opts.allowedOrigins
-    ? originValidation(opts.allowedOrigins)
-    : localhostOriginValidation();
-  const handler = createMcpHandler(createServer, {
-    onerror: (err) => log(`http_error: ${err.message}`),
-  });
-  const nodeHandler = toNodeHandler(handler);
 
   const httpServer = http.createServer(async (req, res) => {
     try {
@@ -245,7 +172,7 @@ async function startHttpFromFactory(opts: HttpServerOptions): Promise<HttpServer
         return;
       }
 
-      if (!validateOrigin(req, res)) return;
+      if (validateOrigin && !validateOrigin(req, res)) return;
 
       const authHeader = (req.headers.authorization ?? "").trim();
       const provided = authHeader.startsWith("Bearer ")
@@ -260,7 +187,7 @@ async function startHttpFromFactory(opts: HttpServerOptions): Promise<HttpServer
         return;
       }
 
-      await nodeHandler(req as Parameters<typeof nodeHandler>[0], res);
+      await handleMcp(req, res);
     } catch (err) {
       const e = err as Error;
       log(`http_error: ${e.message}`);
@@ -296,8 +223,9 @@ async function startHttpFromFactory(opts: HttpServerOptions): Promise<HttpServer
     port: actualPort,
     url,
     async close() {
+      if (closeFirst) await closeFirst();
       await new Promise<void>((resolveClose) => httpServer.close(() => resolveClose()));
-      await handler.close();
+      if (closeAfter) await closeAfter();
     },
   };
 }

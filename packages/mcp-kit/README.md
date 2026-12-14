@@ -284,9 +284,12 @@ request. Build the server inside it. Do not close over one `McpServer` and
 return it.
 
 ```ts
+import { fileURLToPath } from "node:url";
 import { createMcpServer, loadSkillFolders, startStdio } from "@george43g/mcp-kit";
 
-const skills = await loadSkillFolders([new URL("../skills/example-repo", import.meta.url).pathname]);
+const skills = await loadSkillFolders([
+  fileURLToPath(new URL("../skills/example-repo", import.meta.url)),
+]);
 
 await startStdio({
   entrypoint: "example-repo-mcp",

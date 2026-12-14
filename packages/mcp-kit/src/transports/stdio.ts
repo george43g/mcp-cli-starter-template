@@ -24,7 +24,6 @@ import {
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import type { McpServerFactory } from "@modelcontextprotocol/server";
-import { serveStdio } from "@modelcontextprotocol/server/stdio";
 
 export type StartStdioOptions = { entrypoint: string } & (
   | { server: Server; createServer?: never }
@@ -40,14 +39,14 @@ export async function startStdio(opts: StartStdioOptions): Promise<void> {
   }
 
   if (created) {
+    // Before any stdin handling. An await after resume drops the client's
+    // first bytes, and the import itself is the await.
+    const { serveStdio } = await import("@modelcontextprotocol/server/stdio");
     installShutdownHandlers();
     enableOrphanWatchdog();
     installWatchdog();
     startHeapMonitor();
     logStartup(entrypoint);
-    // `enableStdinEofDetection` resumes stdin. `serveStdio` must run in this
-    // same turn, with no await between them, or the client's first bytes are
-    // delivered before the transport is listening and are dropped.
     enableStdinEofDetection();
     const handle = serveStdio(created, {
       onerror: (err) => warn("mcp_stdio", { message: err.message }),
