@@ -1,7 +1,7 @@
 # itemlog: this repo's items and their comments. Write only through `itemlog`# (skills/itemlog in g-agent-skills); never recins or recset by hand.# The descriptors below are copied verbatim from the canonical# skills/itemlog/itemlog.descriptor.rec; `itemlog check` fails on drift.
 
 %rec: Item
-%doc:
+%doc: 
 + One fleet item. Slug is unique fleet-wide (itemlog check --fleet), so
 + DependsOn, Parent and a done(<slug>) Trigger may name an item in another
 + repo. needs-you is derived, never stored: BlockedOn = george and Status not
@@ -866,3 +866,8 @@ Item: mcp-packaging-standards
 Author: mcp-starter-template
 At: 2026-12-13T23:47:25Z
 Text: 2026-12-14: George approved (mcp-packaging-go). Grok shadow mcp-cli-starter-template-grok, pane %284, has the read-only task sdk-v2-map: what moving mcp-kit to SDK v2 changes. Agreement, brief and REPORT.md are in .fleet-local/shadow/ (not in git). Next: verify its report, write the implementation plan into docs/plans/2026-12-mcp-packaging.md, checkpoint; George compacts; then build in a worktree.
+
+Item: mcp-packaging-standards
+Author: mcp-starter-template
+At: 2026-12-14T01:19:52Z
+Text: Kit part written by Grok (6c65cb4, local branch feat/mcp-kit-dual-protocol). My review sent it back with 14 points: .fleet-local/shadow/mcp-kit-dual-protocol/REVIEW-1.md. Three are measured bugs: HTTP close hangs on an open listen stream, both options accepted, a failing resource list breaks all tools.
