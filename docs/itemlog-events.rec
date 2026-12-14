@@ -1208,3 +1208,9 @@ Repo: mcp-cli-starter-template
 BlockedOn: george
 Asks: Publish the cli-kit tables with hideable columns? Yes = merge PR 157, which publishes a minor version to npm.
 Confirm: yes
+
+Item: mcp-server-identity
+At: 2026-12-14T19:45:17Z
+Agent: mcp-starter-template
+Title: Kit: identity for servers and resources, and addresses with a path
+Line: Pass title, icon and description for servers and resources, so apps can draw them without anyone typing

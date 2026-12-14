@@ -74,6 +74,28 @@ Our kit's side is small. The official SDK already checks tokens and publishes th
 
 **Gmail is the hard case.** Google says an app that stores or sends [restricted Gmail data](https://developers.google.com/workspace/gmail/api/auth/scopes) through servers must pass a security assessment. A copy that runs on the user's own machine avoids the server part.
 
+## How an app draws a server's resource browser
+
+George asked what makes the "MCP Resources" window in llama.cpp's chat page look the way it does (2026-12-14). It uses no special markup. A server lists read-only items, and the app draws them from standard fields.
+
+| On screen | Field |
+|---|---|
+| Folders | The path in the item's address: `exa://agent/schema-templates` is agent › Schema Templates |
+| Item name | `title`, or else the end of the address |
+| Icon beside it | `mimeType` |
+| Grey line under it | `description` |
+| Server logo | `icons` in the server's own details. That app loads only `https:` and `data:` addresses |
+| "5 templates" | Addresses with a blank to fill in, such as `logs://recent/{n}` |
+
+**We have** listing, reading, templates, `description` and `mimeType`, so our tools already appear there. **Our kit does not pass on** `title`, `icons`, `size` or `annotations` for an item, or `title`, `description`, `icons` and website for the server. SDK v2 sends all of them when given (checked 2026-12-15).
+
+**Standard to meet:** the Resources section of MCP 2026-07-28, plus these rules of ours:
+
+1. Addresses are `<tool>://<group>/<item>`, for example `recall://server/health`. `skill://` is for skills only. Today's `health://` has no path, so it gets no folder. The template, recall, browser-tab-mcp and tmux-control-mcp all use it. Keep it working for a while when it is replaced.
+2. Every item has a `title`, a `description` and the right `mimeType`.
+3. Every server has a title, description, website and icon.
+4. Describe a JSON item's layout in its `description`. MCP has no schema field for resources; tools have `outputSchema`, which we already use.
+
 ## Getting listed
 
 | Place | Accepts | Needs |
@@ -107,7 +129,7 @@ Most of these control George's own Mac, so the internet form will never fit them
 |---|---|---|---|
 | 1 | `skill-one-copy-rule` | George confirms "the installed file wins" | Now |
 | 2 | `mcp-skill-dup-dev-server` | Template's dev server entry sets the off switch, so a generated repo doesn't list its own skill twice | Done in PR 154 |
-| 3 | `mcp-server-identity` | Kit passes title, description, icon and website, and every tool has a `title`. Apps can then show them without anyone typing | Next kit release |
+| 3 | `mcp-server-identity` | Kit passes title, description, icon and website for the server, and title, icon, size and annotations for each resource; every tool has a `title`; the template's addresses get a path | Next kit release |
 | 4 | `mcp-conformance-ci` | Run the [official conformance tests](https://github.com/modelcontextprotocol/conformance) on the template | After PR 154 |
 | 5 | `mcp-plugin-files` | The script that writes plugin files, proven on one public, local, no-login tool. browser-tab-mcp fits: its repo is public | After recall's trial |
 | 6 | `mcpb-keep-or-drop` | Drop the MCPB repair in favour of plugins? | With 5 |
