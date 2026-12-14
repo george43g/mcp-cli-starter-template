@@ -898,6 +898,18 @@ Parent: mcp-server-identity
 Link: https://github.com/george43g/mcp-cli-starter-template/pull/158
 Confirm: yes
 
+Slug: template-skill-real-folder-test
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Template test that loads the app's real skill folder
+Line: A skill whose header is invalid YAML is skipped silently; add a template test that catches it
+Definition: browser-tab-mcp, 2026-12-15: tmux-control's description had an unquoted ": ", so the kit skipped the skill with only a warning, and the template's tests stayed green because they use a made-up skill. Done when a written skill that fails to load fails the app's test, and the placeholder still passes.
+Created: 2026-12-14T20:12:15Z
+Updated: 2026-12-14T20:12:15Z
+Repo: mcp-cli-starter-template
+Parent: mcp-server-identity
+
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
 %mandatory: Item Author At Text
@@ -1234,3 +1246,8 @@ Item: mcp-server-identity
 Author: mcp-starter-template
 At: 2026-12-14T20:06:50Z
 Text: Kit half is PR 158, verify and stress green locally 2026-12-15. Template half is with Grok on feat/template-identity.
+
+Item: mcp-skills-uptake
+Author: mcp-starter-template
+At: 2026-12-14T20:12:16Z
+Text: browser-tab-mcp and tmux-control-mcp: PR 237 open, both skills load live in Claude Code 2.1.346 (their check). browser-tab keeps its global file: its server is connected only in its own repo.

@@ -32,16 +32,21 @@ A client with both lists the skill twice: `browser-tab` and `<server>:browser-ta
 1. Move the server and see the skill load in a live Claude Code session (below). Two copies show for a while; that is expected.
 2. Then have the `~/.claude/skills` link removed. Global links are written by fleet-stack's `link-skills` from `external.conf`, so ask fleet-stack; a link deleted by hand comes back. Never remove it before step 1 passes, or Claude Code has no skill at all.
 
-Check first that nobody needs the skill in `claude -p`, the Agent SDK, a cloud session or GitHub Actions. Those don't load served skills. They keep the tools and lose the skill.
+**Check first that the server is connected everywhere the file is used today.** Look at the global and per-project servers in `~/.claude.json`. A server that is only in its own repo's `.mcp.json` gives its skill to that repo alone, so removing the file takes the skill from every other session. Then keep the file.
 
-**Two exceptions:**
+Check too that nobody needs the skill in `claude -p`, the Agent SDK, a cloud session or GitHub Actions. Those don't load served skills. They keep the tools and lose the skill.
 
-- **A skill that is useful without the server** stays an installed file, and the server does not offer it. `humans` in imsg-mcp is one.
+**Exceptions:**
+
+- **A skill that isn't about the server's tools** stays an installed file, and the server does not offer it. `humans` in imsg-mcp is one.
+- **A skill people use without the server connected**, usually because it also teaches a command line, keeps its file. The server still offers it, for anyone who connects only the server. Where one client has both, set `MCP_DISABLE_SKILLS=1` on that server entry. `browser-tab` is one: its server is connected only in its own repo, and every other session uses the CLI.
 - **Your own repo, for now.** It links its skill in `.claude/skills`, so the template's dev server entries set `MCP_DISABLE_SKILLS=1`. Leave that as stamped: `link-repo-skills --check` fails a repo without the Claude link. mcp-cli-starter-template item `own-repo-skill-from-server` tracks turning it round.
 
 ## First, check the skill is written
 
 A scaffolded `SKILL.md` opens with an "AI AGENT INSTRUCTIONS" block that tells its reader to rewrite the file. Served as it is, every connected agent gets that instruction. Rewrite the skill for your real tools and delete the block before you offer it. The template's `src/skills.ts` does not offer a skill that still has the block.
+
+The frontmatter must be strict YAML. An unquoted `: ` inside `description` is enough to break it, and the kit then skips the skill with only a warning in the log. Quote the description, and add a test that loads your app's real folder; the template's test uses a made-up skill, so it stays green.
 
 ## Files to copy
 
@@ -54,7 +59,7 @@ From `apps/example-repo-mcp/` in mcp-cli-starter-template, renamed for your app:
 | `scripts/mcp-dev-proxy.ts` | Exits with its host, and works with new clients |
 | `tests/protocol-clients.test.ts`, `tests/skills.test.ts`, `tests/copy-app-skill.test.ts`, `tests/mcp-dev-proxy.test.ts` | Old and new clients, and the three files above |
 
-Also copy the HTTP cases of `scripts/stress-mcp.ts`. Add `@modelcontextprotocol/client` as a devDependency. In `turbo.json`, `build` needs `$TURBO_ROOT$/skills/**` as an input, and `test` needs `scripts/**`, or both replay stale results.
+Also copy the HTTP cases of `scripts/stress-mcp.ts`. Add `@modelcontextprotocol/client` as a devDependency. If your build bundles the kit into your app but leaves the MCP SDK outside, also add `@modelcontextprotocol/server` to your own `dependencies`; the template leaves both outside, so it doesn't need to. In `turbo.json`, `build` needs `$TURBO_ROOT$/skills/**` as an input, and `test` needs `scripts/**`, or both replay stale results.
 
 ## Move from `server` to `createServer`
 

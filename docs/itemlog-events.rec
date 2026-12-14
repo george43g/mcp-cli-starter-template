@@ -1295,3 +1295,16 @@ Asks: OK to publish the next mcp-kit (PR 158) once its checks pass and the templ
 Parent: mcp-server-identity
 Link: https://github.com/george43g/mcp-cli-starter-template/pull/158
 Confirm: yes
+
+Item: template-skill-real-folder-test
+At: 2026-12-14T20:12:15Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Template test that loads the app's real skill folder
+Line: A skill whose header is invalid YAML is skipped silently; add a template test that catches it
+Definition: browser-tab-mcp, 2026-12-15: tmux-control's description had an unquoted ": ", so the kit skipped the skill with only a warning, and the template's tests stayed green because they use a made-up skill. Done when a written skill that fails to load fails the app's test, and the placeholder still passes.
+Created: 2026-12-14T20:12:15Z
+Repo: mcp-cli-starter-template
+Parent: mcp-server-identity

@@ -2757,7 +2757,7 @@ Server and resource identity is half done: the kit part is PR 158 and waits on G
 ### Open
 - `mcp-server-identity` · mcp-starter-template: Grok is building the kit part. The template part follows: addresses as `<tool>://<group>/<item>`, `health://` still readable for a while, a default icon, title, description and website.
 - `own-repo-skill-from-server` · mcp-starter-template: later. Generated repos still link their own skill for Claude Code and switch it off in the dev server. It waits for fleet-stack's `link-repo-skills --check` to accept a skill linked for other agents only (exits 1 today). The dev server answers in 0.6-0.8 s, so the 3 s limit is not a problem.
-- `mcp-skills-uptake` · mcp-starter-template: recall done. browser-tab-mcp and tmux-control-mcp still pin mcp-kit 3.2.0 (read 2026-12-15). No reply yet from browser-tab-mcp, life-stack or eqstack. Once browser-tab's skill shows live from its server, fleet-stack removes its `~/.claude/skills` link; never before.
+- `mcp-skills-uptake` · mcp-starter-template: recall done. browser-tab-mcp and tmux-control-mcp are in its open PR 237. No reply yet from life-stack or eqstack.
 - `mcp-packaging-standards` · mcp-starter-template: plan step 5 remains (plugin files, MCPB, kit 4.0).
 - `mcp-conformance-ci`, `mcpb-keep-or-drop`, `scaffold-no-http-noop`, `dev-proxy-windows` · mcp-starter-template: not started. `mcp-plugin-files`, `mcp-remote-login`: later.
 - `sdk-v2-lost-abort-upstream` · mcp-starter-template: posting the SDK bug publicly needs George's yes.
@@ -2787,7 +2787,7 @@ Running:
 1. **PR 158, waiting, nothing to run** (`feat/mcp-kit-identity`, the kit half). Verify and stress passed locally. CI is green on all three systems (2026-12-15). Merge only when both of these hold: George allowed `kit-identity-publish-ok`, and Grok's template half works on this kit. Squash-merge; that publishes mcp-kit. Push nothing to `main` while the release runs.
 2. **Grok** (`mcp-cli-starter-template-grok`, pane `%284`) on `template-identity`. Brief: `.fleet-local/shadow/template-identity/BRIEF.md`. Done when `REPORT.md` is beside it and "template-identity: DONE" is on `ag-in-mcp-starter-template`. Its PR merges only after the kit is on npm; until then `check:registry-boundary` fails there by design.
 
-Waiting on others: fleet-stack builds the "served" link option this week (its item `skill-served-links`) and switches browser-tab over once that skill shows live from its server.
+Skill files: `browser-tab` keeps its global file, because its server is connected only in its own repo (checked 2026-12-15). No row needs fleet-stack's "served" link option now, and it was told so. browser-tab-mcp's PR 237 moves both its tools. Also to do in the template PR: `template-skill-real-folder-test`.
 
 Next action: whichever of the two running jobs finishes first.
 

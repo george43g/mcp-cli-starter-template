@@ -33,7 +33,7 @@ Claude Code lists both copies: `browser-tab`, and `<server>:browser-tab`. Its do
 
 | Where | Duplicate after the move, if nothing else changes? |
 |---|---|
-| browser-tab-mcp | **Yes**, wherever its server is connected. The skill is installed globally |
+| browser-tab-mcp | Only in its own repo, the one place its server is connected. The file stays, and the dev entry switches the served copy off |
 | This repo, and every repo made from the template | No. PR 154 switches the skill off in the dev server, because the repo links it as a file. That is the old rule; `own-repo-skill-from-server` turns it round |
 | up-bank-mcp (offline) | Likely. Its plugin carries both the server and the repo's skill |
 | imsg-mcp | Not if it serves only `imsg-mcp`. It must not serve `humans`, which is global |
@@ -46,11 +46,12 @@ Claude Code lists both copies: `browser-tab`, and `<server>:browser-tab`. Its do
 The order matters, because removing the file first leaves Claude Code with no skill:
 
 1. The tool moves to `createServer` and its skill shows in a live Claude Code session.
-2. Its `~/.claude/skills` link goes. fleet-stack's linker has to learn "other apps only" first.
+2. Its server is connected everywhere the file is used today. If not, the file stays.
+3. Its `~/.claude/skills` link goes. fleet-stack's linker has to learn "other apps only" first.
 
 What it costs: `claude -p`, the Agent SDK, cloud sessions and GitHub Actions don't load served skills, so those runs lose the skill and keep the tools. A session that isn't connected to the server doesn't get the skill either, which is the point: no tool, no skill.
 
-This covers skills that describe one server's tools. A skill that is useful without the server, such as `humans`, stays an installed file and is never served.
+**No installed skill meets step 2 today.** `browser-tab` was the one candidate, but its server is connected only in its own repo. Everywhere else agents use its command line and need the file (browser-tab-mcp, checked 2026-12-15). So its file stays, and its server offers the skill to anyone who connects only the server. A skill that isn't about a server's tools, such as `humans`, is never served.
 
 ## How the form fills itself in
 
