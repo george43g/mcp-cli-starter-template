@@ -4,6 +4,7 @@
  * each new-protocol request carries its own version details.
  */
 
+import { spawn } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -95,6 +96,44 @@ describe.skipIf(process.platform === "win32")("dev proxy", () => {
         .not.toBe(firstPid);
     } finally {
       await client.close();
+    }
+  }, 30_000);
+
+  // Found by recall: a proxy was still running 7 minutes after its host had gone.
+  it("exits when the host closes stdin", async () => {
+    mkdirSync(fixtureDir, { recursive: true });
+    writeFileSync(fixture, FIXTURE);
+    const tsx = pathToFileURL(
+      createRequire(path.join(appRoot, "package.json")).resolve("tsx"),
+    ).href;
+    const proxy = spawn(
+      process.execPath,
+      ["--import", tsx, path.join(appRoot, "scripts/mcp-dev-proxy.ts")],
+      {
+        cwd: appRoot,
+        env: { ...process.env, MCP_DEV_ENTRY: fixture, MCP_DEV_WATCH_DIR: fixtureDir },
+        stdio: ["pipe", "pipe", "ignore"],
+      },
+    );
+    try {
+      // An answer proves the server behind the proxy is up before the host leaves.
+      const answered = new Promise((resolve) => proxy.stdout.once("data", resolve));
+      const initialize = {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: {
+          protocolVersion: "2025-06-18",
+          capabilities: {},
+          clientInfo: { name: "host", version: "0" },
+        },
+      };
+      proxy.stdin.write(`${JSON.stringify(initialize)}\n`);
+      await answered;
+      proxy.stdin.end();
+      await expect.poll(() => proxy.exitCode, { timeout: 10_000 }).toBe(0);
+    } finally {
+      proxy.kill("SIGTERM");
     }
   }, 30_000);
 });

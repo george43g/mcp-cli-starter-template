@@ -76,12 +76,12 @@ const TURBO_JSON = `{
     },
     "test": {
       "dependsOn": ["^build", "build"],
-      "inputs": ["src/**", "tests/**", "vitest.config.ts"]
+      "inputs": ["src/**", "tests/**", "scripts/**", "vitest.config.ts"]
     },
     "test:no-native": {
       "dependsOn": ["^build", "build"],
       "outputs": [],
-      "inputs": ["src/**", "tests/**", "vitest.config.ts"],
+      "inputs": ["src/**", "tests/**", "scripts/**", "vitest.config.ts"],
       "env": ["MCP_DISABLE_NATIVE"]
     },
     "stress": {

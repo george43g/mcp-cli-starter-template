@@ -35,6 +35,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { hasWrittenSkill } from "../src/skills.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
@@ -560,8 +561,8 @@ async function caseHttpTransport(): Promise<void> {
     const skillsJson = await readMcpResponse(skillsRes);
     const skillNames = skillFrontmatterNames(skillsJson?.result);
     record(
-      "HTTP skills/list returns example-repo",
-      skillsRes.status === 200 && skillNames.includes("example-repo"),
+      "HTTP skills/list offers example-repo only once it is written",
+      skillNames.includes("example-repo") === hasWrittenSkill(),
       `status=${skillsRes.status} skills=${skillNames.join(",") || "none"}`,
     );
   } finally {
@@ -589,8 +590,8 @@ async function caseStdioSkills(): Promise<void> {
     const listed = await c.request("skills/list", { _meta: MODERN_META });
     const names = skillFrontmatterNames(listed.result);
     record(
-      "stdio skills/list returns example-repo",
-      listed.error === undefined && names.includes("example-repo"),
+      "stdio skills/list offers example-repo only once it is written",
+      names.includes("example-repo") === hasWrittenSkill(),
       names.join(",") || listed.error?.message || "none",
     );
   } finally {

@@ -68,17 +68,17 @@
       // previous manual build left dist/ lying around, and fail in a fresh
       // clone or the scaffolder E2E smoke.
       "dependsOn": ["^build", "build"],
-      "inputs": ["src/**", "tests/**", "vitest.config.ts"]
+      "inputs": ["src/**", "tests/**", "scripts/**", "vitest.config.ts"]
     },
     "test:coverage": {
       "dependsOn": ["^build", "build"],
       "outputs": ["coverage/**"],
-      "inputs": ["src/**", "tests/**", "vitest.config.ts"]
+      "inputs": ["src/**", "tests/**", "scripts/**", "vitest.config.ts"]
     },
     "test:no-native": {
       "dependsOn": ["^build", "build"],
       "outputs": [],
-      "inputs": ["src/**", "tests/**", "vitest.config.ts"],
+      "inputs": ["src/**", "tests/**", "scripts/**", "vitest.config.ts"],
       "env": ["MCP_DISABLE_NATIVE"]
     },
     "stress": {
