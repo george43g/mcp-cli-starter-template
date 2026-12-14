@@ -13,6 +13,8 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { setFlagsFromString } from "node:v8";
+import { runInNewContext } from "node:vm";
 import { clearLogs, getLogs } from "@george43g/robustness";
 import {
   Client as ClientV2,
@@ -556,6 +558,71 @@ describe("createServer serves both protocols", { timeout: 30_000 }, () => {
       expect(logged).toContain("resources_list_failed");
       expect(logged).toContain("resources_list_templates_failed");
       await client.close();
+    } finally {
+      await handle.close();
+    }
+  });
+
+  it("cancels an old client's tool on disconnect even after a garbage collection", async () => {
+    // Deterministic form of a 1-in-10 failure under load. See `openResponse` in http.ts.
+    setFlagsFromString("--expose_gc");
+    const gc = runInNewContext("gc") as () => void;
+    let started = () => {};
+    let aborted = false;
+    const running = new Promise<void>((resolve) => {
+      started = resolve;
+    });
+    const registry = makeRegistry([
+      {
+        name: "wait",
+        description: "Resolves when its abort signal fires",
+        input: z.object({}),
+        output: z.object({}),
+        annotations: { readOnlyHint: true },
+        handler: (_input: object, signal?: AbortSignal) =>
+          new Promise<object>((resolve) => {
+            signal?.addEventListener("abort", () => {
+              aborted = true;
+              resolve({});
+            });
+            started();
+          }),
+      },
+    ]);
+    const dispatch = buildDispatcher({ registry });
+    const handle = await startHttpServer({
+      createServer: () => createMcpServer({ name: "gc", version: "0.0.0", registry, dispatch }),
+      port: 0,
+      bind: "127.0.0.1",
+      token: "fixture-token",
+      getCounters: () => ({ toolCalls: 0, recentErrors: 0 }),
+      log: () => {},
+    });
+    try {
+      const controller = new AbortController();
+      const pending = fetch(`${handle.url}/mcp`, {
+        method: "POST",
+        signal: controller.signal,
+        headers: {
+          authorization: "Bearer fixture-token",
+          "content-type": "application/json",
+          accept: "application/json, text/event-stream",
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "tools/call",
+          params: { name: "wait", arguments: {} },
+        }),
+      }).catch(() => undefined);
+      await running;
+      for (let i = 0; i < 3; i++) {
+        gc();
+        await new Promise((resolve) => setTimeout(resolve, 5));
+      }
+      controller.abort();
+      await pending;
+      await expect.poll(() => aborted, { timeout: 4_000 }).toBe(true);
     } finally {
       await handle.close();
     }

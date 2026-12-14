@@ -312,6 +312,12 @@ request with no `Origin` is allowed. A foreign `Origin` is 403. There is no
 token is what blocks a request that is not ours. The body limit is the SDK's
 4 MiB. `/health` stays unauthenticated.
 
+**One limit over HTTP, for 2025-protocol clients only.** There are no sessions
+on this path, so a client that cancels by sending `notifications/cancelled`
+no longer reaches the running tool. It still does on `startHttpServer({ server })`.
+Closing the connection cancels the tool, and so does the tool timeout (30 s
+unless the tool sets its own). stdio and 2026-07-28 clients are not affected.
+
 `loadSkillFolders` reads each named skill folder (the one that contains
 `SKILL.md`) into memory. A missing folder, a symlink, or an invalid skill is
 logged and skipped. `MCP_DISABLE_SKILLS=1`, or a load that produced nothing,

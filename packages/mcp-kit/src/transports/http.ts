@@ -16,6 +16,7 @@
  * The bearer-token check is constant-time to prevent timing attacks.
  */
 
+import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 import http from "node:http";
 import { formatHealthText, snapshotHealth } from "@george43g/robustness";
@@ -128,11 +129,26 @@ export async function startHttpServer(opts: HttpServerOptions): Promise<HttpServ
     validateOrigin = opts.allowedOrigins
       ? node.originValidation(opts.allowedOrigins)
       : node.localhostOriginValidation();
-    const handler = createMcpHandler(created, {
+    // The SDK tells a 2025-protocol tool that its client has gone through a
+    // Request's abort signal, which Node holds weakly: after a garbage
+    // collection the tool never heard (20 of 20, SDK 2.5.0, Node 24.22). So
+    // close that request's own server when its response closes. The 2026-07-28
+    // path does not have the problem.
+    const openResponse = new AsyncLocalStorage<http.ServerResponse>();
+    const createServer: McpServerFactory = async (ctx) => {
+      const server = await created(ctx);
+      const res = ctx.era === "legacy" ? openResponse.getStore() : undefined;
+      const close = () => void server.close().catch(() => {});
+      if (res?.destroyed) close();
+      else res?.once("close", close);
+      return server;
+    };
+    const handler = createMcpHandler(createServer, {
       onerror: (err) => log(`http_error: ${err.message}`),
     });
     const nodeHandler = node.toNodeHandler(handler);
-    handleMcp = (req, res) => nodeHandler(req as Parameters<typeof nodeHandler>[0], res);
+    handleMcp = (req, res) =>
+      openResponse.run(res, () => nodeHandler(req as Parameters<typeof nodeHandler>[0], res));
     closeFirst = () => handler.close();
   } else {
     if (!built) {
