@@ -12,6 +12,8 @@ The package includes:
   human-vs-JSON output resolution and the renderers that follow from it.
   Explicit requests (`json`, `human`) outrank the inferred signals (non-TTY,
   `CI`).
+  On a terminal, a table wider than the window has its widest columns cut with
+  "…", so a row never wraps. Piped and JSON output is never cut.
 - `bindEnvFlags()` / `applyEnvFromFlags()` — declare a flag once and have the
   matching environment variable stay in sync.
 - `runRepl()` / `parseConsoleInput()` — a dispatcher-driven interactive shell.

@@ -1,3 +1,4 @@
+import { stripVTControlCharacters } from "node:util";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { printAuto, printJson, printTable, resolveOutputMode } from "./output.js";
 
@@ -140,6 +141,67 @@ describe("printTable", () => {
 
   it("says so instead of rendering an empty table", () => {
     expect(captureStdout(() => printTable([], SPEC))).toBe("(no results)\n");
+  });
+
+  describe("fitting the terminal", () => {
+    const WIDE = {
+      head: ["agent", "state", "detail"],
+      rows: (r: { agent: string; state: string; detail: string }) => [r.agent, r.state, r.detail],
+    };
+    const items = [
+      { agent: "fleet-stack", state: "working", detail: "x".repeat(120) },
+      { agent: "recall", state: "idle", detail: "short" },
+    ];
+    const at = (columns: number | undefined, tty: boolean, rows = items): string => {
+      setTTY(tty);
+      const before = Object.getOwnPropertyDescriptor(process.stdout, "columns");
+      Object.defineProperty(process.stdout, "columns", { value: columns, configurable: true });
+      try {
+        return stripVTControlCharacters(captureStdout(() => printTable(rows, WIDE)));
+      } finally {
+        if (before) Object.defineProperty(process.stdout, "columns", before);
+        else Reflect.deleteProperty(process.stdout, "columns");
+      }
+    };
+    const lines = (out: string): string[] => out.trimEnd().split("\n");
+
+    it("is exactly as wide as the terminal, one line per row, and marks the cut", () => {
+      const out = lines(at(80, true));
+      expect(new Set(out.map((line) => line.length))).toEqual(new Set([80]));
+      // Two borders, the head, a separator per row, and one line for each item.
+      expect(out).toHaveLength(7);
+      expect(out.find((line) => line.includes("fleet-stack"))).toContain("x…");
+    });
+
+    it("shortens only the wide column", () => {
+      const out = at(80, true);
+      for (const whole of ["fleet-stack", "recall", "working", "idle", "short"]) {
+        expect(out).toContain(whole);
+      }
+    });
+
+    it("leaves a table that already fits byte-identical to the piped one", () => {
+      const small = items.slice(1);
+      expect(at(80, true, small)).toBe(at(undefined, false, small));
+    });
+
+    it("leaves piped output at its natural width", () => {
+      expect(lines(at(80, false))[0]?.length).toBeGreaterThan(120);
+    });
+
+    it("counts a wide character as two columns", () => {
+      const cjk = [{ agent: "recall", state: "idle", detail: "\u6f22".repeat(60) }];
+      const row = lines(at(60, true, cjk)).find((line) => line.includes("recall")) ?? "";
+      const wide = (row.match(/\u6f22/g) ?? []).length;
+      expect(wide).toBeGreaterThan(5);
+      expect(row.length + wide).toBeLessThanOrEqual(60);
+    });
+
+    it("still prints something readable when the terminal is hopelessly narrow", () => {
+      const out = at(10, true);
+      expect(out).toContain("…");
+      expect(lines(out)).toHaveLength(7);
+    });
   });
 });
 
