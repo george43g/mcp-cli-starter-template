@@ -1278,3 +1278,20 @@ Item: mcp-server-identity
 At: 2026-12-14T20:01:20Z
 Agent: mcp-starter-template
 Status: started
+
+Item: kit-identity-publish-ok
+At: 2026-12-14T20:07:04Z
+Agent: mcp-starter-template
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Publish mcp-kit with names and icons for servers
+Line: Publish the kit update that lets apps show each tool's name, logo and tidy resource list
+Definition: Merging PR 158 publishes mcp-kit to npm, which needs George's own yes. All new fields are optional, so existing tools need no change. Unblocks the template half, which Grok is building on it.
+Created: 2026-12-14T20:07:04Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: OK to publish the next mcp-kit (PR 158) once its checks pass and the template works on it?
+Parent: mcp-server-identity
+Link: https://github.com/george43g/mcp-cli-starter-template/pull/158
+Confirm: yes

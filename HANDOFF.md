@@ -2738,7 +2738,7 @@ Nothing mid-flight. Acts on either Blocked-on-you item, peer evidence, or DEFERR
 Where this block and a conversation summary disagree, this block is correct. Open work lives in `docs/itemlog.rec`; run `itemlog summary --all` first.
 
 ### State
-Server and resource identity is half done: the kit part is reviewed and in its final checks, and Grok is building the template part. Nothing waits on George. cli-kit 2.1.0 shipped, and the skill rule is settled and written down.
+Server and resource identity is half done: the kit part is PR 158 and waits on George's yes to publish, and Grok is building the template part. Nothing waits on George. cli-kit 2.1.0 shipped, and the skill rule is settled and written down.
 
 ### Constraints
 - George, 2026-12-15, from his board: "allow skill-server-first". His reason, earlier that day: "simply rely on the existence of the MCP config to drive the inclusion of its corresponding skill, which will also always be version matched".
@@ -2784,7 +2784,7 @@ Server and resource identity is half done: the kit part is reviewed and in its f
 Grok's kit part was reviewed on 2026-12-15 and accepted. Both old and new clients see every field over HTTP and stdio. One fix added on top: a malformed date, size or priority on one resource hid the whole list, so the kit drops that field and logs it.
 
 Running:
-1. **Full checks on `feat/mcp-kit-identity`** (`pnpm verify`, then `pnpm stress`), a background command in this session. If it is gone, run them again in that worktree. When they pass: push the branch, open the PR titled `feat(mcp-kit): ...`, wait for CI, then ask George to allow the publish (file a question item). Merging publishes mcp-kit.
+1. **CI on PR 158** (`feat/mcp-kit-identity`, the kit half). Verify and stress passed locally. Merge only when three things hold: CI is green, George allowed `kit-identity-publish-ok`, and Grok's template half works on this kit. Squash-merge; that publishes mcp-kit. Push nothing to `main` while the release runs.
 2. **Grok** (`mcp-cli-starter-template-grok`, pane `%284`) on `template-identity`. Brief: `.fleet-local/shadow/template-identity/BRIEF.md`. Done when `REPORT.md` is beside it and "template-identity: DONE" is on `ag-in-mcp-starter-template`. Its PR merges only after the kit is on npm; until then `check:registry-boundary` fails there by design.
 
 Waiting on others: fleet-stack builds the "served" link option this week (its item `skill-served-links`) and switches browser-tab over once that skill shows live from its server.

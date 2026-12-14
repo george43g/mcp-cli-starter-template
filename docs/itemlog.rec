@@ -882,6 +882,22 @@ Updated: 2026-12-14T20:01:18Z
 Repo: mcp-cli-starter-template
 DependsOn: mcp-server-identity
 
+Slug: kit-identity-publish-ok
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Publish mcp-kit with names and icons for servers
+Line: Publish the kit update that lets apps show each tool's name, logo and tidy resource list
+Definition: Merging PR 158 publishes mcp-kit to npm, which needs George's own yes. All new fields are optional, so existing tools need no change. Unblocks the template half, which Grok is building on it.
+Created: 2026-12-14T20:07:04Z
+Updated: 2026-12-14T20:07:04Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: OK to publish the next mcp-kit (PR 158) once its checks pass and the template works on it?
+Parent: mcp-server-identity
+Link: https://github.com/george43g/mcp-cli-starter-template/pull/158
+Confirm: yes
+
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
 %mandatory: Item Author At Text
@@ -1213,3 +1229,8 @@ Item: mcp-skills-uptake
 Author: mcp-starter-template
 At: 2026-12-14T20:01:19Z
 Text: Rule changed 2026-12-15 (skill-server-first): after a tool's skill shows live from its server, its ~/.claude/skills link goes and the ~/.agents/skills one stays. Only browser-tab has a global link today. Order: move, see it live, then unlink.
+
+Item: mcp-server-identity
+Author: mcp-starter-template
+At: 2026-12-14T20:06:50Z
+Text: Kit half is PR 158, verify and stress green locally 2026-12-15. Template half is with Grok on feat/template-identity.
