@@ -999,3 +999,19 @@ Created: 2026-12-14T07:38:34Z
 Repo: mcp-cli-starter-template
 DependsOn: mcp-skills-upgrade-ready
 Due: 2027-01-27
+
+Item: mcp-kit-publish-ok
+At: 2026-12-14T08:22:37Z
+Agent: mcp-starter-template
+Status: done
+Answer: allow: George in this session, 2026-12-14: 'i allowed both ... take that as a yes to the two needs me rows'
+AnsweredBy: george
+Evidence: answered by george
+
+Item: cli-kit-publish-ok
+At: 2026-12-14T08:22:38Z
+Agent: mcp-starter-template
+Status: done
+Answer: allow: George in this session, 2026-12-14: 'i allowed both ... take that as a yes to the two needs me rows'
+AnsweredBy: george
+Evidence: answered by george

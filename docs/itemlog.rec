@@ -604,17 +604,21 @@ Paused: 2026-12-14T07:00:37Z
 
 Slug: mcp-kit-publish-ok
 Type: question
-Status: next
+Status: done
 Owner: mcp-starter-template
 Title: Publish mcp-kit with skills and the new MCP protocol
 Line: Merge PR 153 to publish mcp-kit (minor version): skills over MCP, both protocols, nothing changes for current apps
 Definition: The template PR 154 and recall's trial wait on it. Proven in live Claude Code; unmodified apps pass on it.
 Created: 2026-12-14T02:53:56Z
-Updated: 2026-12-14T02:53:56Z
+Updated: 2026-12-14T08:22:37Z
 Repo: mcp-cli-starter-template
 BlockedOn: george
 Asks: Publish the new mcp-kit? Yes = merge PR 153, which publishes it to npm.
+Answer: allow: George in this session, 2026-12-14: 'i allowed both ... take that as a yes to the two needs me rows'
+AnsweredBy: george
+Evidence: answered by george
 Confirm: yes
+Ended: 2026-12-14T08:22:37Z
 
 Slug: scaffold-no-http-noop
 Type: task
@@ -640,17 +644,21 @@ Repo: mcp-cli-starter-template
 
 Slug: cli-kit-publish-ok
 Type: question
-Status: next
+Status: done
 Owner: mcp-starter-template
 Title: Publish the cli-kit table fix
 Line: Merge PR 155 to publish cli-kit (patch): tables fit the terminal with an ellipsis instead of wrapping
 Definition: fleet list moves onto it next. The executive relayed a board yes on 2026-12-14; publishing needs George's own answer here.
 Created: 2026-12-14T07:00:36Z
-Updated: 2026-12-14T07:00:36Z
+Updated: 2026-12-14T08:22:38Z
 Repo: mcp-cli-starter-template
 BlockedOn: george
 Asks: Publish the cli-kit table fix? Yes = merge PR 155, which publishes a patch version to npm.
+Answer: allow: George in this session, 2026-12-14: 'i allowed both ... take that as a yes to the two needs me rows'
+AnsweredBy: george
+Evidence: answered by george
 Confirm: yes
+Ended: 2026-12-14T08:22:38Z
 
 Slug: mcp-skills-upgrade-ready
 Type: task
