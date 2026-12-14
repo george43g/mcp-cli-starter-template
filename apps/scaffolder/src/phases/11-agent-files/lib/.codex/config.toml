@@ -6,6 +6,7 @@ args = ["tsx", "apps/example-repo-mcp/scripts/mcp-dev-proxy.ts"]
 MCP_DEV = "1"
 MCP_DEV_ENTRY = "apps/example-repo-mcp/src/index.ts"
 MCP_DEV_WATCH_DIR = "apps/example-repo-mcp/src"
+MCP_DISABLE_SKILLS = "1"
 
 [mcp_servers.mise]
 command = "mise"
