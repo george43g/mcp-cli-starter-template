@@ -1,3 +1,10 @@
+# [@george43g/cli-kit-v2.0.3](https://github.com/george43g/mcp-cli-starter-template/compare/cli-kit-v2.0.2...cli-kit-v2.0.3) (2026-12-14)
+
+
+### Bug Fixes
+
+* **cli-kit:** fit tables to the terminal instead of wrapping rows ([#155](https://github.com/george43g/mcp-cli-starter-template/issues/155)) ([78d4c4d](https://github.com/george43g/mcp-cli-starter-template/commit/78d4c4d93b8661a66ea33613dea94bc4157dcbda))
+
 # [@george43g/cli-kit-v2.0.2](https://github.com/george43g/mcp-cli-starter-template/compare/cli-kit-v2.0.1...cli-kit-v2.0.2) (2026-09-01)
 
 
