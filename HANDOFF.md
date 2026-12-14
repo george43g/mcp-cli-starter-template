@@ -2783,11 +2783,11 @@ Server and resource identity is half done: the kit part is PR 158 and waits on G
 ### Resume
 Both halves are built and reviewed. The review found that on the `createServer` path a client could read only listed addresses, so the template's old `health://` failed in real clients although the report said it worked. Fixed in the kit (`256fe88`, in PR 158). A fresh `my-tool` on the packed kit passed every check, and both old and new clients read old and new addresses.
 
-Running: a background command in this session runs `pnpm verify` and `pnpm stress` in both worktrees, then waits for PR 158's CI. If it is gone, run them again.
+Nothing is running. On 2026-12-15 verify and stress passed in both worktrees, and PR 158 is green at `256fe88` on all three systems. Only George's yes is missing.
 
 Then, in order:
-1. When George allows `kit-identity-publish-ok` and everything is green: squash-merge PR 158. That publishes mcp-kit. Push nothing to `main` while the release runs. Confirm with `npm view @george43g/mcp-kit version` (above 3.3.0).
-2. Drop the three kit commits from the template branch with `git rebase --onto origin/main 256fe88's copy`, run `pnpm regen:example`, verify, open its PR, and merge it when green. It holds the test for `template-skill-real-folder-test`.
+1. When George allows `kit-identity-publish-ok`: squash-merge PR 158. That publishes mcp-kit. Push nothing to `main` while the release runs. Confirm with `npm view @george43g/mcp-kit version` (above 3.3.0).
+2. Drop the three kit commits from the template branch (rebase its later commits onto `origin/main`), run `pnpm regen:example`, verify, open its PR, and merge it when green. It holds the test for `template-skill-real-folder-test`.
 3. In `mcp-packaging.md`: the template's skill test now loads the real folder, and a new section on names, icons and addresses. Then tell recall, browser-tab-mcp, life-stack and eqstack.
 
 Skill files: `browser-tab` keeps its global file, because its server is connected only in its own repo (checked 2026-12-15). fleet-stack parked its "served" link option until a globally connected server serves its own skill. browser-tab-mcp's PR 237 is merged and deployed: browser-tab and tmux-control both serve their skills.
