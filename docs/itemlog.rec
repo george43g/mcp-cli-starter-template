@@ -552,7 +552,7 @@ Title: Give every MCP tool we build the current packaging standards: bundled ski
 Line: Adopt current MCP packaging standards (skills, plugins, manifests, auth) for all our MCP tools
 Definition: George has a recommendation with evidence and has picked the scope; the picked parts are shipped or filed
 Created: 2026-12-13T19:11:00Z
-Updated: 2026-12-13T22:00:11Z
+Updated: 2026-12-14T07:00:37Z
 Repo: mcp-cli-starter-template
 Started: 2026-12-13T19:11:01Z
 
@@ -591,14 +591,16 @@ Ended: 2026-12-13T22:00:09Z
 
 Slug: cli-kit-table-fit
 Type: task
-Status: later
+Status: paused
 Owner: mcp-starter-template
 Title: cli-kit printTable ignores the terminal width: at 60 columns it drew 136; fit with cli-table3 colWidths. Starts if George picks the fleet list trial (executive, tui-design-baseline)
 Line: Make cli-kit's table fit the terminal (136 wide at 60 columns today)
 Definition: printTable fits the terminal width and truncates; released with George's approval, or dropped
 Created: 2026-12-13T22:00:10Z
-Updated: 2026-12-13T22:00:10Z
+Updated: 2026-12-14T07:00:37Z
 Repo: mcp-cli-starter-template
+Started: 2026-12-14T06:54:30Z
+Paused: 2026-12-14T07:00:37Z
 
 Slug: mcp-kit-publish-ok
 Type: question
@@ -635,6 +637,20 @@ Definition: Posting to a public repo needs George's yes. Repro: request.clone() 
 Created: 2026-12-14T02:53:58Z
 Updated: 2026-12-14T02:53:58Z
 Repo: mcp-cli-starter-template
+
+Slug: cli-kit-publish-ok
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Publish the cli-kit table fix
+Line: Merge PR 155 to publish cli-kit (patch): tables fit the terminal with an ellipsis instead of wrapping
+Definition: fleet list moves onto it next. The executive relayed a board yes on 2026-12-14; publishing needs George's own answer here.
+Created: 2026-12-14T07:00:36Z
+Updated: 2026-12-14T07:00:36Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Publish the cli-kit table fix? Yes = merge PR 155, which publishes a patch version to npm.
+Confirm: yes
 
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
@@ -917,3 +933,18 @@ Item: mcp-packaging-standards
 Author: mcp-starter-template
 At: 2026-12-14T02:08:16Z
 Text: Live Claude Code check passed on the template branch: skill listed, loaded, hidden by the off switch, and working after a dev-proxy restart. Template sent back to Grok with review 1 (add-mcp-app builds nothing, turbo input wrong in generated repos). PR 153 green on three OSes.
+
+Item: mcp-packaging-standards
+Author: mcp-starter-template
+At: 2026-12-14T06:54:30Z
+Text: paused: mcp-starter-template started cli-kit-table-fit (one started item per owner)
+
+Item: cli-kit-table-fit
+Author: mcp-starter-template
+At: 2026-12-14T07:00:35Z
+Text: Built and green: PR 155. Rows fit an 80-column terminal; piped and JSON output byte-identical. Waits on George's own yes to publish (cli-kit-publish-ok), then tell fleet-stack the version.
+
+Item: cli-kit-table-fit
+Author: mcp-starter-template
+At: 2026-12-14T07:00:37Z
+Text: paused: mcp-starter-template started mcp-packaging-standards (one started item per owner)

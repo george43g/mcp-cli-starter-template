@@ -2742,7 +2742,7 @@ George approved the build plan on 2026-12-14. It is in `docs/plans/2026-12-mcp-p
 
 ### Now
 
-- 2026-12-14T03:23Z PR 153 (kit) green, waits on George: mcp-kit-publish-ok. On yes: squash-merge, push nothing until npm view shows it; retarget 154 to main, rebase, regen, merge; ask recall's lead. Builds under nice -n 19, CARGO_BUILD_JOBS=3. Brief Grok with pane-send.
+- 2026-12-14T07:00Z Two publishes wait on George: PR 153 mcp-kit (mcp-kit-publish-ok), PR 155 cli-kit (cli-kit-publish-ok). Merge one at a time; push nothing until npm view shows it. After 153: rebase+merge 154, ask recall. After 155: tell fleet-stack, DONE to executive.
 
 ### Constraints
 - George, 2026-12-14: "yes go ahead, either drive a subagent or a shadow or implementer session, I'll open a grok in this window".

@@ -936,3 +936,38 @@ Line: SDK 2.5.0 drops a 2025 client's disconnect after a garbage collection; our
 Definition: Posting to a public repo needs George's yes. Repro: request.clone() signal is held weakly in createMcpHandler's legacy path.
 Created: 2026-12-14T02:53:58Z
 Repo: mcp-cli-starter-template
+
+Item: cli-kit-table-fit
+At: 2026-12-14T06:54:30Z
+Agent: mcp-starter-template
+Status: started
+
+Item: mcp-packaging-standards
+At: 2026-12-14T06:54:30Z
+Agent: mcp-starter-template
+Status: paused
+
+Item: cli-kit-publish-ok
+At: 2026-12-14T07:00:36Z
+Agent: mcp-starter-template
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Publish the cli-kit table fix
+Line: Merge PR 155 to publish cli-kit (patch): tables fit the terminal with an ellipsis instead of wrapping
+Definition: fleet list moves onto it next. The executive relayed a board yes on 2026-12-14; publishing needs George's own answer here.
+Created: 2026-12-14T07:00:36Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Publish the cli-kit table fix? Yes = merge PR 155, which publishes a patch version to npm.
+Confirm: yes
+
+Item: mcp-packaging-standards
+At: 2026-12-14T07:00:37Z
+Agent: mcp-starter-template
+Status: started
+
+Item: cli-kit-table-fit
+At: 2026-12-14T07:00:37Z
+Agent: mcp-starter-template
+Status: paused
