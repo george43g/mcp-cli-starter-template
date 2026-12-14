@@ -5,7 +5,7 @@
  */
 
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readlink, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -248,6 +248,21 @@ describe("writePerAppAgentFiles()", () => {
     expect(mcp.mcpServers["bar-dev"].env.MCP_DEV_ENTRY).toBe("apps/bar/src/index.ts");
   });
 
+  it("stamps skills/<name> and links both install trees", async () => {
+    const cwd = await makeScaffoldedRepoSkeleton("@acme", "foo-mcp");
+    trashCans.push(cwd);
+    await writeFile(join(cwd, ".mcp.json"), JSON.stringify({ mcpServers: {} }));
+    const { fs, log } = await makeAddCtx(cwd, "bar", "@acme");
+    const result = await writePerAppAgentFiles({ fs, cwd, name: "bar", scope: "@acme", log });
+    expect(result.filesChanged).toContain("skills/bar/SKILL.md");
+    expect(result.filesChanged).toContain(".agents/skills/bar");
+    expect(result.filesChanged).toContain(".claude/skills/bar");
+    const skill = await readFile(join(cwd, "skills/bar/SKILL.md"), "utf8");
+    expect(skill).toMatch(/^name: bar$/m);
+    expect(await readlink(join(cwd, ".agents/skills/bar"))).toBe("../../skills/bar");
+    expect(await readlink(join(cwd, ".claude/skills/bar"))).toBe("../../skills/bar");
+  });
+
   it("keys a -mcp app's dev server as <name>-dev, never doubling the suffix", async () => {
     const cwd = await makeScaffoldedRepoSkeleton("@acme", "foo-mcp");
     trashCans.push(cwd);
@@ -267,6 +282,7 @@ describe("writePerAppAgentFiles()", () => {
     expect(result.filesChanged).toContain(".cursor/rules/bar.mdc");
     expect(result.filesChanged).not.toContain(".mcp.json");
     expect(result.notes.some((n) => n.includes(".mcp.json missing"))).toBe(true);
+    expect(existsSync(join(cwd, "skills/bar/SKILL.md"))).toBe(true);
   });
 
   it("leaves an existing matching mcpServers entry untouched", async () => {

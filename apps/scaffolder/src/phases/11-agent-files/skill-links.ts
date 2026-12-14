@@ -116,7 +116,7 @@ const REFUSED_CODES = new Set(["EPERM", "EACCES", "ENOSYS"]);
  * makes a junction's target absolute, which a clone elsewhere cannot resolve.
  */
 export async function linkSkills(
-  ctx: MigrationContext,
+  ctx: Pick<MigrationContext, "dryRun" | "fs">,
   names: readonly string[],
 ): Promise<SkillLinkResult> {
   const result: SkillLinkResult = { changed: [], divergent: [], refused: [] };

@@ -62,7 +62,7 @@ const TURBO_JSON = `{
         "package.json",
         "Cargo.toml",
         "build.rs",
-        "$TURBO_ROOT$/skills/example-repo/**"
+        "$TURBO_ROOT$/skills/**"
       ]
     },
     "typecheck": {
