@@ -9,6 +9,8 @@
 
 - 2026-12-14: George's request: *"i want all these features somehow made easier or more available to all the mcp tools that we build by including commonly used code, structures or boilerplate in the libraries and packages we have to support them"*, and *"check for prior art or already existing solutions we can adopt rather than building our own"*. He left the route open: *"maybe its an update to global skills, or specific skills published from this repo"*.
 
+- 2026-12-14: research on client support, duplicates and logins: [`MCP_STANDARDS_2026-12.md`](../MCP_STANDARDS_2026-12.md).
+
 ## Goal
 
 An MCP app built from this template gets the current standards by default, from the kits and the scaffolder:
@@ -34,7 +36,7 @@ Measured 2026-12-14 unless marked otherwise.
 | [MCP 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/changelog) | No handshake or sessions; extensions; stricter OAuth | Current protocol revision | Adopt, through SDK v2 |
 | [MCPB](https://github.com/modelcontextprotocol/mcpb) | One-click Claude Desktop bundle | Stable; the CLI ships schemas up to 0.4, our manifest is 0.3 | Fix ours: the bundle does not run (DEFERRED #3) |
 | MCP registry `server.json` | Public directory entry | Schema 2025-12-11, as used by chrome-devtools-mcp | Only for a server George makes public |
-| [Server cards](https://github.com/modelcontextprotocol/ext-server-card) | Discovery file for remote servers | Its README says experimental, "not an accepted or official MCP extension" | Skip for now |
+| [Server cards](https://github.com/modelcontextprotocol/ext-server-card) | Discovery file for remote servers | Sources disagree (2026-12-14): MCP's site lists it as Beta, its README still says experimental and not official | Skip for now |
 
 ### Firecrawl, the example George named
 
@@ -183,6 +185,7 @@ A manifest that only validates does not count as working. Results are added here
 
 ### Results
 
+- 2026-12-14: mcp-kit 3.3.0 published (PR 153, `9e237fb`), approved by George the same day. A clean npm install exports the new functions. PR 154 then passed every check against it.
 - 2026-12-14, checks 2 and 4 (kit, PR 153): old and new SDK clients pass over stdio and HTTP. The unmodified generated app passes typecheck, 83 tests, build and 15/15 stress on the packed kit.
 - 2026-12-14, check 5 (template branch, Claude Code 2.1.346, interactive): `/mcp` shows protocol 2026-07-28 and "1 skill"; `/skills` lists `skilldemo:example-repo`; the skill loads and a tool answers. `MCP_DISABLE_SKILLS=1` hides it. After a dev-proxy restart (server pid 96281 became 7463) the same session kept using both.
 - 2026-12-14, check 6: loading SDK v2 up front added about 33 ms to every CLI start, so the kit now loads it when a server starts.

@@ -1,0 +1,123 @@
+# MCP standards: who supports what, where we stand, what to do
+
+Researched 2026-12-14 for George. It answers three questions: do skills over MCP work only in Claude Code, how do we avoid listing a skill twice, and what makes a "connect" form fill itself in. It feeds `docs/plans/2026-12-mcp-packaging.md`.
+
+## Short answers
+
+1. **Skills over MCP is an open standard, not a Claude feature, but few apps read it yet.** Claude Code, Claude on the web and VS Code do. Codex, ChatGPT, Cursor and Grok do not.
+2. **So keep installed skill files as the main copy.** They work in every agent George uses. Let the server's copy cover people who only have the server. Where both exist, switch the server's copy off.
+3. **The form filled itself in from two small public JSON files.** Any server can publish them. They only matter for a server on the internet with a login; none of ours is one today.
+4. **OIDC** is the "who is this person" part of sign-in. OAuth says "this app may act for you"; OIDC adds "and you are george@…". Porkbun doesn't publish it, which is why that box was greyed out. It is optional.
+
+## Who loads skills from a server
+
+| App | Today | Source |
+|---|---|---|
+| Claude Code, terminal and editor | Yes, beta, 2.1.331 or later. Not in `claude -p`, cloud sessions, GitHub Actions or the Agent SDK | [docs](https://code.claude.com/docs/en/mcp#use-skills-from-mcp-servers); we tested it live |
+| Claude on the web | Yes, beta, for connectors | [working group list](https://github.com/modelcontextprotocol/ext-skills/blob/main/docs/implementations.md) |
+| VS Code with Copilot | Yes, on by default from 1.147. George has 1.132 | [release notes](https://code.visualstudio.com/updates/v1_147) |
+| ChatGPT and Codex | No. Planned; an earlier import feature was withdrawn in November 2026 | working group list |
+| opencode | Not yet. In progress, behind a flag | working group list |
+| Goose, Warp | No. Planned; requested | working group list |
+| Cursor, Grok, Gemini CLI | No sign of support in that list; Cursor's MCP page doesn't mention it | working group list, [Cursor docs](https://cursor.com/docs/mcp) |
+
+The standard is final, while the extension is still labelled beta. The [official support table](https://modelcontextprotocol.io/extensions/client-matrix) is out of date and leaves Claude Code blank, so use the working group list.
+
+An app that doesn't support it loses nothing: the server's tools work as before.
+
+A served skill also does less than an installed one. Claude Code ignores its `allowed-tools`, `hooks` and `model` settings, and does not run its `!` commands.
+
+## Duplicates
+
+Claude Code lists both copies: `browser-tab`, and `<server>:browser-tab`. Its docs say to [put each skill in one place](https://code.claude.com/docs/en/mcp#choose-between-plugin-skills-and-mcp-skills), and prefer an installed copy when the skill is the same for every user. Ours are.
+
+| Where | Duplicate after the move? |
+|---|---|
+| browser-tab-mcp | **Yes**, wherever its server is connected. The skill is installed globally |
+| This repo, and every repo made from the template | No. It would have, because the dev server offered the skill the repo already links; PR 154 switches that off |
+| up-bank-mcp (offline) | Likely. Its plugin carries both the server and the repo's skill |
+| imsg-mcp | Not if it serves only `imsg-mcp`. It must not serve `humans`, which is global |
+| recall, tmux-control-mcp | No. They have a skill that is not installed anywhere |
+| tapo | Possible, for work inside that app: its skill is staged but not on main yet (life-stack, 2026-12-14) |
+| telephony-mcp, gmail-mcp | No. They have no skill to serve yet |
+
+**Recommended rule: the installed file wins.** If a client already has the skill as a file, that client's server entry sets `MCP_DISABLE_SKILLS=1`. George chose the same way on 2026-10-09 for a duplicated plugin: "Disable plugin, keep skills".
+
+What this means for George: for browser-tab the move brings the new protocol but no visible skill change. The gain is for tools whose skill isn't installed, and for anyone else who uses the server.
+
+## How the form fills itself in
+
+The screenshot is ChatGPT's "Add custom MCP server". Given only `https://mcp.porkbun.com/mcp`, it reads (checked live):
+
+| File on Porkbun's site | Fills in |
+|---|---|
+| `/.well-known/oauth-protected-resource` | Resource, and which site handles login |
+| `/.well-known/oauth-authorization-server` on that site | Auth URL, Token URL, Registration URL |
+| `/.well-known/openid-configuration` | The OpenID section. Porkbun returns "not found" |
+
+The other half is how an app introduces itself to the login service:
+
+- **Client ID Metadata Documents (CIMD):** the app's ID is a web address describing it. The current standard prefers this.
+- **Dynamic registration (the "Registration URL"):** the app signs itself up. Now [deprecated](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/client-registration), still widely used. Porkbun offers both, and so should we.
+
+**Google can't be that login service directly.** Its own metadata offers neither method (checked live). The usual shape is a small login service of ours in the middle, which sends people to "Sign in with Google". That needs one app registered in Google Cloud, set up once by George.
+
+| Login service | Fits when | Evidence |
+|---|---|---|
+| [Cloudflare's OAuth library](https://github.com/cloudflare/workers-oauth-provider) | The server runs on Cloudflare. Follows the 2026-07-28 rules and documents Google sign-in. MIT | docs read, not tried |
+| [Better Auth](https://www.better-auth.com/docs/plugins/mcp) | We run our own Node server. Has an MCP plugin, CIMD and OIDC. MIT | docs read, not tried |
+| [WorkOS AuthKit](https://workos.com/docs/authkit/mcp) | We want someone else to run it. CIMD is off until enabled | docs read, not tried |
+
+Leaning to Cloudflare for a first public server, because there is least to run. Choose when that server exists, with tooling-scout and security-reviewer.
+
+Our kit's side is small. The official SDK already checks tokens and publishes the first file; we would expose it as an option.
+
+**Gmail is the hard case.** Google says an app that stores or sends [restricted Gmail data](https://developers.google.com/workspace/gmail/api/auth/scopes) through servers must pass a security assessment. A copy that runs on the user's own machine avoids the server part.
+
+## Getting listed
+
+| Place | Accepts | Needs |
+|---|---|---|
+| [Claude directory](https://claude.com/docs/connectors/building/submission) | Internet servers, or a plugin for local ones. **No longer accepts MCPB bundles** | `title` and read-only/destructive hints on every tool, privacy policy, icon, docs |
+| [ChatGPT and Codex directory](https://developers.openai.com/plugins/deploy/submission) | A plugin ZIP with servers, skills or both | Verified identity, domain check for a server |
+| [Official MCP registry](https://modelcontextprotocol.io/registry/authentication) | `server.json`, named by GitHub account or domain | Still a preview |
+
+This weakens the case for repairing our MCPB bundle (DEFERRED #3): a local tool now reaches Claude's directory as a plugin.
+
+## Where our tools stand
+
+| Tool | New protocol | Serves skill | Installable package | Login | Reachable from the internet |
+|---|---|---|---|---|---|
+| Template and kit | Yes: kit published, template in PR 154 | Yes | MCPB, broken | Fixed token | No |
+| recall | No | No | MCPB | Fixed token | No |
+| browser-tab-mcp | No | No | MCPB | None, local | No |
+| tmux-control-mcp | No | No | MCPB | Fixed token | No |
+| tapo, telephony-mcp | No | No | None | None, local | No |
+| gmail-mcp | No | No | On npm | Google, on the user's machine; fixed token over HTTP | No |
+| imsg-mcp | No | No | On npm, MCPB | None, local | No |
+| up-bank-mcp (offline) | No | No | Claude plugin, MCPB | Fixed token | No |
+
+Read from each repo's files, not by running them. In short, adoption is zero outside this repo. Moving to the kit's `createServer` closes the first two columns for each tool.
+
+Most of these control George's own Mac, so the internet form will never fit them. A plugin will.
+
+## Recommended actions
+
+| # | Item | What | When |
+|---|---|---|---|
+| 1 | `skill-one-copy-rule` | George confirms "the installed file wins" | Now |
+| 2 | `mcp-skill-dup-dev-server` | Template's dev server entry sets the off switch, so a generated repo doesn't list its own skill twice | Done in PR 154 |
+| 3 | `mcp-server-identity` | Kit passes title, description, icon and website, and every tool has a `title`. Apps can then show them without anyone typing | Next kit release |
+| 4 | `mcp-conformance-ci` | Run the [official conformance tests](https://github.com/modelcontextprotocol/conformance) on the template | After PR 154 |
+| 5 | `mcp-plugin-files` | The script that writes plugin files, proven on one public, local, no-login tool. browser-tab-mcp fits: its repo is public | After recall's trial |
+| 6 | `mcpb-keep-or-drop` | Drop the MCPB repair in favour of plugins? | With 5 |
+| 7 | `mcp-remote-login` | Kit option that publishes the login files and checks tokens, plus the login service choice | When a first internet server is chosen |
+
+Nothing here needs a Google Cloud app yet. Item 7 is when it would.
+
+## Not checked
+
+- Rechecked at the source by the lead on 2026-12-14: the working group list, Porkbun's first file, and Google's metadata. The other rows were read once.
+- Codex, Cursor, Grok and opencode were not run against our server. Their rows come from docs and the working group.
+- Which fields besides the login ones ChatGPT fills in by itself. The name in the screenshot may have been typed.
+- None of the three login services was tried.

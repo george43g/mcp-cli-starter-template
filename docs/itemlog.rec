@@ -591,16 +591,18 @@ Ended: 2026-12-13T22:00:09Z
 
 Slug: cli-kit-table-fit
 Type: task
-Status: paused
+Status: done
 Owner: mcp-starter-template
 Title: cli-kit printTable ignores the terminal width: at 60 columns it drew 136; fit with cli-table3 colWidths. Starts if George picks the fleet list trial (executive, tui-design-baseline)
 Line: Make cli-kit's table fit the terminal (136 wide at 60 columns today)
 Definition: printTable fits the terminal width and truncates; released with George's approval, or dropped
 Created: 2026-12-13T22:00:10Z
-Updated: 2026-12-14T07:00:37Z
+Updated: 2026-12-14T08:51:36Z
 Repo: mcp-cli-starter-template
+Evidence: PR 155 78d4c4d; cli-kit 2.0.3 on npm, checked at 80 columns
 Started: 2026-12-14T06:54:30Z
 Paused: 2026-12-14T07:00:37Z
+Ended: 2026-12-14T08:51:36Z
 
 Slug: mcp-kit-publish-ok
 Type: question
@@ -685,6 +687,114 @@ Updated: 2026-12-14T07:38:34Z
 Repo: mcp-cli-starter-template
 DependsOn: mcp-skills-upgrade-ready
 Due: 2027-01-27
+
+Slug: skill-one-copy-rule
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Where a skill exists twice, the installed file wins
+Line: When a client has a tool's skill as a file, switch off the copy its MCP server offers
+Definition: Claude Code lists both copies. Installed files work in every agent; served ones only in Claude and VS Code today. Unblocks each tool's move.
+Created: 2026-12-14T08:51:28Z
+Updated: 2026-12-14T08:51:28Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: OK that an installed skill file wins, and the server's copy is switched off in that client?
+Link: docs/MCP_STANDARDS_2026-12.md
+Confirm: yes
+
+Slug: mcp-skill-dup-dev-server
+Type: task
+Status: done
+Owner: mcp-starter-template
+Title: Template dev server must not repeat the repo's own skill
+Line: Set MCP_DISABLE_SKILLS=1 on the generated dev server entry, or every generated repo lists its skill twice
+Definition: Repo links skills/<name> and its <name>-dev server offers the same skill. Done: .mcp.json here, in the template, in add-mcp-app and the synced client configs sets it, with a test. Before PR 154 merges.
+Created: 2026-12-14T08:51:29Z
+Updated: 2026-12-14T08:51:37Z
+Repo: mcp-cli-starter-template
+Parent: mcp-packaging-standards
+Priority: 1
+Evidence: PR 154, commit 664471a
+Link: docs/MCP_STANDARDS_2026-12.md
+Ref: pr:154
+Ended: 2026-12-14T08:51:37Z
+
+Slug: mcp-server-identity
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Kit: server title, description, icon and website; a title on every tool
+Line: createMcpServer passes identity fields, so apps can show a server without anyone typing them
+Definition: SDK v2 supports title, description, icons and websiteUrl. Claude's directory requires title and read-only/destructive hints on every tool. Done: options in createMcpServer, set in the template, conformance helper warns when missing.
+Created: 2026-12-14T08:51:30Z
+Updated: 2026-12-14T08:51:30Z
+Repo: mcp-cli-starter-template
+Parent: mcp-packaging-standards
+Link: docs/MCP_STANDARDS_2026-12.md
+
+Slug: mcp-conformance-ci
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Run the official MCP conformance tests on the template
+Line: Use @modelcontextprotocol/conformance against the template server in CI instead of only our own checks
+Definition: Done: CI runs the server scenarios, skills included, on both protocols, or we record why a scenario does not apply.
+Created: 2026-12-14T08:51:31Z
+Updated: 2026-12-14T08:51:31Z
+Repo: mcp-cli-starter-template
+Parent: mcp-packaging-standards
+Link: docs/MCP_STANDARDS_2026-12.md
+
+Slug: mcp-plugin-files
+Type: task
+Status: later
+Owner: mcp-starter-template
+Title: Write plugin files from one source, proven on browser-tab-mcp
+Line: Script and CI check that write Claude and portable plugin files; trial on one public, local, no-login tool
+Definition: Plan stage 3. Done: one install command works in Claude Code and Codex, and the skill appears once.
+Created: 2026-12-14T08:51:32Z
+Updated: 2026-12-14T08:51:32Z
+Repo: mcp-cli-starter-template
+Parent: mcp-packaging-standards
+Link: docs/MCP_STANDARDS_2026-12.md
+
+Slug: mcpb-keep-or-drop
+Type: idea
+Status: next
+Owner: mcp-starter-template
+Title: Drop the MCPB bundle repair in favour of plugins
+Line: Claude's directory no longer accepts MCPB bundles, so DEFERRED #3 may not be worth repairing
+Definition: Decide with mcp-plugin-files. MCPB still installs by hand in Claude Desktop.
+Created: 2026-12-14T08:51:33Z
+Updated: 2026-12-14T08:51:33Z
+Repo: mcp-cli-starter-template
+Parent: mcp-packaging-standards
+Link: docs/MCP_STANDARDS_2026-12.md
+
+Slug: mcp-remote-login
+Type: task
+Status: later
+Owner: mcp-starter-template
+Title: Kit support for public servers with a login
+Line: Publish the login files so apps configure themselves, check tokens, and choose the login service
+Definition: Starts when George picks a first internet-facing server. Choose Cloudflare, Better Auth or WorkOS with tooling-scout and security-reviewer; George registers one Google Cloud app.
+Created: 2026-12-14T08:51:34Z
+Updated: 2026-12-14T08:51:34Z
+Repo: mcp-cli-starter-template
+Parent: mcp-packaging-standards
+Link: docs/MCP_STANDARDS_2026-12.md
+
+Slug: dev-proxy-windows
+Type: idea
+Status: next
+Owner: mcp-starter-template
+Title: Dev proxy cannot restart its server on Windows
+Line: mcp-dev-proxy.ts signals a process group, which Windows lacks; its restart test is skipped there
+Definition: Found by PR 154's Windows job. Only matters if someone develops on Windows.
+Created: 2026-12-14T08:51:38Z
+Updated: 2026-12-14T08:51:38Z
+Repo: mcp-cli-starter-template
 
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
