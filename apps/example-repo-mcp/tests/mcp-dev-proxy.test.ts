@@ -55,7 +55,9 @@ function pidOf(result: unknown): string {
   return match[1];
 }
 
-describe("dev proxy", () => {
+// The proxy restarts its child by signalling a process group, which Windows
+// does not have, so it cannot restart anything there.
+describe.skipIf(process.platform === "win32")("dev proxy", () => {
   it("serves a new client again after the child restarts", async () => {
     mkdirSync(fixtureDir, { recursive: true });
     writeFileSync(fixture, FIXTURE);
