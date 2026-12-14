@@ -2742,7 +2742,7 @@ The kit and the template with skills over MCP are shipped. recall has been asked
 
 ### Now
 
-- 2026-12-14T09:33Z recall DONE; its findings merged (PR 156); browser-tab, life-stack, eqstack told to start. Grok builds cli-kit-table-columns in its worktree (brief in .fleet-local/shadow/). Next: review it, let fleet-stack try the branch, then ask George to publish.
+- 2026-12-14T09:52Z PR 157 (cli-kit tables with hideable columns) green; fleet-stack is trying it (QUERY tui-baseline). When it says yes, ask George to publish, then squash-merge and tell fleet-stack the version. Skills uptake: browser-tab, life-stack, eqstack told to start.
 
 ### Constraints
 - George, 2026-12-14, on the upgrade: "yeah as a goal they should all be moved - that upgrade should be added as a task on every tools board".

@@ -1142,3 +1142,8 @@ Item: mcp-skills-uptake
 Author: mcp-starter-template
 At: 2026-12-14T09:33:33Z
 Text: recall DONE (ba041bc, 2026-12-14). browser-tab-mcp, life-stack and eqstack told to start, with the fixed guide
+
+Item: cli-kit-table-columns
+Author: mcp-starter-template
+At: 2026-12-14T09:52:33Z
+Text: PR 157 green and reviewed; fleet-stack asked to try it on the real fleet list. Then ask George to publish
