@@ -28,7 +28,7 @@ Delete any surface you don't need: see `docs/ARCHITECTURE.md`. The starter ships
 - **Package manager**: pnpm 10.x (workspace at root)
 - **Lint/format**: Biome 2.x
 - **Tests**: Vitest (globals on)
-- **MCP SDK**: `@modelcontextprotocol/sdk` ^1.29
+- **MCP**: `@george43g/mcp-kit` `createMcpServer` (cite `npm view` for the version). The old SDK is a test dependency, not imported from `src/`
 - **CLI**: `commander` ^14
 - **TUI**: `ink` ^7 + `react` ^19 + `fullscreen-ink`
 - **Schemas**: Zod ^4; mcp-kit derives JSON Schema 2020-12 from each tool's Zod schemas
@@ -71,7 +71,7 @@ The runtime kits are **not** in `packages/`: the app depends on them from npm.
 | `pnpm typecheck` | `tsc -b` over the root solution `tsconfig.json` — the app, `packages/shared-types` and its `tsconfig.test.json` |
 | `pnpm lint` | Biome check |
 | `pnpm lint:fix` | Biome write |
-| `pnpm stress` | Run 15-assertion stress harness against the built MCP |
+| `pnpm stress` | Run 18-assertion stress harness against the built MCP |
 | `pnpm verify` | lint + docs and test-project checks + typecheck + test + build (CI shape) |
 | `pnpm check:docs` | Docs integrity: index coverage + relative links + agent-file symlinks |
 | `pnpm check:test-projects` | Every workspace test file belongs to a project built by root `tsc -b` |
@@ -155,11 +155,11 @@ Default off (stdio mode). Enable with `example mcp --http`. Requires `MCP_HTTP_T
 - **POST /mcp** — MCP Streamable HTTP (bearer-token required)
 - **GET /health** — health snapshot (no auth; for reverse-proxy probes; returns 503 if unhealthy)
 - Default bind: 127.0.0.1 (TLS via reverse proxy — Caddy/nginx/Cloudflare Tunnel)
-- Stateful sessions: server hands out `mcp-session-id` on `initialize`, clients echo on subsequent requests
+- No sessions. A foreign Origin is refused; `MCP_HTTP_ALLOWED_ORIGINS` names extra hostnames. `MCP_DISABLE_SKILLS=1` hides the app skill
 
 ## Stress harness
 
-`pnpm stress` covers 15 lifecycle assertions (in `apps/example/scripts/stress-mcp.ts`, which checks its own count against `EXPECTED_ASSERTIONS`):
+`pnpm stress` covers 18 lifecycle assertions (in `apps/example/scripts/stress-mcp.ts`, which checks its own count against `EXPECTED_ASSERTIONS`):
 
 1. handshake + tools/list returns the full catalog
 2. `health_check` returns `Status: healthy`
@@ -206,7 +206,7 @@ Types are hand-mirrored between `packages/shared-types/src/index.ts` (Zod) and `
 
 ## CI / Release
 
-- `.github/workflows/ci.yml` — matrix `ubuntu-latest + macos-latest`, runs lint + docs integrity (`pnpm check:docs`) + test-project coverage (`pnpm check:test-projects`) + typecheck + test + test:no-native + build + `pnpm check:usage` (completions/manpage/docs freshness gate) + `npm pack --dry-run` + stress (all 15 assertions).
+- `.github/workflows/ci.yml` — matrix `ubuntu-latest + macos-latest`, runs lint + docs integrity (`pnpm check:docs`) + test-project coverage (`pnpm check:test-projects`) + typecheck + test + test:no-native + build + `pnpm check:usage` (completions/manpage/docs freshness gate) + `npm pack --dry-run` + stress (all 18 assertions).
 - `.github/workflows/release.yml` — semantic-release with `@semantic-release/{commit-analyzer,release-notes-generator,changelog,npm,github,git}`. **Disabled by default** — `on:` trigger is commented. To enable: uncomment + add `NPM_TOKEN` secret. See `docs/RELEASE.md`.
 - `.github/workflows/readme-check.yml` — fails CI if `src/**` changed without a `README.md` update. Bypass with `[skip-readme]` in commit/PR title.
 - `.github/dependabot.yml` — Dependabot opens one grouped pull request a week when a shared kit (`@george43g/*`) has a newer release. No offline check can see that the repo is behind.

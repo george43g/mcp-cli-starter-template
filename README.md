@@ -67,7 +67,7 @@ Nine phases applied in order. Each phase has 1–5 migrations. Phases 04-robustn
 | 02-toolchain | mise, node version, git, .gitignore (with LFS anti-footgun), .gitattributes |
 | 03-configs | Shared tsconfig + biome + vitest packages + full turbo.json (30+ env vars) |
 | 07-shared-types | Zod schemas + Rust drift-check |
-| 08-app | The user-facing tool — single bin, MCP/CLI/TUI/REPL surfaces, dev MCP proxy, 15-assertion stress harness, MCP Resources demo (`health://`, `logs://recent/{n}`), MCPB Desktop bundle |
+| 08-app | The user-facing tool — single bin, MCP/CLI/TUI/REPL surfaces, dev MCP proxy, 18-assertion stress harness, MCP Resources demo (`health://`, `logs://recent/{n}`), MCPB Desktop bundle |
 | 09-rust-accel | Optional napi-rs v3 crate with hand-mirrored types |
 | 10-docs-readme | Mintlify config + MDX scaffold + reference markdown + public-style README + the guard scripts generated CI invokes (`check-docs-links`, `check-stdout-purity`, `check-release-tokens`, and `mcp-apps` + `for-each-mcp-app`, which select the gated apps by their `@george43g/mcp-kit` dependency rather than by name, and skip with a notice when a repo has no MCP app) |
 | 11-agent-files | Full agent configuration for starter layouts; package-manager-aware minimal AGENTS.md + skill skeletons for other existing repos |

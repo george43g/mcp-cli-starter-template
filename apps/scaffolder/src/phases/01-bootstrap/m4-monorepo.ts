@@ -128,7 +128,7 @@ const ROOT_PACKAGE_JSON = (name: string) =>
       },
       pnpm: {
         overrides: {
-          "@hono/node-server": "2.0.11",
+          "@hono/node-server": "2.1.11",
           "fast-uri": "3.1.4",
           postcss: "8.5.18",
         },

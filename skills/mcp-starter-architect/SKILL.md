@@ -20,7 +20,7 @@ For an automated version of the same work, run `mcp-scaffold init <dir>` or `mcp
 - Greenfield: user says "scaffold a new MCP tool" / "set up an MCP server from scratch" / asks for a Turborepo + Node MCP starter
 - Retrofit: user says "make my MCP server production-grade" / "add watchdog/logger/sanitization to my tool" / "apply these patterns to existing repo"
 - Audit: user wants to know which production-grade patterns their MCP server is missing
-- Skip if: user is just adding a single tool to an existing MCP server (read only [references/adding-a-tool.md](references/adding-a-tool.md)), reviewing a pull request (read only [references/pr-security-checklist.md](references/pr-security-checklist.md)) or doing routine debugging
+- Skip if: user is just adding a single tool to an existing MCP server (read only [references/adding-a-tool.md](references/adding-a-tool.md)), reviewing a pull request (read only [references/pr-security-checklist.md](references/pr-security-checklist.md)), moving a server onto skills over MCP (read only [references/mcp-packaging.md](references/mcp-packaging.md)), or doing routine debugging
 
 ---
 
@@ -201,7 +201,7 @@ Lays down:
 - `src/dispatcher.ts` — invariants block at top; `getDispatcher()` and `callMcpTool()` exports.
 - `src/native-bridge.ts` — `tryLoadNative()` with `MCP_DISABLE_NATIVE` escape hatch + `engineLabel()` so the TUI can show which path is active.
 - `scripts/mcp-dev-proxy.ts` — handshake-replay proxy. Cursor/Claude/Warp keep their session across `src/**` changes; the proxy restarts the child and replays the initialize roundtrip.
-- `scripts/stress-mcp.ts` — 15-assertion stress harness (handshake, health, 20× parallel, unknown tool, malformed schema, forced timeout, SIGTERM clean exit, RSS watchdog kill, shutdown marker names the real cause on SIGTERM and on stdin EOF, HTTP /health 200, HTTP /mcp 401 without bearer, initialize with bearer, initialized notification, and session-scoped tools/list).
+- `scripts/stress-mcp.ts` — 18-assertion stress harness (handshake, health, 20× parallel, unknown tool, malformed schema, forced timeout, SIGTERM clean exit, RSS watchdog kill, shutdown marker names the real cause on SIGTERM and on stdin EOF, HTTP /health 200, HTTP /mcp 401 without bearer, initialize with bearer, initialized notification, tools/list without a session header, new-protocol tools/list, and skills/list).
 - `scripts/stress-tui.ts` — external `ps` sampler + headless TUI workload.
 - `.env.example` — exhaustive list of every recognized env var.
 - `.usage.kdl` — CLI spec for usage(1) → bash/zsh/fish completions + manpage + markdown docs.
@@ -256,7 +256,7 @@ Manual retrofit: AGENTS.md + symlinks is the cheapest agent-friendly upgrade. Re
 
 ### 12-ci-release — workflows + .releaserc + .npmignore
 
-- `.github/workflows/ci.yml` — matrix `ubuntu-latest + macos-latest`. Steps: pnpm install → lint → typecheck → test → test:no-native → build → install usage(1) via `jdx/mise-action` → `pnpm check:usage` (completions/manpage/docs freshness gate) → npm pack --dry-run → 15-assertion stress harness. The HTTP case uses a generated bearer token (`openssl rand -hex 32`) bound to a random high port.
+- `.github/workflows/ci.yml` — matrix `ubuntu-latest + macos-latest`. Steps: pnpm install → lint → typecheck → test → test:no-native → build → install usage(1) via `jdx/mise-action` → `pnpm check:usage` (completions/manpage/docs freshness gate) → npm pack --dry-run → 18-assertion stress harness. The HTTP case uses a generated bearer token (`openssl rand -hex 32`) bound to a random high port.
 - `.github/workflows/release.yml` — semantic-release pipeline with the Keep-a-Changelog plugin chain (`@semantic-release/{commit-analyzer,release-notes-generator,changelog,npm,github,git}`). **Ships disabled** (the `on:` trigger is commented). Enable: uncomment + add `NPM_TOKEN` secret.
 - `.github/workflows/readme-check.yml` — fails CI if `src/**` changed without a `README.md` update. Bypass with `[skip-readme]` in commit/PR title.
 - `.github/workflows/screenshots.yml` — installs vhs + ttyd, regenerates all `*.tape` files, commits `docs/screenshots/*.gif` back with `[skip ci]`. Only GIFs are committed; `docs/screenshots/*.png` is gitignored.

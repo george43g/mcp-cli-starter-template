@@ -82,7 +82,7 @@ export default class AppPortMigration extends Migration {
           scope.replace(/^@/, "") +
           "/mcp-kit: buildDispatcher + sanitize + wrapUntrusted + toMcpTools.",
         "Collapse to a single bin per app — index/cli/tui sharing a dispatcher (Vite library mode, 3 entries, shebang banner).",
-        "Port scripts/stress-mcp.ts (15 lifecycle assertions) and run it in CI.",
+        "Port scripts/stress-mcp.ts (18 lifecycle assertions) and run it in CI.",
       ],
       prompt:
         `Retrofit my existing MCP server to match the architecture of ` +
@@ -108,7 +108,7 @@ export default class AppPortMigration extends Migration {
         `5. If I have separate \`${name}-mcp\` / \`${name}-cli\` / \`${name}-tui\` binaries, ` +
         `collapse them to ONE bin with subcommands sharing a dispatcher. Build with Vite library ` +
         `mode, 3 entries (index/cli/tui), shebang banner via rollup-plugin-banner.\n` +
-        `6. Port the 15-assertion stress harness from \`apps/example-repo-mcp/scripts/stress-mcp.ts\` ` +
+        `6. Port the 18-assertion stress harness from \`apps/example-repo-mcp/scripts/stress-mcp.ts\` ` +
         `(handshake, health, parallel, unknown-tool, malformed-input, timeout, SIGTERM, ` +
         `RSS-watchdog, HTTP) into my repo and run it in CI.\n` +
         `\n` +

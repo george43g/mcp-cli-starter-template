@@ -21,21 +21,33 @@
 import "./log-brand.js";
 import { realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { buildResourcesHandler, startStdio } from "@george43g/mcp-kit";
-import { envBool, setStderrMirror } from "@george43g/robustness";
-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import {
-  CallToolRequestSchema,
-  ListResourcesRequestSchema,
-  ListResourceTemplatesRequestSchema,
-  ListToolsRequestSchema,
-  ReadResourceRequestSchema,
-} from "@modelcontextprotocol/sdk/types.js";
+import { createMcpServer, startStdio } from "@george43g/mcp-kit";
+import { setStderrMirror } from "@george43g/robustness";
 import { runHttpMcp } from "./commands/http.js";
 import { getDispatcher } from "./dispatcher.js";
 import { APP_NAME, APP_VERSION } from "./meta.js";
 import { makeResourcesProvider } from "./resources/registry.js";
+import { loadAppSkills } from "./skills.js";
 import { devModeEnabled, makeAppRegistry } from "./tools/registry.js";
+
+export function buildMcpServer(): ReturnType<typeof createMcpServer> {
+  const resourcesEnabled = process.env.MCP_DISABLE_RESOURCES !== "1";
+  return loadAppSkills().then((skills) =>
+    createMcpServer({
+      name: APP_NAME,
+      // Bare semver on purpose, NOT the build stamp. This is a protocol field
+      // advertised to clients, not a diagnostic — a client may compare or parse
+      // it, and `+build` metadata has no meaning to them. `--version` and the
+      // REPL banner carry the stamp instead.
+      version: APP_VERSION,
+      registry: makeAppRegistry(),
+      dispatch: getDispatcher(),
+      includeDevOnly: devModeEnabled(),
+      resources: resourcesEnabled ? makeResourcesProvider() : undefined,
+      skills,
+    }),
+  );
+}
 
 export async function runMcpServer(opts: { transport?: "stdio" | "http" } = {}): Promise<void> {
   // Log branding happens at module scope via the `./log-brand.js` import above,
@@ -43,46 +55,14 @@ export async function runMcpServer(opts: { transport?: "stdio" | "http" } = {}):
   // current call ordering — anything that logged earlier silently won the
   // directory.
   const transport = opts.transport ?? (process.argv.includes("--http") ? "http" : "stdio");
-  const includeDevOnly = devModeEnabled();
-  const registry = makeAppRegistry();
-
-  const resourcesEnabled = process.env.MCP_DISABLE_RESOURCES !== "1";
-  const server = new Server(
-    // Bare semver on purpose, NOT the build stamp. This is a protocol field
-    // advertised to clients, not a diagnostic — a client may compare or parse
-    // it, and `+build` metadata has no meaning to them. `--version` and the
-    // REPL banner carry the stamp instead.
-    { name: APP_NAME, version: APP_VERSION },
-    { capabilities: { tools: {}, ...(resourcesEnabled ? { resources: {} } : {}) } },
-  );
-
-  server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: registry.toMcpTools(includeDevOnly),
-  }));
-
-  const dispatch = getDispatcher();
-  server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
-    const { name, arguments: args } = request.params;
-    const result = await dispatch(name, args ?? {}, extra?.signal);
-    return result;
-  });
-
-  if (resourcesEnabled) {
-    const { onList, onListTemplates, onRead } = buildResourcesHandler({
-      provider: makeResourcesProvider(),
-    });
-    server.setRequestHandler(ListResourcesRequestSchema, onList);
-    server.setRequestHandler(ListResourceTemplatesRequestSchema, onListTemplates);
-    server.setRequestHandler(ReadResourceRequestSchema, onRead);
-  }
 
   if (transport === "http") {
-    await runHttpMcp({ server });
+    await runHttpMcp({ createServer: buildMcpServer });
   } else {
     // Mirror logs to stderr so the MCP host's connection log surfaces them.
     // stdio only: stdout is JSON-RPC, and no TUI renders in this process.
     setStderrMirror(true);
-    await startStdio({ server, entrypoint: APP_NAME });
+    await startStdio({ createServer: buildMcpServer, entrypoint: APP_NAME });
   }
 }
 
@@ -109,7 +89,3 @@ if (isMain) {
 }
 
 export { callMcpTool } from "./dispatcher.js";
-
-// Suppress unused-import warning while keeping the env helper available
-// for tools that read MCP_DEV etc. before main runs.
-void envBool;
