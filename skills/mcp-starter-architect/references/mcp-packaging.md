@@ -48,4 +48,5 @@ An old client, one that only speaks the 2025 protocol, must still initialize and
 - The dev proxy replays `initialize` for an old client. A new-protocol request already carries its version, so the proxy does not replay one. If a call after a restart fails, say what you saw. Do not add a second replay.
 - Two copies of one skill, one from the server and one from a plugin, show up twice. Turn the server copy off in the plugin's launch env.
 - The factory runs per request. Anything you read from disk on every call belongs outside it, loaded once.
+- Over HTTP, a 2025-protocol client can no longer cancel a running tool by message, because there are no sessions. Closing the connection still cancels it, and so does the tool timeout. If such a client matters to you, keep it on `startHttpServer({ server })`.
 - Editing a skill needs a server restart. The files are read once at startup.
