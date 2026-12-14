@@ -971,3 +971,31 @@ Item: cli-kit-table-fit
 At: 2026-12-14T07:00:37Z
 Agent: mcp-starter-template
 Status: paused
+
+Item: mcp-skills-upgrade-ready
+At: 2026-12-14T07:38:33Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Kit on npm and the upgrade guide live
+Line: mcp-kit published (PR 153) and the upgrade guide merged (PR 154): tools can start switching to createServer
+Definition: Closing this fires recall's upgrade item. Guide: mcp-starter-architect, references/mcp-packaging.md.
+Created: 2026-12-14T07:38:33Z
+Repo: mcp-cli-starter-template
+DependsOn: mcp-kit-publish-ok
+Parent: mcp-packaging-standards
+
+Item: mcp-skills-uptake
+At: 2026-12-14T07:38:34Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Every MCP tool moved to createServer, offering its own skill
+Line: Move every MCP tool to skills over MCP and the new protocol: recall first, then the rest, by 2027-01-27
+Definition: George, 2026-12-14: "yeah as a goal they should all be moved - that upgrade should be added as a task on every tools board". Done when each tool below serves its skill in a live Claude Code session: recall, browser-tab-mcp, tmux-control-mcp, telephony-mcp, gmail-mcp, imsg-mcp, tapo. Each lead owns its item, slug <tool>-skills-over-mcp. up-bank-mcp is switched off (life-stack item up-bank-mcp-off), so it has no board item; file one only if it returns. SDK v1's promised fixes can end from 2027-01-27.
+Created: 2026-12-14T07:38:34Z
+Repo: mcp-cli-starter-template
+DependsOn: mcp-skills-upgrade-ready
+Due: 2027-01-27
