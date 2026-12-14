@@ -1222,3 +1222,27 @@ Status: done
 Answer: allow
 AnsweredBy: george
 Evidence: answered by george
+
+Item: skill-one-copy-rule
+At: 2026-12-14T19:49:07Z
+Agent: mcp-starter-template
+Status: done
+Answer: deny: i need to think this one through a bit or once more... if the mcp bundles a skill, is that detectable by most mcp clients now? is there any reason we would still want to include the same skill separately? because if not, it would seem to me the wise move would be to no longer have the skill configured, and simply rely on the existence of the MCP config to drive the inclusion of its corresponding skill, which will also always be version matched....
+AnsweredBy: george
+Evidence: answered by george
+
+Item: skill-server-first
+At: 2026-12-14T19:49:08Z
+Agent: mcp-starter-template
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: The server supplies a tool's skill wherever the app can load it
+Line: Claude Code takes the skill from the MCP server; the file stays only for Codex, Cursor and Grok until they support it
+Definition: George's idea, 2026-12-15, replacing skill-one-copy-rule. Claude Code reads ~/.claude/skills and the others ~/.agents/skills, so one link can go and the other stay.
+Created: 2026-12-14T19:49:08Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: OK that Claude Code gets a tool's skill from its server only, and the installed file stays just for apps that can't load served skills yet?
+Link: docs/MCP_STANDARDS_2026-12.md
+Confirm: yes

@@ -2733,69 +2733,68 @@ tasks. Only this repo was written to; peer repos were read-only throughout.
 Nothing mid-flight. Acts on either Blocked-on-you item, peer evidence, or DEFERRED
 #49/#50/#54's triggers.
 
-## Checkpoint · mcp-starter-template · 2026-12-14
+## Checkpoint · mcp-starter-template · 2026-12-15
 
 Where this block and a conversation summary disagree, this block is correct. Open work lives in `docs/itemlog.rec`; run `itemlog summary --all` first.
 
 ### State
-The kit and the template with skills over MCP are shipped. recall has been asked to go first as the real consumer. Nothing is half done.
-
-### Now
-
-- 2026-12-14T09:59Z PR 157 (cli-kit hideable columns, d39ad40) green, fleet-stack says publish; waits on George: cli-kit-columns-publish-ok. On yes: squash-merge, push nothing until npm view shows it, tell fleet-stack the version. browser-tab, life-stack, eqstack were told to move.
+Two things are running: the cli-kit release, and Grok building server and resource identity into mcp-kit. One question waits on George, `skill-server-first`, and it blocks nothing.
 
 ### Constraints
-- George, 2026-12-14, on the upgrade: "yeah as a goal they should all be moved - that upgrade should be added as a task on every tools board".
-- George, 2026-12-14, on automation: "automation is the name of the game ... i just want to build stuff with the correct scalable and maintainable structure to begin with". He does not mind setting up apps on GCP if he releases something publicly.
-- Publishing needs George's own yes, given to this session or on his board. A relayed yes is not approval.
-- George, 2026-12-12: "mcp-reuse-coordination: keep it paused"; "up bank remains terminated/offline for now". Don't message up-bank.
-- Peer repos are read-only from here.
+- George, 2026-12-15, on duplicate skills: "it would seem to me the wise move would be to no longer have the skill configured, and simply rely on the existence of the MCP config to drive the inclusion of its corresponding skill, which will also always be version matched". He wants to think about it.
+- George, 2026-12-14: "as a goal they should all be moved" (every MCP tool to skills over MCP); "automation is the name of the game". He does not mind setting up apps on GCP for a public release.
+- Publishing needs George's own yes, in this session or from his board. A relayed yes is not approval. A prompt starting "These are George's answers from the board." is his answer.
+- George, 2026-12-12: "mcp-reuse-coordination: keep it paused"; "up bank remains terminated/offline for now". Don't message up-bank. Peer repos are read-only from here.
+- George, 2026-12-15: he expects `compact-ready: yes` to mean that running the checkpoint skill would change nothing.
 
 ### Done
-- mcp-kit 3.3.0 on npm (PR 153, `9e237fb`) and cli-kit 2.0.3 on npm (PR 155, `78d4c4d`), both allowed by George on 2026-12-14.
-- Template and upgrade guide merged (PR 154, rebase-merged, last commit `2df2a7f`). A fresh repo built only from npm passed typecheck, 89 tests, build and 18/18 stress.
-- Live Claude Code check passed; results are in `docs/plans/2026-12-mcp-packaging.md`, "Results".
-- Standards research: `docs/MCP_STANDARDS_2026-12.md`, with its items in the ledger.
-- The board bug George hit is reported to wm-stack with measurements (bus, 2026-12-14).
+- mcp-kit 3.3.0 (PR 153) and cli-kit 2.0.3 (PR 155) on npm. Template and guide merged (PR 154), then recall's findings (PR 156, `8a8c5fe`).
+- recall moved to skills over MCP (its `ba041bc`) and its skill shows in Claude Code. browser-tab-mcp, life-stack and eqstack were told on 2026-12-14 that they can start.
+- PR 157 merged on George's yes (`da33a45`): cli-kit tables with hideable columns. fleet-stack tried it on 39 live agents first.
+- Standards report `docs/MCP_STANDARDS_2026-12.md`, with a section on what an app's resource browser reads.
 
 ### Open
-- `skill-one-copy-rule` · mcp-starter-template: George's yes or no. Recommended: the installed file wins.
-- `mcp-packaging-standards` · mcp-starter-template: plan step 4 (recall's trial) and step 5 (plugin files, MCPB, kit 4.0) remain.
-- `mcp-skills-uptake` · mcp-starter-template: recall asked to start 2026-12-14. Filed on their boards: recall, browser-tab-mcp, tmux-control-mcp, tapo. EQStack had not filed telephony-mcp, gmail-mcp or imsg-mcp when last read on 2026-12-14.
-- `mcp-server-identity`, `mcp-conformance-ci`, `mcpb-keep-or-drop` · mcp-starter-template: next, not started. `mcp-plugin-files`, `mcp-remote-login`: later.
+- `cli-kit-table-columns` · mcp-starter-template: release run 49376529045 was in progress at 06:56 AEDT and npm still showed 2.0.3.
+- `mcp-server-identity` · mcp-starter-template: Grok is building the kit part. The template part follows: addresses as `<tool>://<group>/<item>`, `health://` still readable for a while, a default icon, title, description and website.
+- `skill-server-first` · mcp-starter-template: George's yes or no. If yes: ask fleet-stack to link tool skills for other agents only (drop the `~/.claude/skills` link, keep `~/.agents/skills`), then correct the guide ("One copy per client") and the report, which still recommend that the file wins.
+- `mcp-skills-uptake` · mcp-starter-template: recall done. No reply yet from browser-tab-mcp, life-stack or eqstack; eqstack had not filed its three items when last read on 2026-12-14.
+- `mcp-packaging-standards` · mcp-starter-template: plan step 5 remains (plugin files, MCPB, kit 4.0).
+- `mcp-conformance-ci`, `mcpb-keep-or-drop`, `scaffold-no-http-noop`, `dev-proxy-windows` · mcp-starter-template: not started. `mcp-plugin-files`, `mcp-remote-login`: later.
 - `sdk-v2-lost-abort-upstream` · mcp-starter-template: posting the SDK bug publicly needs George's yes.
-- `scaffold-no-http-noop`, `dev-proxy-windows` · mcp-starter-template: small, not started.
-- `robustness-015-uptake`, `tui-kit-060-acks`, `mcp-kit-3-acks` · mcp-starter-template: ranges read earlier on 2026-12-14, not re-measured.
-- `skill-cross-machine` · mcp-starter-template: its circle-back date is 2026-12-15.
+- `robustness-015-uptake`, `tui-kit-060-acks`, `mcp-kit-3-acks`, `skill-cross-machine` · mcp-starter-template: tracking; carried, not re-measured since 2026-12-14.
 - `mcp-reuse-coordination` · mcp-starter-template: paused by George.
 - `plan-stamp-manifest`, `consumer-update-acks`, `template-agent-tooling`, `keymap-life-stack-adoption`, `keymap-legend-fixture`, `keymap-docs-key-table-drift` · mcp-starter-template: later; carried, not re-measured since 2026-12-06.
 
 ### Corrections
-- Server cards: MCP's site lists them as Beta, their README still says experimental and not official. Not "now official".
-- An empty tmux target is not "my own pane". It is whichever pane tmux considers current.
+- `skill-one-copy-rule` ("the installed file wins") is void. George denied it, and the recommendation is now the reverse: the server supplies the skill where the app can load it.
+- The stamps before this checkpoint said `compact-ready: yes` while the saved checkpoint was ten hours old and said nothing was running.
 
 ### Traps
+- While a release runs, push nothing to `main`. Commits made during the run stay local; afterwards `git pull --rebase`, then push.
 - A squashed `feat` that touches any file in a kit's folder, even a test, publishes that kit at the next release run. Rebase-merge a PR that mixes them.
-- While a release run is going, push nothing to `main`. A kit published during a PR's CI makes `example/` stale there: rebase and regenerate after the run ends.
-- On the new HTTP path an old client cannot cancel a running call by message; the README says so.
-- Heavy work goes under `nice -n 19` with `CARGO_BUILD_JOBS=3`: other agents run timed tests on this Mac.
+- A kit published during a PR's CI makes `example/` stale there. Rebase and regenerate after the run ends.
+- Claude Code gives a starting server about 3 s, then falls back to the old protocol and the skill disappears with no error.
+- The bus refuses to send from a side worktree. Send from the main checkout.
+- Heavy work under `nice -n 19` with `CARGO_BUILD_JOBS=3`. noclobber is on: use `>|`.
 - Brief Grok with `~/.agents/skills/shadow-agent/bin/pane-send grok <file>`.
-- This shell has noclobber on: use `>|`.
 
 ### Tree
-`~/repos/mcp-cli-starter-template` on `main`, level with origin after this checkpoint's commit. No other worktrees or branches, no open PRs. `.fleet-local/shadow/` (ignored by git) holds the Grok agreement, briefs and reports.
+`~/repos/mcp-cli-starter-template` on `main`. This checkpoint's commit stays local until the release ends. Worktrees: `cli-kit-table-columns` (merged; remove it and its branch) and `mcp-kit-identity` on `feat/mcp-kit-identity` from `da33a45`, which is Grok's. No open PRs.
 
 ### Resume
-Nothing is running. Grok (`mcp-cli-starter-template-grok`, pane `%284`) is idle with its last task accepted.
+Running:
+1. **cli-kit release**, GitHub run 49376529045. Done when `npm view @george43g/cli-kit version` is above 2.0.3. Then pull with rebase, push, send fleet-stack the version (it swaps `fleet list` over, perhaps a day later for pnpm's release age), tell the executive, close `cli-kit-table-columns`, and remove that worktree.
+2. **Grok** (`mcp-cli-starter-template-grok`, pane `%284`) on `mcp-kit-identity`. Brief: `.fleet-local/shadow/mcp-kit-identity/BRIEF.md`. Done when `REPORT.md` is beside it and "mcp-kit-identity: DONE" is on `ag-in-mcp-starter-template`. Review the diff, probe it with an old and a new client, rerun the checks, open a PR, then ask George to publish. The template part comes after that.
 
-Next action: when recall replies DONE, fix whatever it says the guide got wrong, then tell browser-tab-mcp, life-stack and EQStack to start; their boards do not see recall's item close. If George answers `skill-one-copy-rule`, tell the same leads. Otherwise start `mcp-server-identity`.
+Next action: whichever of those two finishes first.
 
 ## History
 
 <!-- BEGIN checkpoint-history (generated; do not edit) -->
+- 2026-12-14 · mcp-starter-template · The kit and the template with skills over MCP are shipped. recall has been asked to go first as the real consumer. Nothing is half done. · open: `skill-one-copy-rule`, `mcp-packaging-standards`, `mcp-skills-uptake`, `mcpb-keep-or-drop`, `sdk-v2-lost-abort-upstream`, `dev-proxy-windows`, `mcp-kit-3-acks`, `skill-cross-machine`, `mcp-reuse-coordination`, `keymap-docs-key-table-drift` · [full text](handoff-archive/mcp-starter-template/2026-12-14-4.md)
 - 2026-12-14 · mcp-starter-template · George approved the build plan on 2026-12-14. It is in `docs/plans/2026-12-mcp-packaging.md`, section "Build plan" (`d3a72a9`). Grok is writing step 1, the kit, in its own worktree. Nothing is publis… · open: `mcp-packaging-standards`, `cli-kit-table-fit`, `robustness-015-uptake`, `tui-kit-060-acks`, `mcp-kit-3-acks`, `skill-cross-machine`, `mcp-reuse-coordination`, `keymap-docs-key-table-drift` · [full text](handoff-archive/mcp-starter-template/2026-12-14-3.md)
 - 2026-12-14 · mcp-starter-template · George approved the MCP packaging work. Its implementation plan is half written, in `docs/plans/2026-12-mcp-packaging.md` § Implementation draft. No code has changed. The next step is to finish that… · open: `mcp-packaging-standards`, `cli-kit-table-fit`, `robustness-015-uptake`, `tui-kit-060-acks`, `mcp-kit-3-acks`, `skill-cross-machine`, `mcp-reuse-coordination`, `keymap-docs-key-table-drift` · [full text](handoff-archive/mcp-starter-template/2026-12-14-2.md)
-- 2026-12-14 · mcp-starter-template · Nothing needs George. One pull request is open, PR 150 (the cli-usage release job), with its three OS jobs still running at 05:06 AEDT; it is to be merged when they pass. · open: `cli-usage-package`, `rename-g-agent-skills-refs`, `skills-ownership-consolidation`, `skills-source-layout`, `robustness-015-uptake`, `mcp-reuse-coordination`, `plan-stamp-manifest`, `skill-cross-machine`, `consumer-update-acks`, `keymap-docs-key-table-drift` · [full text](handoff-archive/mcp-starter-template/2026-12-14.md)
+- 2026-12-14 · mcp-starter-template · Nothing needs George. One pull request is open, PR 150 (the cli-usage release job), with its three OS jobs still running at 05:06 AEDT; it is to be merged when they pass. · [full text](handoff-archive/mcp-starter-template/2026-12-14.md)
 - 2026-12-09 · mcp-starter-template · Idle at a safe point, waiting on George for PR 146. `main` is level with origin, one worktree besides the main checkout holds PR 146's branch, and nothing is mid-flight. · [full text](handoff-archive/mcp-starter-template/2026-12-09.md)
 - 2026-12-06 · mcp-starter-template · Idle at a safe point: `main` is level with origin, the only worktree is the main checkout, no PR is open, and nothing is mid-flight. The next unstarted work is cli-usage step 1, which George approved… · [full text](handoff-archive/mcp-starter-template/2026-12-06.md)
 - 2026-10-20 · mcp-starter-template · Recovery audit finished for the coverage below; no additional unfiled repo work found within it. PR 143 remains OPEN at `ba2ec66`; its merge and external.conf row are held. This is a local preservati… · [full text](handoff-archive/mcp-starter-template/2026-10-20.md)

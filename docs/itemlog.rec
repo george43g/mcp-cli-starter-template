@@ -693,18 +693,22 @@ Due: 2027-01-27
 
 Slug: skill-one-copy-rule
 Type: question
-Status: next
+Status: done
 Owner: mcp-starter-template
 Title: Where a skill exists twice, the installed file wins
 Line: When a client has a tool's skill as a file, switch off the copy its MCP server offers
 Definition: Claude Code lists both copies. Installed files work in every agent; served ones only in Claude and VS Code today. Unblocks each tool's move.
 Created: 2026-12-14T08:51:28Z
-Updated: 2026-12-14T08:51:28Z
+Updated: 2026-12-14T19:49:07Z
 Repo: mcp-cli-starter-template
 BlockedOn: george
 Asks: OK that an installed skill file wins, and the server's copy is switched off in that client?
+Answer: deny: i need to think this one through a bit or once more... if the mcp bundles a skill, is that detectable by most mcp clients now? is there any reason we would still want to include the same skill separately? because if not, it would seem to me the wise move would be to no longer have the skill configured, and simply rely on the existence of the MCP config to drive the inclusion of its corresponding skill, which will also always be version matched....
+AnsweredBy: george
+Evidence: answered by george
 Link: docs/MCP_STANDARDS_2026-12.md
 Confirm: yes
+Ended: 2026-12-14T19:49:07Z
 
 Slug: mcp-skill-dup-dev-server
 Type: task
@@ -843,6 +847,21 @@ AnsweredBy: george
 Evidence: answered by george
 Confirm: yes
 Ended: 2026-12-14T19:45:46Z
+
+Slug: skill-server-first
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: The server supplies a tool's skill wherever the app can load it
+Line: Claude Code takes the skill from the MCP server; the file stays only for Codex, Cursor and Grok until they support it
+Definition: George's idea, 2026-12-15, replacing skill-one-copy-rule. Claude Code reads ~/.claude/skills and the others ~/.agents/skills, so one link can go and the other stay.
+Created: 2026-12-14T19:49:08Z
+Updated: 2026-12-14T19:49:08Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: OK that Claude Code gets a tool's skill from its server only, and the installed file stays just for apps that can't load served skills yet?
+Link: docs/MCP_STANDARDS_2026-12.md
+Confirm: yes
 
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
