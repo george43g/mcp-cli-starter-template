@@ -1214,3 +1214,11 @@ At: 2026-12-14T19:45:17Z
 Agent: mcp-starter-template
 Title: Kit: identity for servers and resources, and addresses with a path
 Line: Pass title, icon and description for servers and resources, so apps can draw them without anyone typing
+
+Item: cli-kit-columns-publish-ok
+At: 2026-12-14T19:45:46Z
+Agent: mcp-starter-template
+Status: done
+Answer: allow
+AnsweredBy: george
+Evidence: answered by george
