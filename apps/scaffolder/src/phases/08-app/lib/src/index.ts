@@ -21,7 +21,7 @@
 import "./log-brand.js";
 import { realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { createMcpServer, startStdio } from "@george43g/mcp-kit";
+import { createMcpServer, type McpServer, startStdio } from "@george43g/mcp-kit";
 import { setStderrMirror } from "@george43g/robustness";
 import { runHttpMcp } from "./commands/http.js";
 import { getDispatcher } from "./dispatcher.js";
@@ -30,23 +30,22 @@ import { makeResourcesProvider } from "./resources/registry.js";
 import { loadAppSkills } from "./skills.js";
 import { devModeEnabled, makeAppRegistry } from "./tools/registry.js";
 
-export function buildMcpServer(): ReturnType<typeof createMcpServer> {
+export async function buildMcpServer(): Promise<McpServer> {
   const resourcesEnabled = process.env.MCP_DISABLE_RESOURCES !== "1";
-  return loadAppSkills().then((skills) =>
-    createMcpServer({
-      name: APP_NAME,
-      // Bare semver on purpose, NOT the build stamp. This is a protocol field
-      // advertised to clients, not a diagnostic — a client may compare or parse
-      // it, and `+build` metadata has no meaning to them. `--version` and the
-      // REPL banner carry the stamp instead.
-      version: APP_VERSION,
-      registry: makeAppRegistry(),
-      dispatch: getDispatcher(),
-      includeDevOnly: devModeEnabled(),
-      resources: resourcesEnabled ? makeResourcesProvider() : undefined,
-      skills,
-    }),
-  );
+  const skills = await loadAppSkills();
+  return createMcpServer({
+    name: APP_NAME,
+    // Bare semver on purpose, NOT the build stamp. This is a protocol field
+    // advertised to clients, not a diagnostic — a client may compare or parse
+    // it, and `+build` metadata has no meaning to them. `--version` and the
+    // REPL banner carry the stamp instead.
+    version: APP_VERSION,
+    registry: makeAppRegistry(),
+    dispatch: getDispatcher(),
+    includeDevOnly: devModeEnabled(),
+    resources: resourcesEnabled ? makeResourcesProvider() : undefined,
+    skills,
+  });
 }
 
 export async function runMcpServer(opts: { transport?: "stdio" | "http" } = {}): Promise<void> {

@@ -67,7 +67,7 @@ OpenCode (`opencode.json`):
 - **TLS** is delegated to a reverse proxy (Caddy / nginx / Cloudflare Tunnel / Cloud Run). The MCP server binds to plain HTTP only.
 - **Default bind is `127.0.0.1`** so direct Internet exposure requires an explicit `--bind 0.0.0.0` (or `MCP_HTTP_BIND=0.0.0.0`). Only do this when you're sure your network policy allows it.
 - **Bearer token** is checked constant-time. Generate it with `openssl rand -hex 32` and store it in a secrets manager — never commit it.
-- **No sessions.** Each request stands alone, including an old client's `initialize`. A foreign `Origin` is refused. `MCP_HTTP_ALLOWED_ORIGINS` is a comma-separated list of extra hostnames; absent, localhost Origins are allowed and a missing Origin still passes.
+- **No sessions.** Each request stands alone, including an old client's `initialize`. A foreign `Origin` is refused. `MCP_HTTP_ALLOWED_ORIGINS` is a comma-separated list of hostnames. When set, it replaces the localhost set; include `localhost` to keep it (for example `localhost,127.0.0.1`). Absent, localhost Origins are allowed and a missing Origin still passes.
 - **Single tenant** by design: one server process = one identity. Multi-tenant requires per-request OAuth introspection — out of scope for the starter.
 
 ## Health probing

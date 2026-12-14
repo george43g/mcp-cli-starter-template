@@ -25,13 +25,15 @@ The app's `skills/` folder is the only source either way. Do not put the same sk
 4. Load skills once per process, not inside the factory body a second time. Call `loadSkillFolders` with the folders you name, and pass the catalog in. Name only this app's skill. A repo often has other skills that are for the people maintaining it.
 5. Find the folder in `dist/skills/<name>` when the process is the built bundle, and in repo-root `skills/<name>` when it is run from source. Copy the folder into `dist/skills/` after the bundler runs, so npm and a desktop bundle carry it. If the folder sits outside the package, add it to the build task's inputs or the task will replay a stale `dist/`.
 6. Drop the MCP SDK import from `src/`. Keep it as a devDependency if tests still speak as an old client.
-7. Stop requiring `mcp-session-id`. An old client initializes and lists tools with the bearer token alone. Set `allowedOrigins` only when a browser Origin is not localhost.
+7. Stop requiring `mcp-session-id`. An old client initializes and lists tools with the bearer token alone. `allowedOrigins` replaces the localhost set. Include `localhost` in the list if you still want it (for example `localhost,127.0.0.1`). Absent, localhost Origins are allowed.
 
 ## Check it in Claude Code
 
 Use Claude Code 2.1.331 or later. `claude -p` and the Agent SDK do not load skills from a server.
 
-Connect the server over stdio the way the client already does. Ask it to list skills. The app's skill should be there, and opening it should show the text of `SKILL.md`. Then call a tool, so you know the old work still runs.
+`/mcp`, then open the server. It shows `Protocol: 2026-07-28` and `1 skill`. `/skills` lists the skill as `<server name>:<skill name>`, marked `mcp`. Opening it shows the text of `SKILL.md`. Then call a tool, so you know the old work still runs.
+
+If the protocol line shows an older date, the server is still on the old path (`startStdio({ server })`), not the factory.
 
 An old client, one that only speaks the 2025 protocol, must still initialize and list tools.
 
@@ -46,3 +48,4 @@ An old client, one that only speaks the 2025 protocol, must still initialize and
 - The dev proxy replays `initialize` for an old client. A new-protocol request already carries its version, so the proxy does not replay one. If a call after a restart fails, say what you saw. Do not add a second replay.
 - Two copies of one skill, one from the server and one from a plugin, show up twice. Turn the server copy off in the plugin's launch env.
 - The factory runs per request. Anything you read from disk on every call belongs outside it, loaded once.
+- Editing a skill needs a server restart. The files are read once at startup.

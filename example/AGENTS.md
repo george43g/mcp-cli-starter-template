@@ -155,7 +155,7 @@ Default off (stdio mode). Enable with `example mcp --http`. Requires `MCP_HTTP_T
 - **POST /mcp** — MCP Streamable HTTP (bearer-token required)
 - **GET /health** — health snapshot (no auth; for reverse-proxy probes; returns 503 if unhealthy)
 - Default bind: 127.0.0.1 (TLS via reverse proxy — Caddy/nginx/Cloudflare Tunnel)
-- No sessions. A foreign Origin is refused; `MCP_HTTP_ALLOWED_ORIGINS` names extra hostnames. `MCP_DISABLE_SKILLS=1` hides the app skill
+- No sessions. A foreign Origin is refused. `MCP_HTTP_ALLOWED_ORIGINS`, when set, replaces the localhost set; include `localhost` to keep it. `MCP_DISABLE_SKILLS=1` hides the app skill
 
 ## Stress harness
 
