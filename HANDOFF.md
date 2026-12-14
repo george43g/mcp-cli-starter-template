@@ -2738,7 +2738,7 @@ Nothing mid-flight. Acts on either Blocked-on-you item, peer evidence, or DEFERR
 Where this block and a conversation summary disagree, this block is correct. Open work lives in `docs/itemlog.rec`; run `itemlog summary --all` first.
 
 ### State
-One thing is running: Grok is building server and resource identity into mcp-kit. Nothing waits on George. cli-kit 2.1.0 shipped, and the skill rule is settled and written down.
+Server and resource identity is half done: the kit part is reviewed and in its final checks, and Grok is building the template part. Nothing waits on George. cli-kit 2.1.0 shipped, and the skill rule is settled and written down.
 
 ### Constraints
 - George, 2026-12-15, from his board: "allow skill-server-first". His reason, earlier that day: "simply rely on the existence of the MCP config to drive the inclusion of its corresponding skill, which will also always be version matched".
@@ -2778,15 +2778,18 @@ One thing is running: Grok is building server and resource identity into mcp-kit
 - Brief Grok with `~/.agents/skills/shadow-agent/bin/pane-send grok <file>`.
 
 ### Tree
-`~/repos/mcp-cli-starter-template` on `main`, level with origin once this checkpoint is pushed. One worktree: `mcp-kit-identity` on `feat/mcp-kit-identity` from `da33a45`, which is Grok's and has uncommitted edits. No open PRs, no release running.
+`~/repos/mcp-cli-starter-template` on `main`, level with origin once this checkpoint is pushed. Two worktrees: `mcp-kit-identity` (`feat/mcp-kit-identity`, mine now: Grok's commit plus my fix) and `template-identity` (`feat/template-identity`, stacked on it, Grok's). No release running.
 
 ### Resume
+Grok's kit part was reviewed on 2026-12-15 and accepted. Both old and new clients see every field over HTTP and stdio. One fix added on top: a malformed date, size or priority on one resource hid the whole list, so the kit drops that field and logs it.
+
 Running:
-1. **Grok** (`mcp-cli-starter-template-grok`, pane `%284`) on `mcp-kit-identity`. Brief: `.fleet-local/shadow/mcp-kit-identity/BRIEF.md`. Done when `REPORT.md` is beside it and "mcp-kit-identity: DONE" is on `ag-in-mcp-starter-template`; a background waiter watches for both. Then rebase the branch on `main`, review the diff, probe it with an old and a new client, rerun the checks, open a PR, and ask George to publish. The template part comes after that.
+1. **Full checks on `feat/mcp-kit-identity`** (`pnpm verify`, then `pnpm stress`), a background command in this session. If it is gone, run them again in that worktree. When they pass: push the branch, open the PR titled `feat(mcp-kit): ...`, wait for CI, then ask George to allow the publish (file a question item). Merging publishes mcp-kit.
+2. **Grok** (`mcp-cli-starter-template-grok`, pane `%284`) on `template-identity`. Brief: `.fleet-local/shadow/template-identity/BRIEF.md`. Done when `REPORT.md` is beside it and "template-identity: DONE" is on `ag-in-mcp-starter-template`. Its PR merges only after the kit is on npm; until then `check:registry-boundary` fails there by design.
 
-Waiting on others: fleet-stack's reply to the proposal of 2026-12-15 for links for other agents only. It accepted the `compact-ready` one: before saying yes, correct a stale Resume, then say yes (its item `compact-ready-stale-yes`).
+Waiting on others: fleet-stack builds the "served" link option this week (its item `skill-served-links`) and switches browser-tab over once that skill shows live from its server.
 
-Next action: review Grok's report when it lands.
+Next action: whichever of the two running jobs finishes first.
 
 ## History
 
