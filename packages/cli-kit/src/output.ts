@@ -19,6 +19,7 @@
  * workaround in place.
  */
 
+import { stripVTControlCharacters } from "node:util";
 import Table from "cli-table3";
 import { isCI, isStdoutTTY } from "./tty.js";
 
@@ -57,16 +58,61 @@ export interface TableSpec<T> {
   rows: (item: T) => Array<string | number>;
 }
 
+/** Narrowest column worth drawing: one character and cli-table3's two padding spaces. */
+const MIN_COLUMN = 3;
+
+/**
+ * Column widths that fit `available`, taking space only from the widest
+ * columns. Narrow ones (a name, a state) keep their full text.
+ */
+function shrinkColumns(natural: number[], available: number): number[] {
+  const widths = [...natural];
+  let excess = widths.reduce((sum, width) => sum + width, 0) - available;
+  while (excess > 0) {
+    const widest = Math.max(...widths);
+    if (widest <= MIN_COLUMN) break;
+    widths[widths.lastIndexOf(widest)] = widest - 1;
+    excess--;
+  }
+  return widths;
+}
+
+/**
+ * Print a table. On a terminal narrower than the table, the widest columns are
+ * cut with "…" so each row keeps its line instead of wrapping. Piped output is
+ * never cut: whatever reads it has no width to fit.
+ */
 export function printTable<T>(items: T[], spec: TableSpec<T>): void {
   if (items.length === 0) {
     process.stdout.write("(no results)\n");
     return;
   }
-  const table = new Table({ head: spec.head, style: { head: ["cyan"] } });
-  for (const item of items) {
-    table.push(spec.rows(item) as string[]);
+  const rows = items.map((item) => spec.rows(item) as string[]);
+  const render = (colWidths?: number[]): string => {
+    const table = new Table({
+      head: spec.head,
+      style: { head: ["cyan"] },
+      ...(colWidths ? { colWidths } : {}),
+    });
+    for (const row of rows) table.push(row);
+    return table.toString();
+  };
+
+  let text = render();
+  const columns = isStdoutTTY() ? process.stdout.columns : undefined;
+  if (columns) {
+    // Read the widths off the library's own top border, so measuring and
+    // drawing cannot disagree about colour codes or double-width characters.
+    const border = stripVTControlCharacters(text.slice(0, text.indexOf("\n")));
+    if (border.length > columns) {
+      const natural = border
+        .slice(1, -1)
+        .split("┬")
+        .map((segment) => segment.length);
+      text = render(shrinkColumns(natural, columns - natural.length - 1));
+    }
   }
-  process.stdout.write(`${table.toString()}\n`);
+  process.stdout.write(`${text}\n`);
 }
 
 export function printJson(value: unknown): void {
