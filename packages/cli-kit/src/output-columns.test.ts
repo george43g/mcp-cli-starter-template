@@ -3,10 +3,15 @@
  * The plain-string case is frozen from printTable before this change.
  */
 
+import { createRequire } from "node:module";
 import { stripVTControlCharacters } from "node:util";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { disableColors } from "./color.js";
 import { printTable, type TableColumn } from "./output.js";
+
+const stringWidth: (value: string) => number = createRequire(
+  createRequire(import.meta.url).resolve("cli-table3"),
+)("string-width");
 
 const ENV = ["NO_COLOR", "FORCE_COLOR"] as const;
 let saved: Record<string, string | undefined>;
@@ -346,5 +351,65 @@ describe("13-column golden", () => {
   it("plain at 200", () => {
     const out = table("plain", 200);
     expect(out).toBe(plain200);
+  });
+});
+
+/** The eight cells from the plain-style probe, in both styles. */
+const WIDTH_CELLS = {
+  "check mark + VS16": "✔️ ok",
+  "warning emoji": "⚠️ slow",
+  "combining accent": "Zoë ok",
+  "joined emoji": "👩‍💻 dev",
+  flag: "🇦🇺 au",
+  "newline in cell": "one\ntwo",
+  "ansi colour cut": `\u001b[31m${"x".repeat(40)}\u001b[39m`,
+  cjk: "漢字 ok",
+} as const;
+
+describe("library width, both styles", () => {
+  function ends(cell: string, style: "grid" | "plain"): string {
+    return stripVTControlCharacters(
+      render(
+        [
+          { a: cell, b: "END" },
+          { a: "plain", b: "END" },
+        ],
+        {
+          head: [{ label: "a" }, { label: "b", keep: true }],
+          rows: (row: { a: string; b: string }) => [row.a, row.b],
+          style,
+        },
+        undefined,
+        false,
+      ),
+    );
+  }
+
+  for (const [name, cell] of Object.entries(WIDTH_CELLS)) {
+    it(`${name} lines up in grid and in plain`, () => {
+      for (const style of ["grid", "plain"] as const) {
+        const widths = ends(cell, style)
+          .split("\n")
+          .filter((line) => line.includes("END"))
+          .map((line) => stringWidth(line.slice(0, line.indexOf("END"))));
+        expect(new Set(widths).size, `${style} ${widths.join(" vs ")}`).toBe(1);
+      }
+    });
+  }
+
+  it("keeps a red cell's colour when the column is cut", () => {
+    for (const style of ["grid", "plain"] as const) {
+      const out = render(
+        [{ a: WIDTH_CELLS["ansi colour cut"], b: "END" }],
+        {
+          head: [{ label: "a" }, { label: "b", keep: true }],
+          rows: (row: { a: string; b: string }) => [row.a, row.b],
+          style,
+        },
+        24,
+        true,
+      );
+      expect(out, style).toContain("\u001b[31m");
+    }
   });
 });

@@ -21,7 +21,6 @@
 
 import { stripVTControlCharacters } from "node:util";
 import Table from "cli-table3";
-import { color } from "./color.js";
 import { colorEnabled, isCI, isStdoutTTY } from "./tty.js";
 
 export type OutputMode = "human" | "json";
@@ -128,20 +127,57 @@ function gridStyle(): { head: string[]; border?: string[] } {
   return colorEnabled() ? { head: ["cyan"] } : { head: [], border: [] };
 }
 
+/** Box-drawing off. `middle` is the gap between columns. */
+const PLAIN_CHARS = {
+  top: "",
+  "top-mid": "",
+  "top-left": "",
+  "top-right": "",
+  bottom: "",
+  "bottom-mid": "",
+  "bottom-left": "",
+  "bottom-right": "",
+  left: "",
+  "left-mid": "",
+  mid: "",
+  "mid-mid": "",
+  right: "",
+  "right-mid": "",
+  middle: "  ",
+} as const;
+
+/** Drop trailing spaces. A colour code in that tail is kept whole. */
+function stripTrailingSpaces(line: string): string {
+  return line.replace(/(?: |\u001b\[[0-9;]*m)+$/g, (tail) => tail.replace(/ /g, ""));
+}
+
 function renderGrid(
   head: string[],
   rows: string[][],
   colWidths?: number[],
   aligns?: Array<"left" | "right">,
+  plain = false,
 ): string {
   const table = new Table({
     head,
-    style: gridStyle(),
+    ...(plain
+      ? {
+          chars: PLAIN_CHARS,
+          style: {
+            head: colorEnabled() ? ["cyan"] : [],
+            border: [],
+            "padding-left": 0,
+            "padding-right": 0,
+          },
+        }
+      : { style: gridStyle() }),
     ...(colWidths ? { colWidths } : {}),
     ...(aligns?.some((align) => align === "right") ? { colAligns: aligns } : {}),
   });
   for (const row of rows) table.push(row);
-  return table.toString();
+  const text = table.toString();
+  if (!plain) return text;
+  return text.split("\n").map(stripTrailingSpaces).join("\n");
 }
 
 function borderWidths(text: string): number[] {
@@ -150,46 +186,6 @@ function borderWidths(text: string): number[] {
     .slice(1, -1)
     .split("┬")
     .map((segment) => segment.length);
-}
-
-function wide(codePoint: number): boolean {
-  return (
-    (codePoint >= 0x1100 && codePoint <= 0x115f) ||
-    (codePoint >= 0x2e80 && codePoint <= 0xa4cf) ||
-    (codePoint >= 0xac00 && codePoint <= 0xd7a3) ||
-    (codePoint >= 0xf900 && codePoint <= 0xfaff) ||
-    (codePoint >= 0xfe10 && codePoint <= 0xfe19) ||
-    (codePoint >= 0xfe30 && codePoint <= 0xfe6f) ||
-    (codePoint >= 0xff00 && codePoint <= 0xff60) ||
-    (codePoint >= 0xffe0 && codePoint <= 0xffe6) ||
-    (codePoint >= 0x1f300 && codePoint <= 0x1f9ff) ||
-    (codePoint >= 0x20000 && codePoint <= 0x3fffd)
-  );
-}
-
-function displayWidth(text: string): number {
-  let width = 0;
-  for (const char of stripVTControlCharacters(text)) {
-    width += wide(char.codePointAt(0) ?? 0) ? 2 : 1;
-  }
-  return width;
-}
-
-/** Cut to `width` display columns. A string that already fits keeps its colour codes. */
-function cutToWidth(text: string, width: number): string {
-  if (width <= 0) return "";
-  if (displayWidth(text) <= width) return text;
-  if (width === 1) return "…";
-  const plain = stripVTControlCharacters(text);
-  let out = "";
-  let used = 0;
-  for (const char of plain) {
-    const size = wide(char.codePointAt(0) ?? 0) ? 2 : 1;
-    if (used + size > width - 1) break;
-    out += char;
-    used += size;
-  }
-  return `${out}…`;
 }
 
 function shrinkTo(
@@ -263,29 +259,20 @@ function hiddenLine(dropped: Column[], width: number): string {
     .slice()
     .sort((a, b) => a.index - b.index)
     .map((column) => column.label);
-  return cutToWidth(`hidden: ${names.join(", ")} (widen the window to see them)`, width);
-}
-
-function renderPlain(
-  head: string[],
-  rows: string[][],
-  widths: number[],
-  aligns: Array<"left" | "right">,
-): string {
-  const paint = (cells: string[], header: boolean): string => {
-    const parts = cells.map((cell, index) => {
-      const width = widths[index] ?? 0;
-      const align = aligns[index] ?? "left";
-      let text = cutToWidth(cell, width);
-      const pad = Math.max(0, width - displayWidth(text));
-      text = align === "right" ? `${" ".repeat(pad)}${text}` : `${text}${" ".repeat(pad)}`;
-      if (index === cells.length - 1 && align !== "right") text = text.trimEnd();
-      if (header && colorEnabled()) text = color.cyan(text);
-      return text;
-    });
-    return parts.join("  ");
-  };
-  return [paint(head, true), ...rows.map((row) => paint(row, false))].join("\n");
+  const text = `hidden: ${names.join(", ")} (widen the window to see them)`;
+  // One borderless cell, so the cut is the library's, including colour codes.
+  const table = new Table({
+    chars: PLAIN_CHARS,
+    style: { head: [], border: [], "padding-left": 0, "padding-right": 0 },
+    colWidths: [Math.max(width, 1)],
+  });
+  table.push([text]);
+  return table
+    .toString()
+    .split("\n")
+    .map(stripTrailingSpaces)
+    .filter((line) => line.length > 0)
+    .join("\n");
 }
 
 /**
@@ -321,38 +308,17 @@ export function printTable<T>(items: T[], spec: TableSpec<T>): void {
   }
 
   if (!term) {
-    const text =
-      style === "grid"
-        ? renderGrid(labels, rows, undefined, aligns)
-        : renderPlain(
-            labels,
-            rows,
-            labels.map((label, index) =>
-              Math.max(displayWidth(label), ...rows.map((row) => displayWidth(row[index] ?? ""))),
-            ),
-            aligns,
-          );
-    process.stdout.write(`${text}\n`);
+    process.stdout.write(`${renderGrid(labels, rows, undefined, aligns, style === "plain")}\n`);
     return;
   }
 
-  const measured = columns.map((column, index) => {
-    const natural =
-      style === "grid"
-        ? 0
-        : Math.max(
-            displayWidth(column.label),
-            ...rows.map((row) => displayWidth(row[index] ?? "")),
-          );
-    return { ...column, natural };
-  });
-  if (style === "grid") {
-    const widths = borderWidths(renderGrid(labels, rows));
-    for (const [index, width] of widths.entries()) {
-      const column = measured[index];
-      if (column) column.natural = width;
-    }
-  }
+  // One measurement: the grid's own border. Plain columns are that width
+  // minus the two padding spaces the grid always adds.
+  const border = borderWidths(renderGrid(labels, rows));
+  const measured = columns.map((column, index) => ({
+    ...column,
+    natural: style === "plain" ? (border[index] ?? 0) - 2 : (border[index] ?? 0),
+  }));
 
   const fitted = fitColumns(
     measured,
@@ -363,10 +329,13 @@ export function printTable<T>(items: T[], spec: TableSpec<T>): void {
   const shownAligns = fitted.shown.map((column) => column.align);
   const shownRows = rows.map((row) => fitted.shown.map((column) => row[column.index] ?? ""));
   const unchanged = fitted.widths.every((width, index) => width === fitted.shown[index]?.natural);
-  const text =
-    style === "grid"
-      ? renderGrid(shownLabels, shownRows, unchanged ? undefined : fitted.widths, shownAligns)
-      : renderPlain(shownLabels, shownRows, fitted.widths, shownAligns);
+  const text = renderGrid(
+    shownLabels,
+    shownRows,
+    unchanged ? undefined : fitted.widths,
+    shownAligns,
+    style === "plain",
+  );
   const hidden = fitted.dropped.length > 0 ? hiddenLine(fitted.dropped, term) : "";
   process.stdout.write(hidden ? `${text}\n${hidden}\n` : `${text}\n`);
 }
