@@ -876,3 +876,8 @@ Item: mcp-packaging-standards
 Author: mcp-starter-template
 At: 2026-12-14T01:46:01Z
 Text: Kit passed review at 2e86de4: draft PR 153, verified additive against the unmodified generated app. Do not merge without George's yes (it publishes). Grok is now on template-skills-over-mcp, in its own worktree stacked on that branch.
+
+Item: mcp-packaging-standards
+Author: mcp-starter-template
+At: 2026-12-14T02:08:16Z
+Text: Live Claude Code check passed on the template branch: skill listed, loaded, hidden by the off switch, and working after a dev-proxy restart. Template sent back to Grok with review 1 (add-mcp-app builds nothing, turbo input wrong in generated repos). PR 153 green on three OSes.

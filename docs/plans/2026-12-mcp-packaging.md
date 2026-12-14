@@ -181,6 +181,12 @@ Opt-in plugin files with their CI check, the Claude Desktop bundle repair (DEFER
 
 A manifest that only validates does not count as working. Results are added here as they are measured.
 
+### Results
+
+- 2026-12-14, checks 2 and 4 (kit, PR 153): old and new SDK clients pass over stdio and HTTP. The unmodified generated app passes typecheck, 83 tests, build and 15/15 stress on the packed kit.
+- 2026-12-14, check 5 (template branch, Claude Code 2.1.346, interactive): `/mcp` shows protocol 2026-07-28 and "1 skill"; `/skills` lists `skilldemo:example-repo`; the skill loads and a tool answers. `MCP_DISABLE_SKILLS=1` hides it. After a dev-proxy restart (server pid 96281 became 7463) the same session kept using both.
+- 2026-12-14, check 6: loading SDK v2 up front added about 33 ms to every CLI start, so the kit now loads it when a server starts.
+
 ## Recovery
 
 - Claude Code does not show the skill in check 5: stop before publishing and bring George what was seen.

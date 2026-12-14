@@ -2742,7 +2742,7 @@ George approved the build plan on 2026-12-14. It is in `docs/plans/2026-12-mcp-p
 
 ### Now
 
-- 2026-12-14T01:46Z Kit reviewed, draft PR 153 (2e86de4); merging it publishes, so it needs George's yes. Grok is on template-skills-over-mcp (brief in .fleet-local/shadow/). Next: check PR 153's CI, review the template diff, run the live Claude Code check.
+- 2026-12-14T02:08Z Kit PR 153 green; live Claude Code check PASSED. Grok is fixing template review 1 (.fleet-local/shadow/template-skills-over-mcp/REVIEW-1.md). Next: re-verify it, open its PR, then ask George for the publish yes (merge PR 153).
 
 ### Constraints
 - George, 2026-12-14: "yes go ahead, either drive a subagent or a shadow or implementer session, I'll open a grok in this window".
