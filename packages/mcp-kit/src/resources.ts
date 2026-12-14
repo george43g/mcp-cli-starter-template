@@ -24,20 +24,48 @@
 import { perf } from "@george43g/robustness";
 import { wrapToolError } from "./prompt-injection.js";
 
+/**
+ * A picture for a server or a resource. Apps that draw a logo load `https:`
+ * and `data:` sources.
+ */
+export interface Icon {
+  src: string;
+  mimeType?: string;
+  sizes?: string[];
+  /** `light` or `dark`. Omit when the picture works on either. */
+  theme?: "light" | "dark";
+}
+
+/** Extra context a client may use when drawing a resource. */
+export interface ResourceAnnotations {
+  audience?: Array<"user" | "assistant">;
+  /** 0 to 1. Higher is more important. */
+  priority?: number;
+  /** ISO-8601 datetime with a timezone offset. */
+  lastModified?: string;
+}
+
 /** A directly-addressable resource (URI is the full address). */
 export interface ResourceListEntry {
   uri: string;
   name: string;
+  title?: string;
   description?: string;
   mimeType?: string;
+  icons?: Icon[];
+  size?: number;
+  annotations?: ResourceAnnotations;
 }
 
 /** A URI template (e.g. "logs://recent/{n}") clients fill in to read. */
 export interface ResourceTemplate {
   uriTemplate: string;
   name: string;
+  title?: string;
   description?: string;
   mimeType?: string;
+  icons?: Icon[];
+  annotations?: ResourceAnnotations;
 }
 
 /** Returned by the read callback when the URI is resolved. */

@@ -19,6 +19,52 @@ describe("buildResourcesHandler", () => {
     expect(result.resources[0]).toMatchObject({ uri: "health://", name: "Health" });
   });
 
+  it("passes title, icons, size and annotations through on the hand-wired path", async () => {
+    const icon = { src: "https://example.com/logo.png", mimeType: "image/png" };
+    const annotations = {
+      audience: ["user" as const],
+      priority: 0.4,
+      lastModified: "2026-12-15T06:00:00+11:00",
+    };
+    const handler = buildResourcesHandler({
+      provider: {
+        list: () => [
+          {
+            uri: "health://status",
+            name: "status",
+            title: "Health",
+            description: "Status",
+            mimeType: "text/plain",
+            size: 4,
+            icons: [icon],
+            annotations,
+          },
+        ],
+        listTemplates: () => [
+          {
+            uriTemplate: "item://{id}",
+            name: "item",
+            title: "From the template",
+            description: "A live item",
+            mimeType: "text/plain",
+            icons: [icon],
+            annotations,
+          },
+        ],
+        read: async (uri) => ({ uri, mimeType: "text/plain", text: "" }),
+      },
+    });
+    expect((await handler.onList()).resources[0]).toMatchObject({
+      title: "Health",
+      size: 4,
+      icons: [icon],
+      annotations,
+    });
+    const template = (await handler.onListTemplates()).resourceTemplates[0];
+    expect(template).toMatchObject({ title: "From the template", icons: [icon], annotations });
+    expect(template).not.toHaveProperty("size");
+  });
+
   it("onListTemplates returns provider's templates (empty by default)", async () => {
     const handler = buildResourcesHandler({
       provider: {

@@ -19,7 +19,9 @@ import type { SkillCatalog } from "@modelcontextprotocol/server/ext/skills";
 import type { Dispatch } from "./dispatch.js";
 import {
   buildResourcesHandler,
+  type Icon,
   type ResourceTemplate as KitTemplate,
+  type ResourceAnnotations,
   type ResourcesProvider,
 } from "./resources.js";
 import type { ToolFilterContext, ToolRegistry } from "./tool-registry.js";
@@ -27,6 +29,11 @@ import type { ToolFilterContext, ToolRegistry } from "./tool-registry.js";
 export interface CreateMcpServerOptions {
   name: string;
   version: string;
+  /** Human-readable name. `name` stays the programmatic id. */
+  title?: string | undefined;
+  description?: string | undefined;
+  websiteUrl?: string | undefined;
+  icons?: Icon[] | undefined;
   instructions?: string | undefined;
   registry: ToolRegistry;
   dispatch: Dispatch;
@@ -38,7 +45,14 @@ export interface CreateMcpServerOptions {
 export async function createMcpServer(opts: CreateMcpServerOptions): Promise<McpServer> {
   const { McpServer, ResourceTemplate } = await import("@modelcontextprotocol/server");
   const mcp = new McpServer(
-    { name: opts.name, version: opts.version },
+    {
+      name: opts.name,
+      version: opts.version,
+      ...(opts.title !== undefined ? { title: opts.title } : {}),
+      ...(opts.description !== undefined ? { description: opts.description } : {}),
+      ...(opts.websiteUrl !== undefined ? { websiteUrl: opts.websiteUrl } : {}),
+      ...(opts.icons !== undefined ? { icons: opts.icons } : {}),
+    },
     {
       capabilities: { tools: {} },
       ...(opts.instructions !== undefined ? { instructions: opts.instructions } : {}),
@@ -129,8 +143,9 @@ async function registerResources(
             .map((entry) => ({
               uri: entry.uri,
               name: entry.name,
-              ...(entry.description !== undefined ? { description: entry.description } : {}),
-              ...(entry.mimeType !== undefined ? { mimeType: entry.mimeType } : {}),
+              // Omit a field the entry does not set, so the SDK keeps the
+              // template's value. A set field overwrites it.
+              ...resourceMeta(entry),
             }));
           return { resources };
         },
@@ -184,12 +199,27 @@ function asReadResult(result: {
   };
 }
 
-function resourceMeta(entry: { description?: string; mimeType?: string }): {
+function resourceMeta(entry: {
   description?: string;
   mimeType?: string;
+  title?: string;
+  icons?: Icon[];
+  annotations?: ResourceAnnotations;
+  size?: number;
+}): {
+  description?: string;
+  mimeType?: string;
+  title?: string;
+  icons?: Icon[];
+  annotations?: ResourceAnnotations;
+  size?: number;
 } {
   return {
     ...(entry.description !== undefined ? { description: entry.description } : {}),
     ...(entry.mimeType !== undefined ? { mimeType: entry.mimeType } : {}),
+    ...(entry.title !== undefined ? { title: entry.title } : {}),
+    ...(entry.icons !== undefined ? { icons: entry.icons } : {}),
+    ...(entry.annotations !== undefined ? { annotations: entry.annotations } : {}),
+    ...(entry.size !== undefined ? { size: entry.size } : {}),
   };
 }

@@ -9,7 +9,12 @@ import {
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { buildDispatcher } from "./dispatch.js";
-import { assertMcpConformance, McpConformanceError, validateStructured } from "./testing.js";
+import {
+  assertMcpConformance,
+  listingGaps,
+  McpConformanceError,
+  validateStructured,
+} from "./testing.js";
 import { makeRegistry, type ToolDefinition } from "./tool-registry.js";
 
 const greet: ToolDefinition = {
@@ -181,5 +186,118 @@ describe("validateStructured", () => {
 
     await client.close();
     await server.close();
+  });
+});
+
+describe("listingGaps", () => {
+  const complete = {
+    server: {
+      title: "Example",
+      description: "Health and logs.",
+      websiteUrl: "https://example.com",
+      icons: [{ src: "https://example.com/logo.png" }, { src: "data:image/png,xx" }],
+    },
+    tools: [
+      {
+        name: "echo",
+        annotations: { title: "Echo", readOnlyHint: true, destructiveHint: false },
+      },
+    ],
+    resources: [
+      {
+        uri: "health://status",
+        title: "Health",
+        description: "Whether the process is up.",
+        mimeType: "application/json",
+      },
+    ],
+  };
+
+  it("returns nothing for a complete listing", () => {
+    expect(listingGaps(complete)).toEqual([]);
+  });
+
+  it("names each missing field and a bad icon, and never throws", () => {
+    expect(listingGaps({})).toEqual([
+      "server: no title",
+      "server: no description",
+      "server: no website",
+      "server: no icon",
+    ]);
+    expect(listingGaps(null)).toEqual(["listingGaps: expected an object"]);
+    expect(listingGaps({ tools: "nope" } as never)).toContain("tools: expected a list");
+    expect(
+      listingGaps({
+        server: { icons: [{ src: "http://example.com/a.png" }, { src: "" }] },
+        tools: [{ name: "echo", icons: [{ src: "/logo.png" }] }],
+        resources: [{ uri: "health://status", icons: [{ src: "file:///a.png" }] }],
+      }),
+    ).toEqual([
+      "server: no title",
+      "server: no description",
+      "server: no website",
+      "server: no icon",
+      "server icon http://example.com/a.png: src must be https: or data:",
+      "server icon (empty): src must be https: or data:",
+      "tool echo: no title",
+      "tool echo: no read-only hint",
+      "tool echo: no destructive hint",
+      "tool echo icon /logo.png: src must be https: or data:",
+      "resource health://status: no title",
+      "resource health://status: no description",
+      "resource health://status: no MIME type",
+      "resource health://status icon file:///a.png: src must be https: or data:",
+    ]);
+  });
+
+  it("names a resource by its template or its name, and refuses a non-list", () => {
+    expect(listingGaps()).toEqual(["listingGaps: expected an object"]);
+    expect(
+      listingGaps({
+        server: { icons: "nope" as never },
+        tools: [{ icons: "nope" as never }],
+        resources: "nope" as never,
+      }),
+    ).toEqual([
+      "server: no title",
+      "server: no description",
+      "server: no website",
+      "server: icons must be a list",
+      "tool (unnamed tool): no title",
+      "tool (unnamed tool): no read-only hint",
+      "tool (unnamed tool): no destructive hint",
+      "tool (unnamed tool): icons must be a list",
+      "resources: expected a list",
+    ]);
+    expect(
+      listingGaps({
+        resources: [{ uriTemplate: "item://{id}" }, { name: "notes" }, {}],
+      }).filter((line) => line.startsWith("resource")),
+    ).toEqual([
+      "resource item://{id}: no title",
+      "resource item://{id}: no description",
+      "resource item://{id}: no MIME type",
+      "resource notes: no title",
+      "resource notes: no description",
+      "resource notes: no MIME type",
+      "resource (unnamed resource): no title",
+      "resource (unnamed resource): no description",
+      "resource (unnamed resource): no MIME type",
+    ]);
+  });
+
+  it("accepts a top-level tool title and a false destructive hint", () => {
+    expect(
+      listingGaps({
+        ...complete,
+        tools: [
+          {
+            name: "echo",
+            title: "Echo",
+            annotations: { readOnlyHint: false, destructiveHint: false },
+          },
+        ],
+      }),
+    ).toEqual([]);
   });
 });
