@@ -473,7 +473,7 @@ The compatible refresh already on upstream includes Biome 2.5.5, tsx 4.23.1,
 Ink 7.1.1, React 19.2.8, napi CLI 3.7.4, MCP SDK 1.29, and a Rust
 lock refresh. Security overrides currently pin:
 
-- `@hono/node-server` to `2.0.11`
+- `@hono/node-server` to `2.1.11`
 - `fast-uri` to `3.1.4`
 - `postcss` to `8.5.18` in the local commit
 

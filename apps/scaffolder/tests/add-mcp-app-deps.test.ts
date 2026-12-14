@@ -306,7 +306,7 @@ describe("add-mcp-app workspace-dependency preflight", () => {
     await writeFile(join(cwd, "pnpm-workspace.yaml"), "packages: [\n");
     const list = pnpmWorkspaceLister(makeShell({ cwd, dryRun: false }));
     await expect(list(cwd)).rejects.toThrow(
-      /Could not list the workspace packages .* exited 1\): [\s\S]*unexpected end of the stream/,
+      /Could not list the workspace packages .* exited 1\): [\s\S]*(unexpected end of the stream|Failed to parse pnpm-workspace\.yaml)/,
     );
   }, 60_000);
 });

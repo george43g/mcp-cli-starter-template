@@ -41,7 +41,7 @@ fails CI when canonical and `lib/` diverge.
 ## Stack
 
 Node.js ≥24, ESM only, pnpm 10.29.3 (Turborepo), Vite library mode, Biome 2.x,
-Vitest, `@modelcontextprotocol/sdk` ^1.29, `commander` ^14, `ink` ^7 + `react` ^19,
+Vitest, `@modelcontextprotocol/sdk` ^1.29 (old transport and tests) and `@modelcontextprotocol/server` (factory path), `commander` ^14, `ink` ^7 + `react` ^19,
 Zod ^4, optional `napi-rs` v3, `usage` (jdx/usage-cli) for CLI spec/completions/manpage.
 
 ## Workspace topology
@@ -89,7 +89,7 @@ Why each check exists: [`docs/CHECKS.md`](docs/CHECKS.md).
 | `pnpm check:test-projects` | Test tsconfig projects are wired into the solution |
 | `pnpm check:deps-stale` | Registry freshness of first-party deps. **Not in `verify`** (network); weekly workflow. Exit 2 = unreachable, not a pass |
 | `pnpm verify` | Everything above except `check:deps-stale` (the CI shape) |
-| `pnpm stress` | 15-assertion MCP stress harness against `apps/example-repo-mcp/` |
+| `pnpm stress` | 18-assertion MCP stress harness against `apps/example-repo-mcp/` |
 | `pnpm regen:example` | Rebuild the tracked `example/` from the scaffolder |
 
 Scaffolder-only commands are in [`apps/scaffolder/AGENTS.md`](apps/scaffolder/AGENTS.md).

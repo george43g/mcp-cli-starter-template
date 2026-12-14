@@ -61,7 +61,8 @@ const TURBO_JSON = `{
         "tsconfig.json",
         "package.json",
         "Cargo.toml",
-        "build.rs"
+        "build.rs",
+        "$TURBO_ROOT$/skills/example-repo/**"
       ]
     },
     "typecheck": {

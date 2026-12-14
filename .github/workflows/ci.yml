@@ -220,13 +220,13 @@ jobs:
           # catches a different class of "scaffolder unit tests pass but
           # output is broken" regression.
           pnpm verify
-          # Stress: 15 lifecycle assertions (handshake, health, parallel,
+          # Stress: 18 lifecycle assertions (handshake, health, parallel,
           # timeout, SIGTERM, RSS watchdog, HTTP roundtrip). Skipped if
           # --no-rust-accel removed the http transport; we kept HTTP in
           # this run so all 15 must pass.
           node scripts/for-each-mcp-app.mjs stress
 
-      - name: Stress harness (15 assertions including HTTP)
+      - name: Stress harness (18 assertions including HTTP)
         run: node scripts/for-each-mcp-app.mjs stress
 
       - name: Example/ output stays in sync with scaffolder

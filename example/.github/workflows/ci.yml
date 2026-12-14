@@ -135,7 +135,7 @@ jobs:
         run: node scripts/for-each-mcp-app.mjs exec npm pack --dry-run
 
       # Platform surface: spawns the server, signals it, asserts on exit.
-      - name: Stress harness (15 assertions including HTTP)
+      - name: Stress harness (18 assertions including HTTP)
         run: node scripts/for-each-mcp-app.mjs stress
 
       - name: Upload stress report
