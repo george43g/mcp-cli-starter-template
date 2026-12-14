@@ -1,2041 +1,15 @@
-# itemlog-events: the append-only event log beside itemlog.rec. Folding it# reproduces every Item there (`itemlog check`). Write only through `itemlog`.
-
-%rec: Event
-%doc: 
-+ One line of the append-only log. Folding a repo's events in At order
-+ (file order breaks ties) reproduces its Items: the first event for an Item
-+ creates it with Slug = Item; an event sets Field to its Value; an event
-+ with no Value clears Field. For a repeatable field (DependsOn, By, Link)
-+ the event's Value lines are the field's whole new list. The fold is
-+ last-writer-wins per field.
-%mandatory: Item At Agent Field
-%allowed: Item At Agent Field Value
-%unique: Item At Agent Field
-%typedef: Slug_t regexp /^[a-z0-9]+(-[a-z0-9]+)*$/
-%typedef: Agent_t regexp #^[A-Za-z0-9][A-Za-z0-9._-]{0,63}(/[A-Za-z0-9._-]+)?$#
-%typedef: Stamp_t regexp /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/
-%type: Item Slug_t
-%type: Agent Agent_t
-%type: At Stamp_t
-%type: Field enum Type Status Owner Title Definition Created Updated Repo MovedTo BlockedOn Asks AskId Answer AnsweredBy Trigger DependsOn Parent Plan Priority Due Progress ProgressAt By Model Evidence Source Link Started Paused Ended
-
-Item: mcp-kit-3-1
-At: 2026-10-15T04:42:59Z
-Agent: mcp-starter-template
-Field: Type
-Value: task
-
-Item: mcp-kit-3-1
-At: 2026-10-15T04:42:59Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: mcp-kit-3-1
-At: 2026-10-15T04:42:59Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: mcp-kit-3-1
-At: 2026-10-15T04:42:59Z
-Agent: mcp-starter-template
-Field: Title
-Value: mcp-kit 3.1: filter deny reason + opt-in strictArgs + registry-boundary covers mcp-kit
-
-Item: mcp-kit-3-1
-At: 2026-10-15T04:42:59Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-10-15T04:42:59Z
-
-Item: mcp-kit-3-1
-At: 2026-10-15T04:42:59Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T04:42:59Z
-
-Item: mcp-kit-3-1
-At: 2026-10-15T04:42:59Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: mcp-kit-3-1
-At: 2026-10-15T04:43:00Z
-Agent: mcp-starter-template
-Field: Status
-Value: started
-
-Item: mcp-kit-3-1
-At: 2026-10-15T04:43:00Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T04:43:00Z
-
-Item: mcp-kit-3-1
-At: 2026-10-15T04:43:00Z
-Agent: mcp-starter-template
-Field: Started
-Value: 2026-10-15T04:43:00Z
-
-Item: mcp-kit-strict-args-default
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: Type
-Value: question
-
-Item: mcp-kit-strict-args-default
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: mcp-kit-strict-args-default
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: mcp-kit-strict-args-default
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: Title
-Value: Should unknown-argument rejection be the kit default?
-
-Item: mcp-kit-strict-args-default
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: Definition
-Value: eqstack relayed card 7 'Reject unknown tool arguments: Adopt now (kit-wide)'; default-on is a semver major for every kit consumer.
-
-Item: mcp-kit-strict-args-default
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-10-15T04:43:09Z
-
-Item: mcp-kit-strict-args-default
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T04:43:09Z
-
-Item: mcp-kit-strict-args-default
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: mcp-kit-strict-args-default
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: BlockedOn
-Value: george
-
-Item: mcp-kit-strict-args-default
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: Asks
-Value: Pick opt-in in 3.1 or default-on (4.0)
-
-Item: mcp-kit-strict-args-default
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: Status
-Value: done
-
-Item: mcp-kit-strict-args-default
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: Answer
-Value: Opt-in in 3.1 (Recommended)
-
-Item: mcp-kit-strict-args-default
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: AnsweredBy
-Value: george
-
-Item: mcp-kit-strict-args-default
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: Evidence
-Value: answered by george
-
-Item: mcp-kit-strict-args-default
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: Ended
-Value: 2026-10-15T04:43:09Z
-
-Item: mcp-kit-3-premise
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: Type
-Value: question
-
-Item: mcp-kit-3-premise
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: mcp-kit-3-premise
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: mcp-kit-3-premise
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: Title
-Value: Does Claude Code actually reject draft-07 tool schemas?
-
-Item: mcp-kit-3-premise
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: Definition
-Value: browser-tab-mcp ran draft-07 servers fine on CC 2.1.300 -p; the 3.0 premise came from eqstack and was never reproduced here. Decides whether consumers must migrate or can just strip the $schema label.
-
-Item: mcp-kit-3-premise
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-10-15T04:43:09Z
-
-Item: mcp-kit-3-premise
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T04:43:09Z
-
-Item: mcp-kit-3-premise
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: mcp-kit-3-premise
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: BlockedOn
-Value: eqstack
-
-Item: mcp-kit-3-premise
-At: 2026-10-15T04:43:09Z
-Agent: mcp-starter-template
-Field: Asks
-Value: Paste the verbatim client error, CC version and surface, and a failing schema
-
-Item: template-strict-args-on
-At: 2026-10-15T04:43:10Z
-Agent: mcp-starter-template
-Field: Type
-Value: task
-
-Item: template-strict-args-on
-At: 2026-10-15T04:43:10Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: template-strict-args-on
-At: 2026-10-15T04:43:10Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: template-strict-args-on
-At: 2026-10-15T04:43:10Z
-Agent: mcp-starter-template
-Field: Title
-Value: Template app turns strictArgs on (after 3.1 publishes)
-
-Item: template-strict-args-on
-At: 2026-10-15T04:43:10Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-10-15T04:43:10Z
-
-Item: template-strict-args-on
-At: 2026-10-15T04:43:10Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T04:43:10Z
-
-Item: template-strict-args-on
-At: 2026-10-15T04:43:10Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: template-strict-args-on
-At: 2026-10-15T04:43:11Z
-Agent: mcp-starter-template
-Field: Status
-Value: circle-back
-
-Item: template-strict-args-on
-At: 2026-10-15T04:43:11Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T04:43:11Z
-
-Item: template-strict-args-on
-At: 2026-10-15T04:43:11Z
-Agent: mcp-starter-template
-Field: Trigger
-Value: done(mcp-kit-3-1)
-
-Item: mcp-kit-3-acks
-At: 2026-10-15T04:43:11Z
-Agent: mcp-starter-template
-Field: Type
-Value: task
-
-Item: mcp-kit-3-acks
-At: 2026-10-15T04:43:11Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: mcp-kit-3-acks
-At: 2026-10-15T04:43:11Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: mcp-kit-3-acks
-At: 2026-10-15T04:43:11Z
-Agent: mcp-starter-template
-Field: Title
-Value: Kit consumers adopt 3.0 or strip $schema: recall done; up-bank, browser-tab, tmux-control pending; eqstack paused by George
-
-Item: mcp-kit-3-acks
-At: 2026-10-15T04:43:11Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-10-15T04:43:11Z
-
-Item: mcp-kit-3-acks
-At: 2026-10-15T04:43:11Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T04:43:11Z
-
-Item: mcp-kit-3-acks
-At: 2026-10-15T04:43:11Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: tui-kit-060-acks
-At: 2026-10-15T04:43:11Z
-Agent: mcp-starter-template
-Field: Type
-Value: task
-
-Item: tui-kit-060-acks
-At: 2026-10-15T04:43:11Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: tui-kit-060-acks
-At: 2026-10-15T04:43:11Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: tui-kit-060-acks
-At: 2026-10-15T04:43:11Z
-Agent: mcp-starter-template
-Field: Title
-Value: useVimKeys consumers move to tui-kit ^0.6.0: browser-tab, tmux-control done; recall, mcpsync, up-bank pending; eqstack committed
-
-Item: tui-kit-060-acks
-At: 2026-10-15T04:43:11Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-10-15T04:43:11Z
-
-Item: tui-kit-060-acks
-At: 2026-10-15T04:43:11Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T04:43:11Z
-
-Item: tui-kit-060-acks
-At: 2026-10-15T04:43:11Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: template-agent-tooling
-At: 2026-10-15T04:43:12Z
-Agent: mcp-starter-template
-Field: Type
-Value: task
-
-Item: template-agent-tooling
-At: 2026-10-15T04:43:12Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: template-agent-tooling
-At: 2026-10-15T04:43:12Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: template-agent-tooling
-At: 2026-10-15T04:43:12Z
-Agent: mcp-starter-template
-Field: Title
-Value: Stamp the Biome hook and LSP plugin into generated repos
-
-Item: template-agent-tooling
-At: 2026-10-15T04:43:12Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-10-15T04:43:12Z
-
-Item: template-agent-tooling
-At: 2026-10-15T04:43:12Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T04:43:12Z
-
-Item: template-agent-tooling
-At: 2026-10-15T04:43:12Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: template-agent-tooling
-At: 2026-10-15T04:43:12Z
-Agent: mcp-starter-template
-Field: Status
-Value: later
-
-Item: transcript-sweep
-At: 2026-10-15T04:43:12Z
-Agent: mcp-starter-template
-Field: Type
-Value: task
-
-Item: transcript-sweep
-At: 2026-10-15T04:43:12Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: transcript-sweep
-At: 2026-10-15T04:43:12Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: transcript-sweep
-At: 2026-10-15T04:43:12Z
-Agent: mcp-starter-template
-Field: Title
-Value: Sweep my own transcripts a week back for lost items (executive, 2026-10-15)
-
-Item: transcript-sweep
-At: 2026-10-15T04:43:12Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-10-15T04:43:12Z
-
-Item: transcript-sweep
-At: 2026-10-15T04:43:12Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T04:43:12Z
-
-Item: transcript-sweep
-At: 2026-10-15T04:43:12Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: mcp-kit-3-premise
-At: 2026-10-15T04:51:55Z
-Agent: mcp-starter-template
-Field: Status
-Value: done
-
-Item: mcp-kit-3-premise
-At: 2026-10-15T04:51:55Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T04:51:55Z
-
-Item: mcp-kit-3-premise
-At: 2026-10-15T04:51:55Z
-Agent: mcp-starter-template
-Field: Answer
-Value: eqstack, 2026-10-15 15:48 (bus xiGNE4FHl3B0): the error is real, verbatim from George's paste 2026-10-07 09:54Z:
-+ "Error: Tool 'resolve_conversation' has an invalid outputSchema: JSON Schema declares an unsupported dialect ("$schema": "http://json-schema.org/draft-07/schema#"). The default validator supports JSON Schema 2020-12 only; pass a pre-configured Ajv instance to AjvJs"
-+ Server imsg-mcp 1.25.5 (before the #184 strip). Surface and version unknown; the string ships in CC 2.1.300 and Claude Desktop 2.37337.1, Desktop is the likely surface. Does NOT reproduce with claude -p on 2.1.300 (draft-07 input+output schemas with structuredContent passed). PICK: strip $schema now, kit 3 on each consumer's own schedule; an Ajv2020 strict compile (kit 3 /testing) is the guard.
-
-Item: mcp-kit-3-premise
-At: 2026-10-15T04:51:55Z
-Agent: mcp-starter-template
-Field: AnsweredBy
-Value: eqstack
-
-Item: mcp-kit-3-premise
-At: 2026-10-15T04:51:55Z
-Agent: mcp-starter-template
-Field: Evidence
-Value: answered by eqstack
-
-Item: mcp-kit-3-premise
-At: 2026-10-15T04:51:55Z
-Agent: mcp-starter-template
-Field: Ended
-Value: 2026-10-15T04:51:55Z
-
-Item: mcp-kit-3-1
-At: 2026-10-15T05:09:44Z
-Agent: mcp-starter-template
-Field: Status
-Value: done
-
-Item: mcp-kit-3-1
-At: 2026-10-15T05:09:44Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T05:09:44Z
-
-Item: mcp-kit-3-1
-At: 2026-10-15T05:09:44Z
-Agent: mcp-starter-template
-Field: Evidence
-Value: #141 merged 20c35ee; release 599f3bb; npm view @george43g/mcp-kit@3.1.0 version -> 3.1.0
-
-Item: mcp-kit-3-1
-At: 2026-10-15T05:09:44Z
-Agent: mcp-starter-template
-Field: Ended
-Value: 2026-10-15T05:09:44Z
-
-Item: template-strict-args-on
-At: 2026-10-15T05:09:44Z
-Agent: mcp-starter-template
-Field: Status
-Value: started
-
-Item: template-strict-args-on
-At: 2026-10-15T05:09:44Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T05:09:44Z
-
-Item: template-strict-args-on
-At: 2026-10-15T05:09:44Z
-Agent: mcp-starter-template
-Field: Started
-Value: 2026-10-15T05:09:44Z
-
-Item: template-strict-args-on
-At: 2026-10-15T05:20:26Z
-Agent: mcp-starter-template
-Field: Status
-Value: done
-
-Item: template-strict-args-on
-At: 2026-10-15T05:20:26Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T05:20:26Z
-
-Item: template-strict-args-on
-At: 2026-10-15T05:20:26Z
-Agent: mcp-starter-template
-Field: Evidence
-Value: #142 merged 002f0e7; test fails with strictArgs off (inversion)
-
-Item: template-strict-args-on
-At: 2026-10-15T05:20:26Z
-Agent: mcp-starter-template
-Field: Ended
-Value: 2026-10-15T05:20:26Z
-
-Item: mcp-kit-3-acks
-At: 2026-10-15T05:37:15Z
-Agent: mcp-starter-template
-Field: Title
-Value: Kit consumers adopt 3.0 or strip $schema: recall migrated (26658f1); browser-tab + tmux-control stripped (#219 a94c8b0); up-bank pending; eqstack paused by George
-
-Item: mcp-kit-3-acks
-At: 2026-10-15T05:37:15Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T05:37:15Z
-
-Item: worktree-sweep
-At: 2026-10-15T16:28:35Z
-Agent: mcp-starter-template
-Field: Type
-Value: task
-
-Item: worktree-sweep
-At: 2026-10-15T16:28:35Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: worktree-sweep
-At: 2026-10-15T16:28:35Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: worktree-sweep
-At: 2026-10-15T16:28:35Z
-Agent: mcp-starter-template
-Field: Title
-Value: Sweep leftover worktrees and branches: delete merged, save unmerged (George, george-broadcast 2026-10-16)
-
-Item: worktree-sweep
-At: 2026-10-15T16:28:35Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-10-15T16:28:35Z
-
-Item: worktree-sweep
-At: 2026-10-15T16:28:35Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T16:28:35Z
-
-Item: worktree-sweep
-At: 2026-10-15T16:28:35Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: worktree-sweep
-At: 2026-10-15T16:28:35Z
-Agent: mcp-starter-template
-Field: Status
-Value: started
-
-Item: worktree-sweep
-At: 2026-10-15T16:28:35Z
-Agent: mcp-starter-template
-Field: Started
-Value: 2026-10-15T16:28:35Z
-
-Item: worktree-sweep
-At: 2026-10-15T16:29:05Z
-Agent: mcp-starter-template
-Field: Status
-Value: done
-
-Item: worktree-sweep
-At: 2026-10-15T16:29:05Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T16:29:05Z
-
-Item: worktree-sweep
-At: 2026-10-15T16:29:05Z
-Agent: mcp-starter-template
-Field: Evidence
-Value: No worktrees left; removed the empty mcp-cli-starter-template-wt dir; deleted remote branches chore/drop-cursorrules, fix/add-app-workspace-deps, fix/gate-coverage, whose commits are in squash merges d8608e6 (#121), d188b28 (#125), 52a5386 (#123). No stashes.
-
-Item: worktree-sweep
-At: 2026-10-15T16:29:05Z
-Agent: mcp-starter-template
-Field: Ended
-Value: 2026-10-15T16:29:05Z
-
-Item: transcript-sweep
-At: 2026-10-15T16:29:25Z
-Agent: mcp-starter-template
-Field: Status
-Value: started
-
-Item: transcript-sweep
-At: 2026-10-15T16:29:25Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T16:29:25Z
-
-Item: transcript-sweep
-At: 2026-10-15T16:29:25Z
-Agent: mcp-starter-template
-Field: Started
-Value: 2026-10-15T16:29:25Z
-
-Item: consumer-update-acks
-At: 2026-10-15T16:29:26Z
-Agent: mcp-starter-template
-Field: Type
-Value: task
-
-Item: consumer-update-acks
-At: 2026-10-15T16:29:26Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: consumer-update-acks
-At: 2026-10-15T16:29:26Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: consumer-update-acks
-At: 2026-10-15T16:29:26Z
-Agent: mcp-starter-template
-Field: Title
-Value: 2026-09-25 upstream-fixes broadcast: 5 of 6 acked; up-bank-mcp never replied
-
-Item: consumer-update-acks
-At: 2026-10-15T16:29:26Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-10-15T16:29:26Z
-
-Item: consumer-update-acks
-At: 2026-10-15T16:29:26Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T16:29:26Z
-
-Item: consumer-update-acks
-At: 2026-10-15T16:29:26Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: consumer-update-acks
-At: 2026-10-15T16:29:26Z
-Agent: mcp-starter-template
-Field: Status
-Value: later
-
-Item: keymap-life-stack-adoption
-At: 2026-10-15T16:29:27Z
-Agent: mcp-starter-template
-Field: Type
-Value: task
-
-Item: keymap-life-stack-adoption
-At: 2026-10-15T16:29:27Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: keymap-life-stack-adoption
-At: 2026-10-15T16:29:27Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: keymap-life-stack-adoption
-At: 2026-10-15T16:29:27Z
-Agent: mcp-starter-template
-Field: Title
-Value: life-stack's bundled console imports @george43g/keymap (life-stack's work; we track the ack)
-
-Item: keymap-life-stack-adoption
-At: 2026-10-15T16:29:27Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-10-15T16:29:27Z
-
-Item: keymap-life-stack-adoption
-At: 2026-10-15T16:29:27Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T16:29:27Z
-
-Item: keymap-life-stack-adoption
-At: 2026-10-15T16:29:27Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: keymap-life-stack-adoption
-At: 2026-10-15T16:29:27Z
-Agent: mcp-starter-template
-Field: Status
-Value: later
-
-Item: keymap-legend-fixture
-At: 2026-10-15T16:29:27Z
-Agent: mcp-starter-template
-Field: Type
-Value: task
-
-Item: keymap-legend-fixture
-At: 2026-10-15T16:29:27Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: keymap-legend-fixture
-At: 2026-10-15T16:29:27Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: keymap-legend-fixture
-At: 2026-10-15T16:29:27Z
-Agent: mcp-starter-template
-Field: Title
-Value: Prove the template's keys output is accepted by a life-stack cheatsheet collector fixture (plan acceptance step)
-
-Item: keymap-legend-fixture
-At: 2026-10-15T16:29:27Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-10-15T16:29:27Z
-
-Item: keymap-legend-fixture
-At: 2026-10-15T16:29:27Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T16:29:27Z
-
-Item: keymap-legend-fixture
-At: 2026-10-15T16:29:27Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: keymap-legend-fixture
-At: 2026-10-15T16:29:28Z
-Agent: mcp-starter-template
-Field: Status
-Value: later
-
-Item: keymap-legend-fixture
-At: 2026-10-15T16:29:28Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T16:29:28Z
-
-Item: keymap-docs-key-table-drift
-At: 2026-10-15T16:29:28Z
-Agent: mcp-starter-template
-Field: Type
-Value: idea
-
-Item: keymap-docs-key-table-drift
-At: 2026-10-15T16:29:28Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: keymap-docs-key-table-drift
-At: 2026-10-15T16:29:28Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: keymap-docs-key-table-drift
-At: 2026-10-15T16:29:28Z
-Agent: mcp-starter-template
-Field: Title
-Value: README/docs key tables are hand-written and can drift from the keys command; generate or check them
-
-Item: keymap-docs-key-table-drift
-At: 2026-10-15T16:29:28Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-10-15T16:29:28Z
-
-Item: keymap-docs-key-table-drift
-At: 2026-10-15T16:29:28Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T16:29:28Z
-
-Item: keymap-docs-key-table-drift
-At: 2026-10-15T16:29:28Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: keymap-docs-key-table-drift
-At: 2026-10-15T16:29:29Z
-Agent: mcp-starter-template
-Field: Status
-Value: later
-
-Item: keymap-docs-key-table-drift
-At: 2026-10-15T16:29:29Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T16:29:29Z
-
-Item: wm-stack-process-leak
-At: 2026-10-15T16:29:29Z
-Agent: mcp-starter-template
-Field: Type
-Value: info
-
-Item: wm-stack-process-leak
-At: 2026-10-15T16:29:29Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: wm-stack-process-leak
-At: 2026-10-15T16:29:29Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: wm-stack-process-leak
-At: 2026-10-15T16:29:29Z
-Agent: mcp-starter-template
-Field: Title
-Value: Tell wm-stack: ~3,000 bash + ~1,000 hung security processes from sketchybar update_spaces.sh -> get_openrouter_key.sh filled the process table (10-08 crash)
-
-Item: wm-stack-process-leak
-At: 2026-10-15T16:29:29Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-10-15T16:29:29Z
-
-Item: wm-stack-process-leak
-At: 2026-10-15T16:29:29Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T16:29:29Z
-
-Item: wm-stack-process-leak
-At: 2026-10-15T16:29:29Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: wm-stack-process-leak
-At: 2026-10-15T16:29:35Z
-Agent: mcp-starter-template
-Field: Status
-Value: done
-
-Item: wm-stack-process-leak
-At: 2026-10-15T16:29:35Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T16:29:35Z
-
-Item: wm-stack-process-leak
-At: 2026-10-15T16:29:35Z
-Agent: mcp-starter-template
-Field: Evidence
-Value: told wm-stack on ag-in-wm-stack 2026-10-16
-
-Item: wm-stack-process-leak
-At: 2026-10-15T16:29:35Z
-Agent: mcp-starter-template
-Field: Ended
-Value: 2026-10-15T16:29:35Z
-
-Item: transcript-sweep
-At: 2026-10-15T16:29:58Z
-Agent: mcp-starter-template
-Field: Status
-Value: done
-
-Item: transcript-sweep
-At: 2026-10-15T16:29:58Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-15T16:29:58Z
-
-Item: transcript-sweep
-At: 2026-10-15T16:29:58Z
-Agent: mcp-starter-template
-Field: Evidence
-Value: Recovered the stopped sweep's finished report (subagents/agent-a98707155564e4deb.jsonl); swept 2026-10-07T17:24Z to 2026-10-15T04:44Z; filed consumer-update-acks, keymap-life-stack-adoption, keymap-legend-fixture, keymap-docs-key-table-drift, wm-stack-process-leak (told wm-stack); worktree/branch items closed by worktree-sweep; plan Validation/Recovery fixed.
-
-Item: transcript-sweep
-At: 2026-10-15T16:29:58Z
-Agent: mcp-starter-template
-Field: Ended
-Value: 2026-10-15T16:29:58Z
-
-Item: starter-cursor-restart
-At: 2026-10-18T06:52:45Z
-Agent: mcp-starter-template
-Field: Type
-Value: task
-
-Item: starter-cursor-restart
-At: 2026-10-18T06:52:45Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: starter-cursor-restart
-At: 2026-10-18T06:52:45Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: starter-cursor-restart
-At: 2026-10-18T06:52:45Z
-Agent: mcp-starter-template
-Field: Title
-Value: Prepare Cursor restart context and stop
-
-Item: starter-cursor-restart
-At: 2026-10-18T06:52:45Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-10-18T06:52:45Z
-
-Item: starter-cursor-restart
-At: 2026-10-18T06:52:45Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-18T06:52:45Z
-
-Item: starter-cursor-restart
-At: 2026-10-18T06:52:45Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: starter-cursor-restart
-At: 2026-10-18T06:52:46Z
-Agent: mcp-starter-template
-Field: Status
-Value: started
-
-Item: starter-cursor-restart
-At: 2026-10-18T06:52:46Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-18T06:52:46Z
-
-Item: starter-cursor-restart
-At: 2026-10-18T06:52:46Z
-Agent: mcp-starter-template
-Field: Started
-Value: 2026-10-18T06:52:46Z
-
-Item: starter-cursor-restart
-At: 2026-10-18T06:54:53Z
-Agent: mcp-starter-template
-Field: Status
-Value: done
-
-Item: starter-cursor-restart
-At: 2026-10-18T06:54:53Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-18T06:54:53Z
-
-Item: starter-cursor-restart
-At: 2026-10-18T06:54:53Z
-Agent: mcp-starter-template
-Field: Evidence
-Value: Cursor restart prep finished 2026-10-18T06:52Z. Claude reader returned one turn (session 360d2c2d, updated 2026-10-03); used HANDOFF.md. Checkpoint note written. git status -sb: main level with origin at 8c2bc95, HANDOFF.md dirty, archive untracked. Fleet throttle left at minimal.
-
-Item: starter-cursor-restart
-At: 2026-10-18T06:54:53Z
-Agent: mcp-starter-template
-Field: Ended
-Value: 2026-10-18T06:54:53Z
-
-Item: local-bin-wiring
-At: 2026-10-19T22:26:11Z
-Agent: mcp-starter-template
-Field: Type
-Value: task
-
-Item: local-bin-wiring
-At: 2026-10-19T22:26:11Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: local-bin-wiring
-At: 2026-10-19T22:26:11Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: local-bin-wiring
-At: 2026-10-19T22:26:11Z
-Agent: mcp-starter-template
-Field: Title
-Value: Draft the local-bin launch skill and open a review PR
-
-Item: local-bin-wiring
-At: 2026-10-19T22:26:11Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-10-19T22:26:11Z
-
-Item: local-bin-wiring
-At: 2026-10-19T22:26:11Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-19T22:26:11Z
-
-Item: local-bin-wiring
-At: 2026-10-19T22:26:11Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: local-bin-wiring
-At: 2026-10-19T22:26:12Z
-Agent: mcp-starter-template
-Field: Status
-Value: started
-
-Item: local-bin-wiring
-At: 2026-10-19T22:26:12Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-19T22:26:12Z
-
-Item: local-bin-wiring
-At: 2026-10-19T22:26:12Z
-Agent: mcp-starter-template
-Field: Started
-Value: 2026-10-19T22:26:12Z
-
-Item: global-skill-registry
-At: 2026-10-19T22:30:27Z
-Agent: mcp-starter-template
-Field: Type
-Value: question
-
-Item: global-skill-registry
-At: 2026-10-19T22:30:27Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: global-skill-registry
-At: 2026-10-19T22:30:27Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: global-skill-registry
-At: 2026-10-19T22:30:27Z
-Agent: mcp-starter-template
-Field: Title
-Value: Which file is the global skill registry?
-
-Item: global-skill-registry
-At: 2026-10-19T22:30:27Z
-Agent: mcp-starter-template
-Field: Definition
-Value: George 2026-10-20: tool skills live beside the tool, and dotfiles mappings symlink the ones we want global. On disk, mappings.conf says skills are not mapped there. The linker that does the symlink is g-agent-skills external.conf, called from dotfiles make install. The stale lines are listed in the 2026-10-20 reply. Answer picks which file gets the correction.
-
-Item: global-skill-registry
-At: 2026-10-19T22:30:27Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-10-19T22:30:27Z
-
-Item: global-skill-registry
-At: 2026-10-19T22:30:27Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-19T22:30:27Z
-
-Item: global-skill-registry
-At: 2026-10-19T22:30:27Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: global-skill-registry
-At: 2026-10-19T22:30:27Z
-Agent: mcp-starter-template
-Field: BlockedOn
-Value: george
-
-Item: global-skill-registry
-At: 2026-10-19T22:30:27Z
-Agent: mcp-starter-template
-Field: Asks
-Value: Which file is the global skill registry to correct: dotfiles mappings.conf, or g-agent-skills external.conf?
-
-Item: global-skill-registry
-At: 2026-10-19T22:32:08Z
-Agent: mcp-starter-template
-Field: Status
-Value: done
-
-Item: global-skill-registry
-At: 2026-10-19T22:32:08Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-19T22:32:08Z
-
-Item: global-skill-registry
-At: 2026-10-19T22:32:08Z
-Agent: mcp-starter-template
-Field: Answer
-Value: oh yes, its not in the literall file called mappings, its a different filename but regardless, its used to map external skills to the global store
-
-Item: global-skill-registry
-At: 2026-10-19T22:32:08Z
-Agent: mcp-starter-template
-Field: AnsweredBy
-Value: george
-
-Item: global-skill-registry
-At: 2026-10-19T22:32:08Z
-Agent: mcp-starter-template
-Field: Evidence
-Value: answered by george
-
-Item: global-skill-registry
-At: 2026-10-19T22:32:08Z
-Agent: mcp-starter-template
-Field: Ended
-Value: 2026-10-19T22:32:08Z
-
-Item: local-bin-wiring
-At: 2026-10-19T22:37:49Z
-Agent: mcp-starter-template
-Field: Status
-Value: done
-
-Item: local-bin-wiring
-At: 2026-10-19T22:37:49Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-19T22:37:49Z
-
-Item: local-bin-wiring
-At: 2026-10-19T22:37:49Z
-Agent: mcp-starter-template
-Field: Evidence
-Value: PR 143 opened, not merged: https://github.com/george43g/mcp-cli-starter-template/pull/143 commit ba2ec66
-
-Item: local-bin-wiring
-At: 2026-10-19T22:37:49Z
-Agent: mcp-starter-template
-Field: Ended
-Value: 2026-10-19T22:37:49Z
-
-Item: local-bin-wiring-row
-At: 2026-10-19T22:37:49Z
-Agent: mcp-starter-template
-Field: Type
-Value: task
-
-Item: local-bin-wiring-row
-At: 2026-10-19T22:37:49Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: local-bin-wiring-row
-At: 2026-10-19T22:37:49Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: local-bin-wiring-row
-At: 2026-10-19T22:37:49Z
-Agent: mcp-starter-template
-Field: Title
-Value: After PR 143 merges, add the external.conf row for local-bin-wiring
-
-Item: local-bin-wiring-row
-At: 2026-10-19T22:37:49Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-10-19T22:37:49Z
-
-Item: local-bin-wiring-row
-At: 2026-10-19T22:37:49Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-19T22:37:49Z
-
-Item: local-bin-wiring-row
-At: 2026-10-19T22:37:49Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: codex-lead-recovery
-At: 2026-10-20T11:51:02Z
-Agent: mcp-starter-template
-Field: Type
-Value: task
-
-Item: codex-lead-recovery
-At: 2026-10-20T11:51:02Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: codex-lead-recovery
-At: 2026-10-20T11:51:02Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: codex-lead-recovery
-At: 2026-10-20T11:51:02Z
-Agent: mcp-starter-template
-Field: Title
-Value: Recover prior agent work and hand off before cleanup or PR 143 merge
-
-Item: codex-lead-recovery
-At: 2026-10-20T11:51:02Z
-Agent: mcp-starter-template
-Field: Definition
-Value: George's 2026-10-20 recovery order: preserve the four arrival paths; audit recent Claude, Grok, Cursor and own histories against Git, PR 143, bus and both ledgers; confirm the original 18 slugs, inventory shadows/worktrees, run proportionate checks, rotate/read/index the handoff, and make one path-scoped recovery commit. Stop for executive review before cleanup or PR merge.
-
-Item: codex-lead-recovery
-At: 2026-10-20T11:51:02Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-10-20T11:51:02Z
-
-Item: codex-lead-recovery
-At: 2026-10-20T11:51:02Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-20T11:51:02Z
-
-Item: codex-lead-recovery
-At: 2026-10-20T11:51:02Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: codex-lead-recovery
-At: 2026-10-20T11:51:02Z
-Agent: mcp-starter-template
-Field: Status
-Value: started
-
-Item: codex-lead-recovery
-At: 2026-10-20T11:51:02Z
-Agent: mcp-starter-template
-Field: Started
-Value: 2026-10-20T11:51:02Z
-
-Item: codex-lead-recovery
-At: 2026-10-20T12:00:58Z
-Agent: mcp-starter-template
-Field: Status
-Value: done
-
-Item: codex-lead-recovery
-At: 2026-10-20T12:00:58Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-10-20T12:00:58Z
-
-Item: codex-lead-recovery
-At: 2026-10-20T12:00:58Z
-Agent: mcp-starter-template
-Field: Evidence
-Value: Recovery-only audit completed for the exact history coverage and gaps in HANDOFF.md's 2026-10-20 block. All 18 arrival items, seven original comments, the full 209-event prefix and the 2026-10-16 archive are preserved; the arrival handoff block is archived verbatim. Both current and arrival blocks were read back; checkpoint index, itemlog, docs, skill links, stale plans, both wrapper syntax checks and whitespace checks passed. Six recovery paths are ready for the single local commit; PR 143 merge, cleanup, launch defaults and account actions remain held for executive review. No exhaustive all-history or live-consumer proof is claimed.
-
-Item: codex-lead-recovery
-At: 2026-10-20T12:00:58Z
-Agent: mcp-starter-template
-Field: Ended
-Value: 2026-10-20T12:00:58Z
-
-Item: pr-143-push
-At: 2026-11-30T20:17:49Z
-Agent: mcp-starter-template
-Field: Type
-Value: question
-
-Item: pr-143-push
-At: 2026-11-30T20:17:49Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: pr-143-push
-At: 2026-11-30T20:17:49Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: pr-143-push
-At: 2026-11-30T20:17:49Z
-Agent: mcp-starter-template
-Field: Title
-Value: Push the PR 143 branch (3 local commits) so its CI can re-run?
-
-Item: pr-143-push
-At: 2026-11-30T20:17:49Z
-Agent: mcp-starter-template
-Field: Definition
-Value: Executive's 10-21 hold covers pushes. PR 143's CI now runs (billing lock gone) and failed on golden drift (root skills.md) and the stale keymap plan; both fixed locally with full verify green. Unblocks PR 143 review and the local-bin-wiring-row item.
-
-Item: pr-143-push
-At: 2026-11-30T20:17:49Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-11-30T20:17:49Z
-
-Item: pr-143-push
-At: 2026-11-30T20:17:49Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-11-30T20:17:49Z
-
-Item: pr-143-push
-At: 2026-11-30T20:17:49Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: pr-143-push
-At: 2026-11-30T20:17:49Z
-Agent: mcp-starter-template
-Field: BlockedOn
-Value: george
-
-Item: pr-143-push
-At: 2026-11-30T20:17:49Z
-Agent: mcp-starter-template
-Field: Asks
-Value: Approve pushing docs/local-bin-wiring-skill: the recovery checkpoint plus two CI fixes
-
-Item: pr-143-push
-At: 2026-11-30T20:17:51Z
-Agent: mcp-starter-template
-Field: Status
-Value: started
-
-Item: pr-143-push
-At: 2026-11-30T20:17:51Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-11-30T20:17:51Z
-
-Item: pr-143-push
-At: 2026-11-30T20:17:51Z
-Agent: mcp-starter-template
-Field: Started
-Value: 2026-11-30T20:17:51Z
-
-Item: pr-143-push
-At: 2026-11-30T22:15:11Z
-Agent: mcp-starter-template
-Field: Status
-Value: done
-
-Item: pr-143-push
-At: 2026-11-30T22:15:11Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-11-30T22:15:11Z
-
-Item: pr-143-push
-At: 2026-11-30T22:15:11Z
-Agent: mcp-starter-template
-Field: Answer
-Value: Push and merge if green
-
-Item: pr-143-push
-At: 2026-11-30T22:15:11Z
-Agent: mcp-starter-template
-Field: AnsweredBy
-Value: george
-
-Item: pr-143-push
-At: 2026-11-30T22:15:11Z
-Agent: mcp-starter-template
-Field: Evidence
-Value: answered by george
-
-Item: pr-143-push
-At: 2026-11-30T22:15:11Z
-Agent: mcp-starter-template
-Field: Ended
-Value: 2026-11-30T22:15:11Z
-
-Item: skills-source-layout
-At: 2026-11-30T22:16:46Z
-Agent: mcp-starter-template
-Field: Type
-Value: task
-
-Item: skills-source-layout
-At: 2026-11-30T22:16:46Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: skills-source-layout
-At: 2026-11-30T22:16:46Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: skills-source-layout
-At: 2026-11-30T22:16:46Z
-Agent: mcp-starter-template
-Field: Title
-Value: Move the six repo skills from .agents/skills/ into skills/<name>/ with install links, together with the scaffolder's phase-11 stamping, skills.md template and check-skills (fleet rule 2026-10-21)
-
-Item: skills-source-layout
-At: 2026-11-30T22:16:46Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-11-30T22:16:46Z
-
-Item: skills-source-layout
-At: 2026-11-30T22:16:46Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-11-30T22:16:46Z
-
-Item: skills-source-layout
-At: 2026-11-30T22:16:46Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: local-bin-wiring-scope
-At: 2026-11-30T22:39:25Z
-Agent: mcp-starter-template
-Field: Type
-Value: question
-
-Item: local-bin-wiring-scope
-At: 2026-11-30T22:39:25Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: local-bin-wiring-scope
-At: 2026-11-30T22:39:25Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: local-bin-wiring-scope
-At: 2026-11-30T22:39:25Z
-Agent: mcp-starter-template
-Field: Title
-Value: Should local-bin-wiring be global or repo-only?
-
-Item: local-bin-wiring-scope
-At: 2026-11-30T22:39:25Z
-Agent: mcp-starter-template
-Field: Definition
-Value: George asked for a card explaining external.conf and the two items; g-agent-skills is committing the global row now on his earlier option pick. A Repo-only answer means asking them to drop it.
-
-Item: local-bin-wiring-scope
-At: 2026-11-30T22:39:25Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-11-30T22:39:25Z
-
-Item: local-bin-wiring-scope
-At: 2026-11-30T22:39:25Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-11-30T22:39:25Z
-
-Item: local-bin-wiring-scope
-At: 2026-11-30T22:39:25Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: local-bin-wiring-scope
-At: 2026-11-30T22:39:25Z
-Agent: mcp-starter-template
-Field: BlockedOn
-Value: george
-
-Item: local-bin-wiring-scope
-At: 2026-11-30T22:39:25Z
-Agent: mcp-starter-template
-Field: Asks
-Value: Answer wm ask card ask-1796077754690-407: Global or Repo-only
-
-Item: local-bin-wiring-scope
-At: 2026-11-30T22:46:13Z
-Agent: mcp-starter-template
-Field: Status
-Value: done
-
-Item: local-bin-wiring-scope
-At: 2026-11-30T22:46:13Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-11-30T22:46:13Z
-
-Item: local-bin-wiring-scope
-At: 2026-11-30T22:46:13Z
-Agent: mcp-starter-template
-Field: Answer
-Value: Global
-+ 
-+ got it - okay this should be a globally installed skill - so dotfiles agent manages a script that propogates the skill via symlinks and whatever else globally to all agents - its just that the skill is managed by you, and the source of truth for the skill lives in your repo - there’s already an established shape for all this - the skill will be in this repo in a skill dir in the root dir (not the canonical .agents dir, unless you want the skill double installed locally repo too, which we wont need because it will be global ), and then the dotfiles make install script tracks skills that are hosted in external repos and makes sure they are installed globally and propogated (the ones that should be anyway)  - ahh, external.conf is perfect yes - so its repo owned skills that should be available to any agent thats in my fleet, regardless of the machine its on - thats hard to do sometimes, might even mean the repo needs to be public  so the skill can be published or whatevr, anyway for now, its all a yes, go, own the skill but propogaate it globally, if we dont have the infrastructure to generalise a clean solution here, then built it out oo
-
-Item: local-bin-wiring-scope
-At: 2026-11-30T22:46:13Z
-Agent: mcp-starter-template
-Field: AnsweredBy
-Value: george
-
-Item: local-bin-wiring-scope
-At: 2026-11-30T22:46:13Z
-Agent: mcp-starter-template
-Field: Evidence
-Value: answered by george
-
-Item: local-bin-wiring-scope
-At: 2026-11-30T22:46:13Z
-Agent: mcp-starter-template
-Field: Ended
-Value: 2026-11-30T22:46:13Z
-
-Item: skill-cross-machine
-At: 2026-11-30T22:46:49Z
-Agent: mcp-starter-template
-Field: Type
-Value: task
-
-Item: skill-cross-machine
-At: 2026-11-30T22:46:49Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: skill-cross-machine
-At: 2026-11-30T22:46:49Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: skill-cross-machine
-At: 2026-11-30T22:46:49Z
-Agent: mcp-starter-template
-Field: Title
-Value: Make repo-owned global skills reach every fleet host (George 2026-12-01: build it out if the infra is missing); asked g-agent-skills which hosts run link-skills and whether they clone external.conf repos
-
-Item: skill-cross-machine
-At: 2026-11-30T22:46:49Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-11-30T22:46:49Z
-
-Item: skill-cross-machine
-At: 2026-11-30T22:46:49Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-11-30T22:46:49Z
-
-Item: skill-cross-machine
-At: 2026-11-30T22:46:49Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: local-bin-wiring-row
-At: 2026-11-30T22:47:03Z
-Agent: mcp-starter-template
-Field: Status
-Value: done
-
-Item: local-bin-wiring-row
-At: 2026-11-30T22:47:03Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-11-30T22:47:03Z
-
-Item: local-bin-wiring-row
-At: 2026-11-30T22:47:03Z
-Agent: mcp-starter-template
-Field: Evidence
-Value: g-agent-skills main e2c00e5 (PR #48) adds the external.conf row; ~/.agents/skills and ~/.claude/skills links verified on gmac 2026-12-01
-
-Item: local-bin-wiring-row
-At: 2026-11-30T22:47:03Z
-Agent: mcp-starter-template
-Field: Ended
-Value: 2026-11-30T22:47:03Z
-
-Item: skill-cross-machine
-At: 2026-11-30T22:47:54Z
-Agent: mcp-starter-template
-Field: Status
-Value: circle-back
-
-Item: skill-cross-machine
-At: 2026-11-30T22:47:54Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-11-30T22:47:54Z
-
-Item: skill-cross-machine
-At: 2026-11-30T22:47:54Z
-Agent: mcp-starter-template
-Field: Trigger
-Value: after(P14D)
-
-Item: mcp-reuse-coordination
-At: 2026-12-06T06:02:43Z
-Agent: mcp-starter-template
-Field: Type
-Value: commitment
-
-Item: mcp-reuse-coordination
-At: 2026-12-06T06:02:43Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: mcp-reuse-coordination
-At: 2026-12-06T06:02:43Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: mcp-reuse-coordination
-At: 2026-12-06T06:02:43Z
-Agent: mcp-starter-template
-Field: Title
-Value: Coordinate the mcp-reuse pilot round (executive 2026-12-06): items tracked in george43g/mcp-gateway docs/itemlog.rec; I sequence and chase, each repo's lead executes
-
-Item: mcp-reuse-coordination
-At: 2026-12-06T06:02:43Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-12-06T06:02:43Z
-
-Item: mcp-reuse-coordination
-At: 2026-12-06T06:02:43Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-12-06T06:02:43Z
-
-Item: mcp-reuse-coordination
-At: 2026-12-06T06:02:43Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: mcp-reuse-coordination
-At: 2026-12-06T06:05:38Z
-Agent: mcp-starter-template
-Field: Status
-Value: started
-
-Item: mcp-reuse-coordination
-At: 2026-12-06T06:05:38Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-12-06T06:05:38Z
-
-Item: mcp-reuse-coordination
-At: 2026-12-06T06:05:38Z
-Agent: mcp-starter-template
-Field: Started
-Value: 2026-12-06T06:05:38Z
-
-Item: skills-ownership-consolidation
-At: 2026-12-06T06:05:57Z
-Agent: mcp-starter-template
-Field: Type
-Value: task
-
-Item: skills-ownership-consolidation
-At: 2026-12-06T06:05:57Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: skills-ownership-consolidation
-At: 2026-12-06T06:05:57Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: skills-ownership-consolidation
-At: 2026-12-06T06:05:57Z
-Agent: mcp-starter-template
-Field: Title
-Value: If George approves fleet-stack's skills-ownership proposal: fold mcp-tool-author and the pr-review-sop security checklist into mcp-starter-architect references, and stop scaffolding the six repo-skill copies
-
-Item: skills-ownership-consolidation
-At: 2026-12-06T06:05:57Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-12-06T06:05:57Z
-
-Item: skills-ownership-consolidation
-At: 2026-12-06T06:05:57Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-12-06T06:05:57Z
-
-Item: skills-ownership-consolidation
-At: 2026-12-06T06:05:57Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: skills-ownership-consolidation
-At: 2026-12-06T06:05:58Z
-Agent: mcp-starter-template
-Field: Status
-Value: circle-back
-
-Item: skills-ownership-consolidation
-At: 2026-12-06T06:05:58Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-12-06T06:05:58Z
-
-Item: skills-ownership-consolidation
-At: 2026-12-06T06:05:58Z
-Agent: mcp-starter-template
-Field: Trigger
-Value: george("approves fleet-stack skills-ownership proposal")
-
-Item: rename-g-agent-skills-refs
-At: 2026-12-06T06:05:59Z
-Agent: mcp-starter-template
-Field: Type
-Value: task
-
-Item: rename-g-agent-skills-refs
-At: 2026-12-06T06:05:59Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: rename-g-agent-skills-refs
-At: 2026-12-06T06:05:59Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: rename-g-agent-skills-refs
-At: 2026-12-06T06:05:59Z
-Agent: mcp-starter-template
-Field: Title
-Value: Rename this repo's g-agent-skills references to fleet-stack (AGENTS.md external.conf rows, skills docs) when fleet-stack's PROPOSAL arrives; old inbox retires 2026-12-17
-
-Item: rename-g-agent-skills-refs
-At: 2026-12-06T06:05:59Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-12-06T06:05:59Z
-
-Item: rename-g-agent-skills-refs
-At: 2026-12-06T06:05:59Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-12-06T06:05:59Z
-
-Item: rename-g-agent-skills-refs
-At: 2026-12-06T06:05:59Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: mcp-kit-3-2-publish
-At: 2026-12-06T06:13:04Z
-Agent: mcp-starter-template
-Field: Type
-Value: question
-
-Item: mcp-kit-3-2-publish
-At: 2026-12-06T06:13:04Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: mcp-kit-3-2-publish
-At: 2026-12-06T06:13:04Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: mcp-kit-3-2-publish
-At: 2026-12-06T06:13:04Z
-Agent: mcp-starter-template
-Field: Title
-Value: Publish mcp-kit 3.2 (toText) by merging PR 144?
-
-Item: mcp-kit-3-2-publish
-At: 2026-12-06T06:13:04Z
-Agent: mcp-starter-template
-Field: Definition
-Value: Unblocks life-stack's Tapo retrofit onto mcp-kit (mcp-gateway item mcp-kit-array-output). Additive only: an optional toText on ToolDefinition.
-
-Item: mcp-kit-3-2-publish
-At: 2026-12-06T06:13:04Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-12-06T06:13:04Z
-
-Item: mcp-kit-3-2-publish
-At: 2026-12-06T06:13:04Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-12-06T06:13:04Z
-
-Item: mcp-kit-3-2-publish
-At: 2026-12-06T06:13:04Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: mcp-kit-3-2-publish
-At: 2026-12-06T06:13:04Z
-Agent: mcp-starter-template
-Field: BlockedOn
-Value: george
-
-Item: mcp-kit-3-2-publish
-At: 2026-12-06T06:13:04Z
-Agent: mcp-starter-template
-Field: Asks
-Value: Approve merging PR 144 once CI is green; it publishes mcp-kit 3.2.0, a minor
-
-Item: mcp-kit-3-2-publish
-At: 2026-12-06T09:11:31Z
-Agent: mcp-starter-template
-Field: Status
-Value: done
-
-Item: mcp-kit-3-2-publish
-At: 2026-12-06T09:11:31Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-12-06T09:11:31Z
-
-Item: mcp-kit-3-2-publish
-At: 2026-12-06T09:11:31Z
-Agent: mcp-starter-template
-Field: Answer
-Value: Merge and publish (Recommended)
-
-Item: mcp-kit-3-2-publish
-At: 2026-12-06T09:11:31Z
-Agent: mcp-starter-template
-Field: AnsweredBy
-Value: george
-
-Item: mcp-kit-3-2-publish
-At: 2026-12-06T09:11:31Z
-Agent: mcp-starter-template
-Field: Evidence
-Value: answered by george
-
-Item: mcp-kit-3-2-publish
-At: 2026-12-06T09:11:31Z
-Agent: mcp-starter-template
-Field: Ended
-Value: 2026-12-06T09:11:31Z
-
-Item: cli-usage-package
-At: 2026-12-06T09:12:22Z
-Agent: mcp-starter-template
-Field: Type
-Value: task
-
-Item: cli-usage-package
-At: 2026-12-06T09:12:22Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: cli-usage-package
-At: 2026-12-06T09:12:22Z
-Agent: mcp-starter-template
-Field: Owner
-Value: mcp-starter-template
-
-Item: cli-usage-package
-At: 2026-12-06T09:12:22Z
-Agent: mcp-starter-template
-Field: Title
-Value: Own @george43g/cli-usage: move life-stack's packages/cli-usage here, publish via bootstrap and Trusted Publisher, add a release job (after George approves cli-usage-public-package)
-
-Item: cli-usage-package
-At: 2026-12-06T09:12:22Z
-Agent: mcp-starter-template
-Field: Created
-Value: 2026-12-06T09:12:22Z
-
-Item: cli-usage-package
-At: 2026-12-06T09:12:22Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-12-06T09:12:22Z
-
-Item: cli-usage-package
-At: 2026-12-06T09:12:22Z
-Agent: mcp-starter-template
-Field: Repo
-Value: mcp-cli-starter-template
-
-Item: cli-usage-package
-At: 2026-12-06T09:12:23Z
-Agent: mcp-starter-template
-Field: Status
-Value: circle-back
-
-Item: cli-usage-package
-At: 2026-12-06T09:12:23Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-12-06T09:12:23Z
-
-Item: cli-usage-package
-At: 2026-12-06T09:12:23Z
-Agent: mcp-starter-template
-Field: Trigger
-Value: george("approves cli-usage-public-package (fleet-stack)")
-
-Item: cli-usage-package
-At: 2026-12-06T11:16:09Z
-Agent: mcp-starter-template
-Field: Status
-Value: next
-
-Item: cli-usage-package
-At: 2026-12-06T11:16:09Z
-Agent: mcp-starter-template
-Field: Updated
-Value: 2026-12-06T11:16:09Z
+# itemlog-events: the append-only event log beside itemlog.rec. Folding it
+# reproduces every Item there (`itemlog check`). Write only through `itemlog`.
 
 %rec: Change
-%doc: 
+%doc:
 + One append-only history record per write to one item. Fields carry their
 + new values. Repeated values replace the whole list. Cleared names a field
 + to remove and may repeat. Folding sets Updated from At and derives Started,
 + Paused and Ended from status transitions. A header alone updates Updated.
 %mandatory: Item At Agent
-%allowed: Item At Agent Type Status Owner Title Line Definition Created Repo MovedTo BlockedOn Asks AskId Answer AnsweredBy Trigger DependsOn Parent Plan Priority Due Progress ProgressAt By Model Evidence Source Link Cleared
-%unique: Item At Agent Type Status Owner Title Line Definition Created Repo MovedTo BlockedOn Asks AskId Answer AnsweredBy Trigger Parent Plan Priority Due Progress ProgressAt Model Evidence Source
+%allowed: Item At Agent Type Status Owner Title Line Definition Created Repo MovedTo BlockedOn Asks AskId Answer AnsweredBy Trigger DependsOn Parent Plan Priority Due Progress ProgressAt By Evidence Source Link Ref Confirm Cleared
+%unique: Item At Agent Type Status Owner Title Line Definition Created Repo MovedTo BlockedOn Asks AskId Answer AnsweredBy Trigger Parent Plan Priority Due Progress ProgressAt Evidence Source Confirm
 %typedef: Slug_t regexp /^[a-z0-9]+(-[a-z0-9]+)*$/
 %typedef: Agent_t regexp #^[A-Za-z0-9][A-Za-z0-9._-]{0,63}(/[A-Za-z0-9._-]+)?$#
 %typedef: Stamp_t regexp /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/
@@ -2053,8 +27,519 @@ Value: 2026-12-06T11:16:09Z
 %type: Priority int
 %type: Due regexp /^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:[0-9]{2}))?$/
 %type: Progress regexp /^([0-9]|[1-9][0-9]|100|[a-z][a-z0-9-]*)$/
-%type: Cleared enum Type Status Owner Title Line Definition Created Repo MovedTo BlockedOn Asks AskId Answer AnsweredBy Trigger DependsOn Parent Plan Priority Due Progress ProgressAt By Model Evidence Source Link
+%type: Ref regexp /^(pr:([A-Za-z0-9][A-Za-z0-9._-]{0,63}#)?[1-9][0-9]*|decision:([A-Za-z0-9][A-Za-z0-9._-]{0,63}#)?[A-Z]+-?[0-9]+)$/
+%type: Confirm enum yes
+%type: Cleared enum Type Status Owner Title Line Definition Created Repo MovedTo BlockedOn Asks AskId Answer AnsweredBy Trigger DependsOn Parent Plan Priority Due Progress ProgressAt By Evidence Source Link Ref Confirm
 %constraint: #Priority = 0 || Priority >= 1
+
+Item: mcp-kit-3-1
+At: 2026-10-15T04:42:59Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: mcp-kit 3.1: filter deny reason + opt-in strictArgs + registry-boundary covers mcp-kit
+Created: 2026-10-15T04:42:59Z
+Repo: mcp-cli-starter-template
+
+Item: mcp-kit-3-1
+At: 2026-10-15T04:43:00Z
+Agent: mcp-starter-template
+Status: started
+
+Item: mcp-kit-strict-args-default
+At: 2026-10-15T04:43:09Z
+Agent: mcp-starter-template
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Should unknown-argument rejection be the kit default?
+Definition: eqstack relayed card 7 'Reject unknown tool arguments: Adopt now (kit-wide)'; default-on is a semver major for every kit consumer.
+Created: 2026-10-15T04:43:09Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Pick opt-in in 3.1 or default-on (4.0)
+
+Item: mcp-kit-strict-args-default
+At: 2026-10-15T04:43:09Z
+Agent: mcp-starter-template
+Status: done
+Answer: Opt-in in 3.1 (Recommended)
+AnsweredBy: george
+Evidence: answered by george
+
+Item: mcp-kit-3-premise
+At: 2026-10-15T04:43:09Z
+Agent: mcp-starter-template
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Does Claude Code actually reject draft-07 tool schemas?
+Definition: browser-tab-mcp ran draft-07 servers fine on CC 2.1.300 -p; the 3.0 premise came from eqstack and was never reproduced here. Decides whether consumers must migrate or can just strip the $schema label.
+Created: 2026-10-15T04:43:09Z
+Repo: mcp-cli-starter-template
+BlockedOn: eqstack
+Asks: Paste the verbatim client error, CC version and surface, and a failing schema
+
+Item: template-strict-args-on
+At: 2026-10-15T04:43:10Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Template app turns strictArgs on (after 3.1 publishes)
+Created: 2026-10-15T04:43:10Z
+Repo: mcp-cli-starter-template
+
+Item: template-strict-args-on
+At: 2026-10-15T04:43:11Z
+Agent: mcp-starter-template
+Status: circle-back
+Trigger: done(mcp-kit-3-1)
+
+Item: mcp-kit-3-acks
+At: 2026-10-15T04:43:11Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Kit consumers adopt 3.0 or strip $schema: recall done; up-bank, browser-tab, tmux-control pending; eqstack paused by George
+Created: 2026-10-15T04:43:11Z
+Repo: mcp-cli-starter-template
+
+Item: tui-kit-060-acks
+At: 2026-10-15T04:43:11Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: useVimKeys consumers move to tui-kit ^0.6.0: browser-tab, tmux-control done; recall, mcpsync, up-bank pending; eqstack committed
+Created: 2026-10-15T04:43:11Z
+Repo: mcp-cli-starter-template
+
+Item: template-agent-tooling
+At: 2026-10-15T04:43:12Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Stamp the Biome hook and LSP plugin into generated repos
+Created: 2026-10-15T04:43:12Z
+Repo: mcp-cli-starter-template
+
+Item: template-agent-tooling
+At: 2026-10-15T04:43:12Z
+Agent: mcp-starter-template
+Status: later
+
+Item: transcript-sweep
+At: 2026-10-15T04:43:12Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Sweep my own transcripts a week back for lost items (executive, 2026-10-15)
+Created: 2026-10-15T04:43:12Z
+Repo: mcp-cli-starter-template
+
+Item: mcp-kit-3-premise
+At: 2026-10-15T04:51:55Z
+Agent: mcp-starter-template
+Status: done
+Answer: eqstack, 2026-10-15 15:48 (bus xiGNE4FHl3B0): the error is real, verbatim from George's paste 2026-10-07 09:54Z:
++ "Error: Tool 'resolve_conversation' has an invalid outputSchema: JSON Schema declares an unsupported dialect ("$schema": "http://json-schema.org/draft-07/schema#"). The default validator supports JSON Schema 2020-12 only; pass a pre-configured Ajv instance to AjvJs"
++ Server imsg-mcp 1.25.5 (before the #184 strip). Surface and version unknown; the string ships in CC 2.1.300 and Claude Desktop 2.37337.1, Desktop is the likely surface. Does NOT reproduce with claude -p on 2.1.300 (draft-07 input+output schemas with structuredContent passed). PICK: strip $schema now, kit 3 on each consumer's own schedule; an Ajv2020 strict compile (kit 3 /testing) is the guard.
+AnsweredBy: eqstack
+Evidence: answered by eqstack
+
+Item: mcp-kit-3-1
+At: 2026-10-15T05:09:44Z
+Agent: mcp-starter-template
+Status: done
+Evidence: #141 merged 20c35ee; release 599f3bb; npm view @george43g/mcp-kit@3.1.0 version -> 3.1.0
+
+Item: template-strict-args-on
+At: 2026-10-15T05:09:44Z
+Agent: mcp-starter-template
+Status: started
+
+Item: template-strict-args-on
+At: 2026-10-15T05:20:26Z
+Agent: mcp-starter-template
+Status: done
+Evidence: #142 merged 002f0e7; test fails with strictArgs off (inversion)
+
+Item: mcp-kit-3-acks
+At: 2026-10-15T05:37:15Z
+Agent: mcp-starter-template
+Title: Kit consumers adopt 3.0 or strip $schema: recall migrated (26658f1); browser-tab + tmux-control stripped (#219 a94c8b0); up-bank pending; eqstack paused by George
+
+Item: worktree-sweep
+At: 2026-10-15T16:28:35Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Sweep leftover worktrees and branches: delete merged, save unmerged (George, george-broadcast 2026-10-16)
+Created: 2026-10-15T16:28:35Z
+Repo: mcp-cli-starter-template
+
+Item: worktree-sweep
+At: 2026-10-15T16:28:35Z
+Agent: mcp-starter-template
+Status: started
+
+Item: worktree-sweep
+At: 2026-10-15T16:29:05Z
+Agent: mcp-starter-template
+Status: done
+Evidence: No worktrees left; removed the empty mcp-cli-starter-template-wt dir; deleted remote branches chore/drop-cursorrules, fix/add-app-workspace-deps, fix/gate-coverage, whose commits are in squash merges d8608e6 (#121), d188b28 (#125), 52a5386 (#123). No stashes.
+
+Item: transcript-sweep
+At: 2026-10-15T16:29:25Z
+Agent: mcp-starter-template
+Status: started
+
+Item: consumer-update-acks
+At: 2026-10-15T16:29:26Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: 2026-09-25 upstream-fixes broadcast: 5 of 6 acked; up-bank-mcp never replied
+Created: 2026-10-15T16:29:26Z
+Repo: mcp-cli-starter-template
+
+Item: consumer-update-acks
+At: 2026-10-15T16:29:26Z
+Agent: mcp-starter-template
+Status: later
+
+Item: keymap-life-stack-adoption
+At: 2026-10-15T16:29:27Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: life-stack's bundled console imports @george43g/keymap (life-stack's work; we track the ack)
+Created: 2026-10-15T16:29:27Z
+Repo: mcp-cli-starter-template
+
+Item: keymap-life-stack-adoption
+At: 2026-10-15T16:29:27Z
+Agent: mcp-starter-template
+Status: later
+
+Item: keymap-legend-fixture
+At: 2026-10-15T16:29:27Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Prove the template's keys output is accepted by a life-stack cheatsheet collector fixture (plan acceptance step)
+Created: 2026-10-15T16:29:27Z
+Repo: mcp-cli-starter-template
+
+Item: keymap-legend-fixture
+At: 2026-10-15T16:29:28Z
+Agent: mcp-starter-template
+Status: later
+
+Item: keymap-docs-key-table-drift
+At: 2026-10-15T16:29:28Z
+Agent: mcp-starter-template
+Type: idea
+Status: next
+Owner: mcp-starter-template
+Title: README/docs key tables are hand-written and can drift from the keys command; generate or check them
+Created: 2026-10-15T16:29:28Z
+Repo: mcp-cli-starter-template
+
+Item: keymap-docs-key-table-drift
+At: 2026-10-15T16:29:29Z
+Agent: mcp-starter-template
+Status: later
+
+Item: wm-stack-process-leak
+At: 2026-10-15T16:29:29Z
+Agent: mcp-starter-template
+Type: info
+Status: next
+Owner: mcp-starter-template
+Title: Tell wm-stack: ~3,000 bash + ~1,000 hung security processes from sketchybar update_spaces.sh -> get_openrouter_key.sh filled the process table (10-08 crash)
+Created: 2026-10-15T16:29:29Z
+Repo: mcp-cli-starter-template
+
+Item: wm-stack-process-leak
+At: 2026-10-15T16:29:35Z
+Agent: mcp-starter-template
+Status: done
+Evidence: told wm-stack on ag-in-wm-stack 2026-10-16
+
+Item: transcript-sweep
+At: 2026-10-15T16:29:58Z
+Agent: mcp-starter-template
+Status: done
+Evidence: Recovered the stopped sweep's finished report (subagents/agent-a98707155564e4deb.jsonl); swept 2026-10-07T17:24Z to 2026-10-15T04:44Z; filed consumer-update-acks, keymap-life-stack-adoption, keymap-legend-fixture, keymap-docs-key-table-drift, wm-stack-process-leak (told wm-stack); worktree/branch items closed by worktree-sweep; plan Validation/Recovery fixed.
+
+Item: starter-cursor-restart
+At: 2026-10-18T06:52:45Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Prepare Cursor restart context and stop
+Created: 2026-10-18T06:52:45Z
+Repo: mcp-cli-starter-template
+
+Item: starter-cursor-restart
+At: 2026-10-18T06:52:46Z
+Agent: mcp-starter-template
+Status: started
+
+Item: starter-cursor-restart
+At: 2026-10-18T06:54:53Z
+Agent: mcp-starter-template
+Status: done
+Evidence: Cursor restart prep finished 2026-10-18T06:52Z. Claude reader returned one turn (session 360d2c2d, updated 2026-10-03); used HANDOFF.md. Checkpoint note written. git status -sb: main level with origin at 8c2bc95, HANDOFF.md dirty, archive untracked. Fleet throttle left at minimal.
+
+Item: local-bin-wiring
+At: 2026-10-19T22:26:11Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Draft the local-bin launch skill and open a review PR
+Created: 2026-10-19T22:26:11Z
+Repo: mcp-cli-starter-template
+
+Item: local-bin-wiring
+At: 2026-10-19T22:26:12Z
+Agent: mcp-starter-template
+Status: started
+
+Item: global-skill-registry
+At: 2026-10-19T22:30:27Z
+Agent: mcp-starter-template
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Which file is the global skill registry?
+Definition: George 2026-10-20: tool skills live beside the tool, and dotfiles mappings symlink the ones we want global. On disk, mappings.conf says skills are not mapped there. The linker that does the symlink is g-agent-skills external.conf, called from dotfiles make install. The stale lines are listed in the 2026-10-20 reply. Answer picks which file gets the correction.
+Created: 2026-10-19T22:30:27Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Which file is the global skill registry to correct: dotfiles mappings.conf, or g-agent-skills external.conf?
+
+Item: global-skill-registry
+At: 2026-10-19T22:32:08Z
+Agent: mcp-starter-template
+Status: done
+Answer: oh yes, its not in the literall file called mappings, its a different filename but regardless, its used to map external skills to the global store
+AnsweredBy: george
+Evidence: answered by george
+
+Item: local-bin-wiring
+At: 2026-10-19T22:37:49Z
+Agent: mcp-starter-template
+Status: done
+Evidence: PR 143 opened, not merged: https://github.com/george43g/mcp-cli-starter-template/pull/143 commit ba2ec66
+
+Item: local-bin-wiring-row
+At: 2026-10-19T22:37:49Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: After PR 143 merges, add the external.conf row for local-bin-wiring
+Created: 2026-10-19T22:37:49Z
+Repo: mcp-cli-starter-template
+
+Item: codex-lead-recovery
+At: 2026-10-20T11:51:02Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Recover prior agent work and hand off before cleanup or PR 143 merge
+Definition: George's 2026-10-20 recovery order: preserve the four arrival paths; audit recent Claude, Grok, Cursor and own histories against Git, PR 143, bus and both ledgers; confirm the original 18 slugs, inventory shadows/worktrees, run proportionate checks, rotate/read/index the handoff, and make one path-scoped recovery commit. Stop for executive review before cleanup or PR merge.
+Created: 2026-10-20T11:51:02Z
+Repo: mcp-cli-starter-template
+
+Item: codex-lead-recovery
+At: 2026-10-20T11:51:02Z
+Agent: mcp-starter-template
+Status: started
+
+Item: codex-lead-recovery
+At: 2026-10-20T12:00:58Z
+Agent: mcp-starter-template
+Status: done
+Evidence: Recovery-only audit completed for the exact history coverage and gaps in HANDOFF.md's 2026-10-20 block. All 18 arrival items, seven original comments, the full 209-event prefix and the 2026-10-16 archive are preserved; the arrival handoff block is archived verbatim. Both current and arrival blocks were read back; checkpoint index, itemlog, docs, skill links, stale plans, both wrapper syntax checks and whitespace checks passed. Six recovery paths are ready for the single local commit; PR 143 merge, cleanup, launch defaults and account actions remain held for executive review. No exhaustive all-history or live-consumer proof is claimed.
+
+Item: pr-143-push
+At: 2026-11-30T20:17:49Z
+Agent: mcp-starter-template
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Push the PR 143 branch (3 local commits) so its CI can re-run?
+Definition: Executive's 10-21 hold covers pushes. PR 143's CI now runs (billing lock gone) and failed on golden drift (root skills.md) and the stale keymap plan; both fixed locally with full verify green. Unblocks PR 143 review and the local-bin-wiring-row item.
+Created: 2026-11-30T20:17:49Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Approve pushing docs/local-bin-wiring-skill: the recovery checkpoint plus two CI fixes
+
+Item: pr-143-push
+At: 2026-11-30T20:17:51Z
+Agent: mcp-starter-template
+Status: started
+
+Item: pr-143-push
+At: 2026-11-30T22:15:11Z
+Agent: mcp-starter-template
+Status: done
+Answer: Push and merge if green
+AnsweredBy: george
+Evidence: answered by george
+
+Item: skills-source-layout
+At: 2026-11-30T22:16:46Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Move the six repo skills from .agents/skills/ into skills/<name>/ with install links, together with the scaffolder's phase-11 stamping, skills.md template and check-skills (fleet rule 2026-10-21)
+Created: 2026-11-30T22:16:46Z
+Repo: mcp-cli-starter-template
+
+Item: local-bin-wiring-scope
+At: 2026-11-30T22:39:25Z
+Agent: mcp-starter-template
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Should local-bin-wiring be global or repo-only?
+Definition: George asked for a card explaining external.conf and the two items; g-agent-skills is committing the global row now on his earlier option pick. A Repo-only answer means asking them to drop it.
+Created: 2026-11-30T22:39:25Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Answer wm ask card ask-1796077754690-407: Global or Repo-only
+
+Item: local-bin-wiring-scope
+At: 2026-11-30T22:46:13Z
+Agent: mcp-starter-template
+Status: done
+Answer: Global
++ 
++ got it - okay this should be a globally installed skill - so dotfiles agent manages a script that propogates the skill via symlinks and whatever else globally to all agents - its just that the skill is managed by you, and the source of truth for the skill lives in your repo - there’s already an established shape for all this - the skill will be in this repo in a skill dir in the root dir (not the canonical .agents dir, unless you want the skill double installed locally repo too, which we wont need because it will be global ), and then the dotfiles make install script tracks skills that are hosted in external repos and makes sure they are installed globally and propogated (the ones that should be anyway)  - ahh, external.conf is perfect yes - so its repo owned skills that should be available to any agent thats in my fleet, regardless of the machine its on - thats hard to do sometimes, might even mean the repo needs to be public  so the skill can be published or whatevr, anyway for now, its all a yes, go, own the skill but propogaate it globally, if we dont have the infrastructure to generalise a clean solution here, then built it out oo
+AnsweredBy: george
+Evidence: answered by george
+
+Item: skill-cross-machine
+At: 2026-11-30T22:46:49Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Make repo-owned global skills reach every fleet host (George 2026-12-01: build it out if the infra is missing); asked g-agent-skills which hosts run link-skills and whether they clone external.conf repos
+Created: 2026-11-30T22:46:49Z
+Repo: mcp-cli-starter-template
+
+Item: local-bin-wiring-row
+At: 2026-11-30T22:47:03Z
+Agent: mcp-starter-template
+Status: done
+Evidence: g-agent-skills main e2c00e5 (PR #48) adds the external.conf row; ~/.agents/skills and ~/.claude/skills links verified on gmac 2026-12-01
+
+Item: skill-cross-machine
+At: 2026-11-30T22:47:54Z
+Agent: mcp-starter-template
+Status: circle-back
+Trigger: after(P14D)
+
+Item: mcp-reuse-coordination
+At: 2026-12-06T06:02:43Z
+Agent: mcp-starter-template
+Type: commitment
+Status: next
+Owner: mcp-starter-template
+Title: Coordinate the mcp-reuse pilot round (executive 2026-12-06): items tracked in george43g/mcp-gateway docs/itemlog.rec; I sequence and chase, each repo's lead executes
+Created: 2026-12-06T06:02:43Z
+Repo: mcp-cli-starter-template
+
+Item: mcp-reuse-coordination
+At: 2026-12-06T06:05:38Z
+Agent: mcp-starter-template
+Status: started
+
+Item: skills-ownership-consolidation
+At: 2026-12-06T06:05:57Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: If George approves fleet-stack's skills-ownership proposal: fold mcp-tool-author and the pr-review-sop security checklist into mcp-starter-architect references, and stop scaffolding the six repo-skill copies
+Created: 2026-12-06T06:05:57Z
+Repo: mcp-cli-starter-template
+
+Item: skills-ownership-consolidation
+At: 2026-12-06T06:05:58Z
+Agent: mcp-starter-template
+Status: circle-back
+Trigger: george("approves fleet-stack skills-ownership proposal")
+
+Item: rename-g-agent-skills-refs
+At: 2026-12-06T06:05:59Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Rename this repo's g-agent-skills references to fleet-stack (AGENTS.md external.conf rows, skills docs) when fleet-stack's PROPOSAL arrives; old inbox retires 2026-12-17
+Created: 2026-12-06T06:05:59Z
+Repo: mcp-cli-starter-template
+
+Item: mcp-kit-3-2-publish
+At: 2026-12-06T06:13:04Z
+Agent: mcp-starter-template
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Publish mcp-kit 3.2 (toText) by merging PR 144?
+Definition: Unblocks life-stack's Tapo retrofit onto mcp-kit (mcp-gateway item mcp-kit-array-output). Additive only: an optional toText on ToolDefinition.
+Created: 2026-12-06T06:13:04Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Approve merging PR 144 once CI is green; it publishes mcp-kit 3.2.0, a minor
+
+Item: mcp-kit-3-2-publish
+At: 2026-12-06T09:11:31Z
+Agent: mcp-starter-template
+Status: done
+Answer: Merge and publish (Recommended)
+AnsweredBy: george
+Evidence: answered by george
+
+Item: cli-usage-package
+At: 2026-12-06T09:12:22Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Own @george43g/cli-usage: move life-stack's packages/cli-usage here, publish via bootstrap and Trusted Publisher, add a release job (after George approves cli-usage-public-package)
+Created: 2026-12-06T09:12:22Z
+Repo: mcp-cli-starter-template
+
+Item: cli-usage-package
+At: 2026-12-06T09:12:23Z
+Agent: mcp-starter-template
+Status: circle-back
+Trigger: george("approves cli-usage-public-package (fleet-stack)")
+
+Item: cli-usage-package
+At: 2026-12-06T11:16:09Z
+Agent: mcp-starter-template
+Status: next
 
 Item: cli-usage-package
 At: 2026-12-08T07:36:27Z

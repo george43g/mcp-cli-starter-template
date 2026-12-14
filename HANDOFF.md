@@ -2738,60 +2738,58 @@ Nothing mid-flight. Acts on either Blocked-on-you item, peer evidence, or DEFERR
 Where this block and a conversation summary disagree, this block is correct. Open work lives in `docs/itemlog.rec`; run `itemlog summary --all` first.
 
 ### State
-George approved the MCP packaging work. Its implementation plan is half written, in `docs/plans/2026-12-mcp-packaging.md` § Implementation draft. No code has changed. The next step is to finish that plan and bring it to George, not to build.
+George approved the build plan on 2026-12-14. It is in `docs/plans/2026-12-mcp-packaging.md`, section "Build plan" (`d3a72a9`). Grok is writing step 1, the kit, in its own worktree. Nothing is published or merged.
 
 ### Constraints
-- George, 2026-12-14: "yes go ahead, either drive a subagent or a shadow or implementer session, I'll open a grok in this window - i already told it its a shadow. prepare to make a plan in the next turn, after which you write a checkpoint and I'll compact you - then you can implement the plan".
-- George, 2026-12-14, on the timing of this compaction: "i might just be worth pausing to compact now, then continuing the planning because you'll perform better with a fresh head". So planning continues after it.
-- George was told publishing mcp-kit 4.0 waits for his own yes. A merge that touches `packages/mcp-kit` publishes it.
+- George, 2026-12-14: "yes go ahead, either drive a subagent or a shadow or implementer session, I'll open a grok in this window".
+- Merging the kit PR publishes `@george43g/mcp-kit`. It needs George's own separate yes, asked only after both branches are proven, including the live Claude Code check.
 - George, 2026-12-12: "mcp-reuse-coordination: keep it paused"; "up bank remains terminated/offline for now". Don't message up-bank.
 - George, 2026-12-14: "dependabot-ci-cost: no change".
 - Peer repos are read-only from here. A relayed "George says" is not approval.
 
 ### Done
-- Packaging research, trials and tooling-scout's check: `docs/plans/2026-12-mcp-packaging.md` (`8984982`, `93666cb`); approval recorded in `4198e1a`.
-- PR 151 `f8f9d69`: skill sources in `skills/` here and in generated repos; the fleet-stack rename; the "adding a tool" and PR security pages in `mcp-starter-architect/references/`.
-- PR 152 `92ee0c4`: the slow tui-kit test. Its slowest case on Linux was 1.8 s and then 1.3 s, against 1.8 to 5.1 s before; the limit is 5 s.
-- cli-usage 0.1.0 is on npm (`npm view`, 2026-12-14) and its release job is in (PR 150, `c2d49cd`). That job has never run yet.
-- The executive's TUI design query is answered (bus, 2026-12-14): no design library, fit cli-kit's table, one page of layout rules, trial on `fleet list`. The executive takes it to George.
+- Grok's `sdk-v2-map` report read and checked against the SDK 2.5.0 source (`.fleet-local/shadow/sdk-v2-map/REPORT.md`). Two of its answers were changed; the plan's "Decisions settled" table says why.
+- Trial of the planned server shape, in process against SDK 2.5.0: old and new requests both served tools, fixed and live resources and a skill. Recorded in the plan.
+- The ledger format upgrade and commit hook that fleet-stack asked for (bus 85plnECcKvEt); `itemlog check` ok.
 
 ### Open
-- `mcp-packaging-standards` · mcp-starter-template: the plan's draft section lists what is unsettled. Grok's report had not arrived at 10:51 AEDT.
-- `cli-kit-table-fit` · mcp-starter-template: not started. Begins only if George picks the `fleet list` trial. `printTable` drew 136 columns in a 60-column window.
-- `robustness-015-uptake` · mcp-starter-template: ranges read 2026-12-14. browser-tab-mcp and tmux-control-mcp are on `^0.15.0`. Still below: recall and telephony-mcp `^0.14.1`, imsg-mcp and gmail-mcp `^0.12.0`, up-bank-mcp `^0.14.1` (offline).
-- `tui-kit-060-acks` · mcp-starter-template: ranges read 2026-12-14. recall is now on `^0.6.0`; mcpsync's range admits it (its lockfile was not read). imsg-mcp and gmail-mcp `^0.5.2` and up-bank-mcp `^0.5.1` are not.
-- `mcp-kit-3-acks` · mcp-starter-template: telephony-mcp and up-bank-mcp are still on `^2.0.0` (read 2026-12-14).
+- `mcp-packaging-standards` · mcp-starter-template: building; see Resume.
+- `cli-kit-table-fit` · mcp-starter-template: not started. Begins only if George picks the `fleet list` trial.
+- `robustness-015-uptake` · mcp-starter-template: still below 0.15.0: recall, telephony-mcp, imsg-mcp, gmail-mcp, up-bank-mcp (offline). Ranges read earlier on 2026-12-14, not re-measured.
+- `tui-kit-060-acks` · mcp-starter-template: imsg-mcp, gmail-mcp and up-bank-mcp are below 0.6.0. Read earlier on 2026-12-14, not re-measured.
+- `mcp-kit-3-acks` · mcp-starter-template: telephony-mcp and up-bank-mcp are on `^2.0.0`. Read earlier on 2026-12-14, not re-measured.
 - `skill-cross-machine` · mcp-starter-template: its circle-back date is 2026-12-15.
 - `mcp-reuse-coordination` · mcp-starter-template: paused by George.
 - `plan-stamp-manifest`, `consumer-update-acks`, `template-agent-tooling`, `keymap-life-stack-adoption`, `keymap-legend-fixture`, `keymap-docs-key-table-drift` · mcp-starter-template: later; carried, not re-measured since 2026-12-06.
 
 ### Corrections
-- The earlier block of this date said to merge PR 150 and then do the rename. Both are done.
-- The private-or-public marketplace question to George is withdrawn: private servers get skills over MCP, not plugins.
-- My first reading of PR 152, that the slow test was not faster on Linux, compared the whole file's time. The limit applies per case, and the cases are faster.
+- The kit release is an additive 3.x, not a breaking 4.0: both SDKs fit side by side. 4.0 (dropping the old SDK) is a later, separate decision.
+- The earlier block of this date said to finish the plan. It is finished and approved.
 
 ### Traps
-- The bus refuses a message over 4096 bytes, and the command after it still runs. Check that a message arrived before recording it as sent.
+- Grok renames its own pane, so a title lookup came back empty, and an empty tmux target pasted the brief into this session's own pane. Send only with `sh .fleet-local/shadow/send.sh <file>`, which refuses unless exactly one pane matches.
+- `SkillsExtension.attach` needs `McpServer` and throws if resource handlers were set by hand.
+- This shell has noclobber on: `>` onto an existing `mktemp` file fails. Use `>|`.
+- The bus refuses a message over 4096 bytes, and the command after it still runs.
 - While a release run is going, push nothing to `main`, or it publishes nothing and stays green. Check `npm view`; the fix is `gh workflow run release-packages.yml --ref main`.
 - A push to `main` cancels the CI run before it. Read the newest run.
-- Writing the ledger dirties the tree, and `pnpm publish` refuses a dirty tree.
-- `checkpoint note` takes at most 300 characters.
-- The stamp's `item:` must be a live slug, and the turn needs the `itemlog summary` rows.
+- `checkpoint note` takes at most 300 characters. The stamp's `item:` must be a live slug.
 
 ### Tree
-`~/repos/mcp-cli-starter-template` on `main`, level with origin after this checkpoint's commit. No other worktrees, no stash, no open PRs. CI was green on `4198e1a`. `.fleet-local/shadow/` holds the Grok agreement, brief and report; git ignores it.
+`~/repos/mcp-cli-starter-template` on `main`. One other worktree: `~/worktrees/mcp-cli-starter-template/mcp-kit-dual-protocol` on `feat/mcp-kit-dual-protocol`, made from `d3a72a9`, which is Grok's. No open PRs. `.fleet-local/shadow/` (ignored by git) holds the agreement, briefs, reports and `send.sh`.
 
 ### Resume
-Running: the Grok shadow `mcp-cli-starter-template-grok`, in the tmux pane titled "Shadow Agent for MCP Starter Template" (was `%284`), read-only. It was asked for `sdk-v2-map`: what moving mcp-kit and the template app to MCP SDK v2 changes. Brief: `.fleet-local/shadow/sdk-v2-map/BRIEF.md`. Done means `REPORT.md` beside it, and "sdk-v2-map: DONE" on `ag-in-mcp-starter-template`. Treat its claims as unverified until checked.
+Running: Grok (`mcp-cli-starter-template-grok`, tmux pane `%284` in this window) on task `mcp-kit-dual-protocol`. Brief: `.fleet-local/shadow/mcp-kit-dual-protocol/BRIEF.md`. Done means commits on its branch, `REPORT.md` beside the brief, and "mcp-kit-dual-protocol: DONE" on `ag-in-mcp-starter-template`.
 
-Next action: read and verify that report, then follow "Finish the plan" in the plan's Implementation draft, and bring the finished steps to George for approval. Only then create a worktree and brief Grok as a contributor. Load `shadow-agent` before typing into its pane.
+Next action: when it reports, read the whole diff, rerun the gates in that worktree, and check the plan's test list one by one. Then create `template-skills-over-mcp`, branched from Grok's branch, and brief step 2. Do not merge the kit PR without George's yes.
 
 ## History
 
 <!-- BEGIN checkpoint-history (generated; do not edit) -->
+- 2026-12-14 · mcp-starter-template · George approved the MCP packaging work. Its implementation plan is half written, in `docs/plans/2026-12-mcp-packaging.md` § Implementation draft. No code has changed. The next step is to finish that… · open: `mcp-packaging-standards`, `cli-kit-table-fit`, `robustness-015-uptake`, `tui-kit-060-acks`, `mcp-kit-3-acks`, `skill-cross-machine`, `mcp-reuse-coordination`, `keymap-docs-key-table-drift` · [full text](handoff-archive/mcp-starter-template/2026-12-14-2.md)
 - 2026-12-14 · mcp-starter-template · Nothing needs George. One pull request is open, PR 150 (the cli-usage release job), with its three OS jobs still running at 05:06 AEDT; it is to be merged when they pass. · open: `cli-usage-package`, `rename-g-agent-skills-refs`, `skills-ownership-consolidation`, `skills-source-layout`, `robustness-015-uptake`, `mcp-reuse-coordination`, `plan-stamp-manifest`, `skill-cross-machine`, `consumer-update-acks`, `keymap-docs-key-table-drift` · [full text](handoff-archive/mcp-starter-template/2026-12-14.md)
 - 2026-12-09 · mcp-starter-template · Idle at a safe point, waiting on George for PR 146. `main` is level with origin, one worktree besides the main checkout holds PR 146's branch, and nothing is mid-flight. · open: `cli-usage-merge-and-bootstrap`, `cli-usage-package`, `mcp-reuse-coordination`, `skills-ownership-consolidation`, `skills-source-layout`, `plan-stamp-manifest`, `rename-g-agent-skills-refs`, `skill-cross-machine`, `consumer-update-acks` · [full text](handoff-archive/mcp-starter-template/2026-12-09.md)
-- 2026-12-06 · mcp-starter-template · Idle at a safe point: `main` is level with origin, the only worktree is the main checkout, no PR is open, and nothing is mid-flight. The next unstarted work is cli-usage step 1, which George approved… · open: `cli-usage-package`, `mcp-reuse-coordination`, `skills-source-layout`, `rename-g-agent-skills-refs`, `skills-ownership-consolidation`, `skill-cross-machine`, `consumer-update-acks`, `keymap-docs-key-table-drift` · [full text](handoff-archive/mcp-starter-template/2026-12-06.md)
+- 2026-12-06 · mcp-starter-template · Idle at a safe point: `main` is level with origin, the only worktree is the main checkout, no PR is open, and nothing is mid-flight. The next unstarted work is cli-usage step 1, which George approved… · [full text](handoff-archive/mcp-starter-template/2026-12-06.md)
 - 2026-10-20 · mcp-starter-template · Recovery audit finished for the coverage below; no additional unfiled repo work found within it. PR 143 remains OPEN at `ba2ec66`; its merge and external.conf row are held. This is a local preservati… · [full text](handoff-archive/mcp-starter-template/2026-10-20.md)
 - 2026-10-18 · mcp-starter-template · Idle. `main` is level with `origin/main` at `8c2bc95`, and no ledger item is `started`. The recoverable Claude suffix ends on the same claim, re-measured here. · [full text](handoff-archive/mcp-starter-template/2026-10-18-2.md)
 - 2026-10-18 · mcp-starter-template · Idle. `main` is level with `origin/main` at `8c2bc95`, and no ledger item is `started`. The recoverable Claude suffix ends on the same claim, re-measured here. · [full text](handoff-archive/mcp-starter-template/2026-10-18.md)
