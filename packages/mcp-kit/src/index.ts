@@ -1,4 +1,4 @@
-export type { McpServerFactory } from "@modelcontextprotocol/server";
+export type { McpServer, McpServerFactory } from "@modelcontextprotocol/server";
 export type { CreateMcpServerOptions } from "./create-server.js";
 export { createMcpServer } from "./create-server.js";
 export type {
