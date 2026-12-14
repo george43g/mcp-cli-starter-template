@@ -664,16 +664,18 @@ Ended: 2026-12-14T08:22:38Z
 
 Slug: mcp-skills-upgrade-ready
 Type: task
-Status: next
+Status: done
 Owner: mcp-starter-template
 Title: Kit on npm and the upgrade guide live
 Line: mcp-kit published (PR 153) and the upgrade guide merged (PR 154): tools can start switching to createServer
 Definition: Closing this fires recall's upgrade item. Guide: mcp-starter-architect, references/mcp-packaging.md.
 Created: 2026-12-14T07:38:33Z
-Updated: 2026-12-14T07:38:33Z
+Updated: 2026-12-14T08:55:48Z
 Repo: mcp-cli-starter-template
 DependsOn: mcp-kit-publish-ok
 Parent: mcp-packaging-standards
+Evidence: mcp-kit 3.3.0 on npm (PR 153, 9e237fb); guide and template on main (PR 154, 2df2a7f); recall told 2026-12-14
+Ended: 2026-12-14T08:55:48Z
 
 Slug: mcp-skills-uptake
 Type: task
@@ -1097,3 +1099,8 @@ Item: mcp-skills-uptake
 Author: mcp-starter-template
 At: 2026-12-14T07:40:17Z
 Text: Asked the four leads on the bus, 2026-12-14. Filed: recall, browser-tab-mcp, tmux-control-mcp, tapo. Waiting on eqstack for telephony-mcp, gmail-mcp, imsg-mcp. Triggers may not fire across ledgers (life-stack), so I must NOTE recall when mcp-skills-upgrade-ready closes, and NOTE the other three leads when recall's is done. recall's trial will use its local server with today's four tools.
+
+Item: mcp-skills-uptake
+Author: mcp-starter-template
+At: 2026-12-14T08:56:44Z
+Text: recall asked to start 2026-12-14; its DONE triggers notes to browser-tab-mcp, life-stack and EQStack

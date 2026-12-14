@@ -1141,3 +1141,9 @@ Line: mcp-dev-proxy.ts signals a process group, which Windows lacks; its restart
 Definition: Found by PR 154's Windows job. Only matters if someone develops on Windows.
 Created: 2026-12-14T08:51:38Z
 Repo: mcp-cli-starter-template
+
+Item: mcp-skills-upgrade-ready
+At: 2026-12-14T08:55:48Z
+Agent: mcp-starter-template
+Status: done
+Evidence: mcp-kit 3.3.0 on npm (PR 153, 9e237fb); guide and template on main (PR 154, 2df2a7f); recall told 2026-12-14
