@@ -2784,7 +2784,7 @@ One thing is running: Grok is building server and resource identity into mcp-kit
 Running:
 1. **Grok** (`mcp-cli-starter-template-grok`, pane `%284`) on `mcp-kit-identity`. Brief: `.fleet-local/shadow/mcp-kit-identity/BRIEF.md`. Done when `REPORT.md` is beside it and "mcp-kit-identity: DONE" is on `ag-in-mcp-starter-template`; a background waiter watches for both. Then rebase the branch on `main`, review the diff, probe it with an old and a new client, rerun the checks, open a PR, and ask George to publish. The template part comes after that.
 
-Waiting on others: fleet-stack's reply to two proposals of 2026-12-15 (what `compact-ready: yes` must mean, and links for other agents only).
+Waiting on others: fleet-stack's reply to the proposal of 2026-12-15 for links for other agents only. It accepted the `compact-ready` one: before saying yes, correct a stale Resume, then say yes (its item `compact-ready-stale-yes`).
 
 Next action: review Grok's report when it lands.
 
