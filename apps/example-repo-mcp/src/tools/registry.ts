@@ -16,11 +16,17 @@ import { getLogsTool } from "./get-logs.js";
 import { healthCheckTool } from "./health-check.js";
 import { noopTool } from "./noop.js";
 
+let registry: ToolRegistry | undefined;
+
 export function makeAppRegistry(): ToolRegistry {
+  // The HTTP factory calls this on every request, and building the registry
+  // converts every schema. Once per process is enough: dev-only tools are
+  // filtered when a server lists them, from devModeEnabled() read per server.
   // strictArgs: a misspelled argument fails with "did you mean …?" instead of
   // being silently dropped, so the agent learns about it. The advertised
   // inputSchema stays open; turn it off per tool with `strictArgs: false`.
-  return makeRegistry([healthCheckTool, noopTool, getLogsTool], { strictArgs: true });
+  registry ??= makeRegistry([healthCheckTool, noopTool, getLogsTool], { strictArgs: true });
+  return registry;
 }
 
 export function devModeEnabled(): boolean {

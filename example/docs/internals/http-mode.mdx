@@ -16,7 +16,7 @@ example mcp --http --port 8080 --bind 127.0.0.1
 
 | Path | Auth | Description |
 |------|------|-------------|
-| `POST /mcp` | Bearer | The MCP endpoint. No session header. A foreign Origin is refused; `allowedOrigins` names extra hostnames. |
+| `POST /mcp` | Bearer | The MCP endpoint. No session header. A foreign Origin is refused. `allowedOrigins` replaces the localhost set; include `localhost` to keep it. |
 | `GET /health` | None | Health snapshot for reverse-proxy probes. Returns 503 if unhealthy. |
 
 ## TLS

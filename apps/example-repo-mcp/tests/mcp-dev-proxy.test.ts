@@ -26,7 +26,7 @@ const registry = makeRegistry([
     input: z.object({ x: z.string() }),
     output: z.object({ y: z.string() }),
     annotations: { readOnlyHint: true },
-    handler: async ({ x }: { x: string }) => ({ y: x }),
+    handler: async () => ({ y: String(process.pid) }),
   },
 ]);
 
@@ -45,6 +45,15 @@ await startStdio({
 afterEach(() => {
   rmSync(fixtureDir, { recursive: true, force: true });
 });
+
+function pidOf(result: unknown): string {
+  const structured = (result as { structuredContent?: { y?: unknown } }).structuredContent?.y;
+  if (typeof structured === "number") return String(structured);
+  if (typeof structured === "string" && structured.length > 0) return structured;
+  const match = JSON.stringify(result).match(/"y":"?(\d+)"?/);
+  if (!match?.[1]) throw new Error(`no pid in ${JSON.stringify(result)}`);
+  return match[1];
+}
 
 describe("dev proxy", () => {
   it("serves a new client again after the child restarts", async () => {
@@ -72,15 +81,18 @@ describe("dev proxy", () => {
     await client.connect(transport);
     try {
       const first = await client.callTool({ name: "echo", arguments: { x: "one" } });
-      expect(JSON.stringify(first)).toContain("one");
+      const firstPid = pidOf(first);
 
       writeFileSync(fixture, `${FIXTURE}\n// restart\n`);
-      await new Promise((resolve) => setTimeout(resolve, 1_500));
 
-      const second = await client.callTool({ name: "echo", arguments: { x: "two" } });
-      expect(JSON.stringify(second)).toContain("two");
+      await expect
+        .poll(async () => pidOf(await client.callTool({ name: "echo", arguments: { x: "two" } })), {
+          timeout: 12_000,
+          interval: 200,
+        })
+        .not.toBe(firstPid);
     } finally {
       await client.close();
     }
-  }, 20_000);
+  }, 30_000);
 });

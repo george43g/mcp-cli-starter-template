@@ -29,8 +29,8 @@ function stdioParams(extra: Record<string, string> = {}) {
   };
 }
 
-describe("both clients", () => {
-  it("lists tools for an old client and lists and reads the skill for a new one", async () => {
+describe("both clients", { timeout: 30_000 }, () => {
+  it("lists tools for an old client", async () => {
     const old = new ClientV1({ name: "v1", version: "0" });
     const oldTransport = new StdioV1(stdioParams());
     await old.connect(oldTransport);
@@ -40,7 +40,9 @@ describe("both clients", () => {
     } finally {
       await old.close();
     }
+  });
 
+  it("lists and reads the skill for a new client", async () => {
     const client = new ClientV2(
       { name: "v2", version: "0" },
       { versionNegotiation: { mode: "auto" } },
