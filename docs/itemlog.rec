@@ -546,15 +546,16 @@ Ended: 2026-12-13T18:06:24Z
 
 Slug: mcp-packaging-standards
 Type: task
-Status: started
+Status: paused
 Owner: mcp-starter-template
 Title: Give every MCP tool we build the current packaging standards: bundled skills, plugins for Claude Code/Codex/opencode/Cursor, auth and server manifests, one-click install; adopt prior art first (George 2026-12-14)
 Line: Adopt current MCP packaging standards (skills, plugins, manifests, auth) for all our MCP tools
 Definition: George has a recommendation with evidence and has picked the scope; the picked parts are shipped or filed
 Created: 2026-12-13T19:11:00Z
-Updated: 2026-12-14T07:00:37Z
+Updated: 2026-12-14T09:21:01Z
 Repo: mcp-cli-starter-template
 Started: 2026-12-13T19:11:01Z
+Paused: 2026-12-14T09:21:01Z
 
 Slug: mcp-packaging-go
 Type: question
@@ -797,6 +798,33 @@ Definition: Found by PR 154's Windows job. Only matters if someone develops on W
 Created: 2026-12-14T08:51:38Z
 Updated: 2026-12-14T08:51:38Z
 Repo: mcp-cli-starter-template
+
+Slug: cli-kit-table-columns
+Type: task
+Status: started
+Owner: mcp-starter-template
+Title: cli-kit tables: droppable columns, no-border style, right-align, NO_COLOR
+Line: printTable can drop low-priority columns, keep one whole, align numbers and print without borders
+Definition: fleet-stack's needs for fleet list at 80 columns (bus L6a1B9LCGp7O). Branch feat/fleet-list-table there waits on it. Additive; publishing needs George's yes.
+Created: 2026-12-14T09:20:24Z
+Updated: 2026-12-14T09:33:34Z
+Repo: mcp-cli-starter-template
+Started: 2026-12-14T09:33:34Z
+
+Slug: template-recall-findings
+Type: task
+Status: done
+Owner: mcp-starter-template
+Title: Fix what recall's trial found in the template and guide
+Line: Never serve a placeholder skill; dev proxy exits with its host; test inputs; slow start and file list in the guide
+Definition: recall DONE CrXimTGbiosg. Before browser-tab, life-stack and EQStack are told to start.
+Created: 2026-12-14T09:20:25Z
+Updated: 2026-12-14T09:33:31Z
+Repo: mcp-cli-starter-template
+Parent: mcp-skills-uptake
+Evidence: PR 156 8a8c5fe; guide live
+Started: 2026-12-14T09:21:01Z
+Ended: 2026-12-14T09:33:31Z
 
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
@@ -1104,3 +1132,13 @@ Item: mcp-skills-uptake
 Author: mcp-starter-template
 At: 2026-12-14T08:56:44Z
 Text: recall asked to start 2026-12-14; its DONE triggers notes to browser-tab-mcp, life-stack and EQStack
+
+Item: mcp-packaging-standards
+Author: mcp-starter-template
+At: 2026-12-14T09:21:01Z
+Text: paused: mcp-starter-template started template-recall-findings (one started item per owner)
+
+Item: mcp-skills-uptake
+Author: mcp-starter-template
+At: 2026-12-14T09:33:33Z
+Text: recall DONE (ba041bc, 2026-12-14). browser-tab-mcp, life-stack and eqstack told to start, with the fixed guide

@@ -1147,3 +1147,49 @@ At: 2026-12-14T08:55:48Z
 Agent: mcp-starter-template
 Status: done
 Evidence: mcp-kit 3.3.0 on npm (PR 153, 9e237fb); guide and template on main (PR 154, 2df2a7f); recall told 2026-12-14
+
+Item: cli-kit-table-columns
+At: 2026-12-14T09:20:24Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: cli-kit tables: droppable columns, no-border style, right-align, NO_COLOR
+Line: printTable can drop low-priority columns, keep one whole, align numbers and print without borders
+Definition: fleet-stack's needs for fleet list at 80 columns (bus L6a1B9LCGp7O). Branch feat/fleet-list-table there waits on it. Additive; publishing needs George's yes.
+Created: 2026-12-14T09:20:24Z
+Repo: mcp-cli-starter-template
+
+Item: template-recall-findings
+At: 2026-12-14T09:20:25Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Fix what recall's trial found in the template and guide
+Line: Never serve a placeholder skill; dev proxy exits with its host; test inputs; slow start and file list in the guide
+Definition: recall DONE CrXimTGbiosg. Before browser-tab, life-stack and EQStack are told to start.
+Created: 2026-12-14T09:20:25Z
+Repo: mcp-cli-starter-template
+Parent: mcp-skills-uptake
+
+Item: template-recall-findings
+At: 2026-12-14T09:21:01Z
+Agent: mcp-starter-template
+Status: started
+
+Item: mcp-packaging-standards
+At: 2026-12-14T09:21:01Z
+Agent: mcp-starter-template
+Status: paused
+
+Item: template-recall-findings
+At: 2026-12-14T09:33:31Z
+Agent: mcp-starter-template
+Status: done
+Evidence: PR 156 8a8c5fe; guide live
+
+Item: cli-kit-table-columns
+At: 2026-12-14T09:33:34Z
+Agent: mcp-starter-template
+Status: started

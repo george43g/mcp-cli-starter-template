@@ -2740,6 +2740,10 @@ Where this block and a conversation summary disagree, this block is correct. Ope
 ### State
 The kit and the template with skills over MCP are shipped. recall has been asked to go first as the real consumer. Nothing is half done.
 
+### Now
+
+- 2026-12-14T09:33Z recall DONE; its findings merged (PR 156); browser-tab, life-stack, eqstack told to start. Grok builds cli-kit-table-columns in its worktree (brief in .fleet-local/shadow/). Next: review it, let fleet-stack try the branch, then ask George to publish.
+
 ### Constraints
 - George, 2026-12-14, on the upgrade: "yeah as a goal they should all be moved - that upgrade should be added as a task on every tools board".
 - George, 2026-12-14, on automation: "automation is the name of the game ... i just want to build stuff with the correct scalable and maintainable structure to begin with". He does not mind setting up apps on GCP if he releases something publicly.
