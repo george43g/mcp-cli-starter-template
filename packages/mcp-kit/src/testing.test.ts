@@ -286,6 +286,15 @@ describe("listingGaps", () => {
     ]);
   });
 
+  it("does not ask a read-only tool for a destructive hint", () => {
+    const tool = (readOnlyHint: boolean) => ({
+      ...complete,
+      tools: [{ name: "echo", title: "Echo", annotations: { readOnlyHint } }],
+    });
+    expect(listingGaps(tool(true))).toEqual([]);
+    expect(listingGaps(tool(false))).toEqual(["tool echo: no destructive hint"]);
+  });
+
   it("accepts a top-level tool title and a false destructive hint", () => {
     expect(
       listingGaps({

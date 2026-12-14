@@ -21,7 +21,8 @@
  * inspect `error.message` for the resource URI + hint.
  */
 
-import { perf } from "@george43g/robustness";
+import { perf, warn } from "@george43g/robustness";
+import { z } from "zod";
 import { wrapToolError } from "./prompt-injection.js";
 
 /**
@@ -105,6 +106,42 @@ export interface ResourceHandlers {
   onRead(request: { params: { uri: string } }): Promise<{ contents: ResourceContent[] }>;
 }
 
+const isoDateTime = z.iso.datetime({ offset: true });
+
+/**
+ * Drop a `size`, `priority` or `lastModified` that the protocol refuses. A
+ * client validates the list as one value, so a single bad date (a file time
+ * printed the wrong way, say) would hide every resource.
+ * A clean entry is returned as is.
+ */
+export function dropRefusedFields<T extends ResourceListEntry | ResourceTemplate>(entry: T): T {
+  const size = "size" in entry ? entry.size : undefined;
+  const { priority, lastModified } = entry.annotations ?? {};
+  const badSize = size !== undefined && !Number.isFinite(size);
+  const badPriority = priority !== undefined && !(priority >= 0 && priority <= 1);
+  const badDate = lastModified !== undefined && !isoDateTime.safeParse(lastModified).success;
+  if (!badSize && !badPriority && !badDate) return entry;
+
+  warn("resource_field_dropped", {
+    uri: "uri" in entry ? entry.uri : entry.uriTemplate,
+    fields: [
+      ...(badSize ? ["size"] : []),
+      ...(badPriority ? ["annotations.priority"] : []),
+      ...(badDate ? ["annotations.lastModified"] : []),
+    ],
+  });
+  const clean: ResourceListEntry | ResourceTemplate = { ...entry };
+  if (badSize && "size" in clean) delete clean.size;
+  if (badPriority || badDate) {
+    const annotations = { ...entry.annotations };
+    if (badPriority) delete annotations.priority;
+    if (badDate) delete annotations.lastModified;
+    if (Object.keys(annotations).length > 0) clean.annotations = annotations;
+    else delete clean.annotations;
+  }
+  return clean as T;
+}
+
 export function buildResourcesHandler(opts: BuildResourcesHandlerOptions): ResourceHandlers {
   const { provider, engineLabel = "ts" } = opts;
 
@@ -112,7 +149,7 @@ export function buildResourcesHandler(opts: BuildResourcesHandlerOptions): Resou
     const span = perf("resources.list");
     try {
       const resources = provider.list ? await provider.list() : [];
-      return { resources };
+      return { resources: resources.map(dropRefusedFields) };
     } finally {
       span.end();
     }
@@ -122,7 +159,7 @@ export function buildResourcesHandler(opts: BuildResourcesHandlerOptions): Resou
     const span = perf("resources.listTemplates");
     try {
       const resourceTemplates = provider.listTemplates ? await provider.listTemplates() : [];
-      return { resourceTemplates };
+      return { resourceTemplates: resourceTemplates.map(dropRefusedFields) };
     } finally {
       span.end();
     }

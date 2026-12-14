@@ -33,7 +33,7 @@ interface Snapshot {
   templates: Record<string, unknown>[];
 }
 
-async function serve(full: boolean) {
+async function serve(full: boolean, lastModified = notes.lastModified) {
   const registry = makeRegistry([
     {
       name: "echo",
@@ -73,7 +73,7 @@ async function serve(full: boolean) {
                     mimeType: "text/plain",
                     size: 4,
                     icons: [logo],
-                    annotations: notes,
+                    annotations: { ...notes, lastModified },
                   },
                   {
                     uri: "item://bare",
@@ -217,6 +217,23 @@ describe("identity fields over HTTP", { timeout: 30_000 }, () => {
       await handle.close();
     }
   });
+
+  it.each(["v1", "v2"] as const)(
+    "a %s client still lists everything when one entry has a bad date",
+    async (era) => {
+      const handle = await serve(true, "yesterday");
+      const client = await open(handle.url, era);
+      try {
+        const { resources } = await client.snap();
+        expect(resources).toHaveLength(3);
+        const health = resources.find((entry) => entry.uri === "health://status");
+        expect(health?.annotations).toEqual({ audience: ["user"], priority: 0.4 });
+      } finally {
+        await client.close();
+        await handle.close();
+      }
+    },
+  );
 
   it.each(["v1", "v2"] as const)(
     "a %s client sees today's keys when none of the new fields are set",

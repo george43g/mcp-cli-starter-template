@@ -65,6 +65,38 @@ describe("buildResourcesHandler", () => {
     expect(template).not.toHaveProperty("size");
   });
 
+  it("drops a value clients refuse, so one bad entry does not hide the whole list", async () => {
+    const good = { uri: "a://ok", name: "ok", size: 0, annotations: { priority: 1 } };
+    const h = buildResourcesHandler({
+      provider: {
+        list: () => [
+          {
+            uri: "a://bad",
+            name: "bad",
+            title: "Kept",
+            size: Number.NaN,
+            annotations: { audience: ["user"], priority: 7, lastModified: "yesterday" },
+          },
+          good,
+        ],
+        listTemplates: () => [
+          { uriTemplate: "t://{id}", name: "t", annotations: { lastModified: "2026-12-15" } },
+        ],
+        read: () => ({ uri: "x", mimeType: "text/plain", text: "" }),
+      },
+    });
+    const { resources } = await h.onList();
+    expect(resources[0]).toEqual({
+      uri: "a://bad",
+      name: "bad",
+      title: "Kept",
+      annotations: { audience: ["user"] },
+    });
+    expect(resources[1]).toBe(good);
+    const { resourceTemplates } = await h.onListTemplates();
+    expect(resourceTemplates[0]).toEqual({ uriTemplate: "t://{id}", name: "t" });
+  });
+
   it("onListTemplates returns provider's templates (empty by default)", async () => {
     const handler = buildResourcesHandler({
       provider: {

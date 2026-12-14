@@ -382,7 +382,7 @@ function iconGaps(owner: string, icons: readonly unknown[]): string[] {
  *
  * A tool's title may be the top-level `title` or `annotations.title`.
  * Read-only and destructive hints count when they are booleans, including
- * `false`. A server icon, and any other icon, must use `https:` or `data:`.
+ * `false`. A read-only tool needs no destructive hint. A server icon, and any other icon, must use `https:` or `data:`.
  */
 export function listingGaps(input?: ListingGapsInput | null): string[] {
   if (input === null || input === undefined || typeof input !== "object" || Array.isArray(input)) {
@@ -414,7 +414,11 @@ export function listingGaps(input?: ListingGapsInput | null): string[] {
       if (typeof tool.annotations?.readOnlyHint !== "boolean") {
         gaps.push(`tool ${name}: no read-only hint`);
       }
-      if (typeof tool.annotations?.destructiveHint !== "boolean") {
+      // The spec gives this hint a meaning only for a tool that can write.
+      if (
+        tool.annotations?.readOnlyHint !== true &&
+        typeof tool.annotations?.destructiveHint !== "boolean"
+      ) {
         gaps.push(`tool ${name}: no destructive hint`);
       }
       const icons = asList(tool.icons);

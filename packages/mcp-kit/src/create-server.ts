@@ -19,6 +19,7 @@ import type { SkillCatalog } from "@modelcontextprotocol/server/ext/skills";
 import type { Dispatch } from "./dispatch.js";
 import {
   buildResourcesHandler,
+  dropRefusedFields,
   type Icon,
   type ResourceTemplate as KitTemplate,
   type ResourceAnnotations,
@@ -127,8 +128,11 @@ async function registerResources(
 
   for (const entry of listed) {
     if (owningTemplate(entry.uri, templates, Template) !== undefined) continue;
-    mcp.registerResource(entry.name, entry.uri, resourceMeta(entry), async (uri) =>
-      asReadResult(await handlers.onRead({ params: { uri: uri.href } })),
+    mcp.registerResource(
+      entry.name,
+      entry.uri,
+      resourceMeta(dropRefusedFields(entry)),
+      async (uri) => asReadResult(await handlers.onRead({ params: { uri: uri.href } })),
     );
   }
 
@@ -145,12 +149,12 @@ async function registerResources(
               name: entry.name,
               // Omit a field the entry does not set, so the SDK keeps the
               // template's value. A set field overwrites it.
-              ...resourceMeta(entry),
+              ...resourceMeta(dropRefusedFields(entry)),
             }));
           return { resources };
         },
       }),
-      resourceMeta(template),
+      resourceMeta(dropRefusedFields(template)),
       async (uri) => asReadResult(await handlers.onRead({ params: { uri: uri.href } })),
     );
   }

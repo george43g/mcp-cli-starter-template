@@ -358,6 +358,11 @@ and each resource's title, description and MIME type. Pass them and both
 protocol eras send them. Leave them out and the wire stays as it is today.
 A tool's `annotations.title` is also sent as the tool's own `title`.
 
+Clients check a resource list as a whole, so one bad value would hide every
+resource. The kit drops a `size`, `priority` or `lastModified` the protocol
+refuses and logs `resource_field_dropped`. `lastModified` needs a full ISO time
+with an offset: `new Date(ms).toISOString()`.
+
 ```ts
 await createMcpServer({
   name: "example-repo-mcp",
