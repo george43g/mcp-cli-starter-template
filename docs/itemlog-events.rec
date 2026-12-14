@@ -1193,3 +1193,18 @@ Item: cli-kit-table-columns
 At: 2026-12-14T09:33:34Z
 Agent: mcp-starter-template
 Status: started
+
+Item: cli-kit-columns-publish-ok
+At: 2026-12-14T09:59:55Z
+Agent: mcp-starter-template
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Publish cli-kit's readable wide tables
+Line: Merge PR 157 to publish cli-kit (minor): wide tables hide less important columns instead of shrinking them all
+Definition: fleet list moves onto it next. fleet-stack tried it on 39 live agents and says publish.
+Created: 2026-12-14T09:59:55Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Publish the cli-kit tables with hideable columns? Yes = merge PR 157, which publishes a minor version to npm.
+Confirm: yes

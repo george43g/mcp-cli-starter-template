@@ -2742,7 +2742,7 @@ The kit and the template with skills over MCP are shipped. recall has been asked
 
 ### Now
 
-- 2026-12-14T09:52Z PR 157 (cli-kit tables with hideable columns) green; fleet-stack is trying it (QUERY tui-baseline). When it says yes, ask George to publish, then squash-merge and tell fleet-stack the version. Skills uptake: browser-tab, life-stack, eqstack told to start.
+- 2026-12-14T09:59Z PR 157 (cli-kit hideable columns, d39ad40) green, fleet-stack says publish; waits on George: cli-kit-columns-publish-ok. On yes: squash-merge, push nothing until npm view shows it, tell fleet-stack the version. browser-tab, life-stack, eqstack were told to move.
 
 ### Constraints
 - George, 2026-12-14, on the upgrade: "yeah as a goal they should all be moved - that upgrade should be added as a task on every tools board".
