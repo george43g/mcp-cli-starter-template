@@ -600,6 +600,42 @@ Created: 2026-12-13T22:00:10Z
 Updated: 2026-12-13T22:00:10Z
 Repo: mcp-cli-starter-template
 
+Slug: mcp-kit-publish-ok
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Publish mcp-kit with skills and the new MCP protocol
+Line: Merge PR 153 to publish mcp-kit (minor version): skills over MCP, both protocols, nothing changes for current apps
+Definition: The template PR 154 and recall's trial wait on it. Proven in live Claude Code; unmodified apps pass on it.
+Created: 2026-12-14T02:53:56Z
+Updated: 2026-12-14T02:53:56Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Publish the new mcp-kit? Yes = merge PR 153, which publishes it to npm.
+Confirm: yes
+
+Slug: scaffold-no-http-noop
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: mcp-scaffold --no-http still generates the HTTP transport
+Line: init --no-http still writes src/commands/http.ts and stress runs its HTTP cases; seen on main 2026-12-14
+Definition: Documented flag does nothing for the app; make it work or remove it from the docs.
+Created: 2026-12-14T02:53:57Z
+Updated: 2026-12-14T02:53:57Z
+Repo: mcp-cli-starter-template
+
+Slug: sdk-v2-lost-abort-upstream
+Type: idea
+Status: next
+Owner: mcp-starter-template
+Title: Report the SDK's lost client-disconnect signal upstream
+Line: SDK 2.5.0 drops a 2025 client's disconnect after a garbage collection; our kit works around it
+Definition: Posting to a public repo needs George's yes. Repro: request.clone() signal is held weakly in createMcpHandler's legacy path.
+Created: 2026-12-14T02:53:58Z
+Updated: 2026-12-14T02:53:58Z
+Repo: mcp-cli-starter-template
+
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
 %mandatory: Item Author At Text

@@ -2742,7 +2742,7 @@ George approved the build plan on 2026-12-14. It is in `docs/plans/2026-12-mcp-p
 
 ### Now
 
-- 2026-12-14T02:08Z Kit PR 153 green; live Claude Code check PASSED. Grok is fixing template review 1 (.fleet-local/shadow/template-skills-over-mcp/REVIEW-1.md). Next: re-verify it, open its PR, then ask George for the publish yes (merge PR 153).
+- 2026-12-14T02:54Z PR 153 (kit, aaabfb5) green, waits on George: item mcp-kit-publish-ok. On yes: ready, squash-merge, push nothing until npm view shows it. Then retarget 154 (b451e8e) to main, rebase, regen, merge. Then ask recall's lead.
 
 ### Constraints
 - George, 2026-12-14: "yes go ahead, either drive a subagent or a shadow or implementer session, I'll open a grok in this window".
