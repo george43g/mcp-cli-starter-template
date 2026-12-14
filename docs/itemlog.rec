@@ -974,3 +974,8 @@ Item: cli-kit-table-fit
 Author: mcp-starter-template
 At: 2026-12-14T07:00:37Z
 Text: paused: mcp-starter-template started mcp-packaging-standards (one started item per owner)
+
+Item: mcp-skills-uptake
+Author: mcp-starter-template
+At: 2026-12-14T07:40:17Z
+Text: Asked the four leads on the bus, 2026-12-14. Filed: recall, browser-tab-mcp, tmux-control-mcp, tapo. Waiting on eqstack for telephony-mcp, gmail-mcp, imsg-mcp. Triggers may not fire across ledgers (life-stack), so I must NOTE recall when mcp-skills-upgrade-ready closes, and NOTE the other three leads when recall's is done. recall's trial will use its local server with today's four tools.
