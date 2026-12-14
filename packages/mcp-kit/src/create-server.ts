@@ -44,7 +44,8 @@ export interface CreateMcpServerOptions {
 }
 
 export async function createMcpServer(opts: CreateMcpServerOptions): Promise<McpServer> {
-  const { McpServer, ResourceTemplate } = await import("@modelcontextprotocol/server");
+  const { McpServer, ProtocolError, ProtocolErrorCode, ResourceNotFoundError, ResourceTemplate } =
+    await import("@modelcontextprotocol/server");
   const mcp = new McpServer(
     {
       name: opts.name,
@@ -79,7 +80,35 @@ export async function createMcpServer(opts: CreateMcpServerOptions): Promise<Mcp
     return result as CallToolResult;
   });
 
-  if (opts.resources) await registerResources(mcp, opts.resources, ResourceTemplate);
+  if (opts.resources) {
+    await registerResources(mcp, opts.resources, ResourceTemplate);
+    // The SDK reads only registered addresses. The app's read() decides, as on
+    // the `server` path, so an app can answer an address it stopped listing.
+    const { onRead } = buildResourcesHandler({ provider: opts.resources });
+    // biome-ignore lint/complexity/useLiteralKeys: the accessor is protected
+    const registered = mcp.server["_getRequestHandler"]("resources/read");
+    if (registered) {
+      mcp.server.setRequestHandler("resources/read", async (request, ctx) => {
+        try {
+          return (await registered(
+            { jsonrpc: "2.0", id: ctx.mcpReq.id, ...request },
+            ctx,
+          )) as ReadResourceResult;
+        } catch (err) {
+          if (!(err instanceof ResourceNotFoundError)) throw err;
+          try {
+            return asReadResult(await onRead(request));
+          } catch (refused) {
+            throw new ProtocolError(
+              ProtocolErrorCode.InvalidParams,
+              refused instanceof Error ? refused.message : String(refused),
+              { uri: request.params.uri },
+            );
+          }
+        }
+      });
+    }
+  }
   return mcp;
 }
 

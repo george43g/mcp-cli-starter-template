@@ -363,6 +363,10 @@ resource. The kit drops a `size`, `priority` or `lastModified` the protocol
 refuses and logs `resource_field_dropped`. `lastModified` needs a full ISO time
 with an offset: `new Date(ms).toISOString()`.
 
+A client can read an address you do not list, if your `read()` answers it. Use
+that to keep an old address working after you rename it. What `read()` throws is
+the message the client sees.
+
 ```ts
 await createMcpServer({
   name: "example-repo-mcp",
