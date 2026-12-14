@@ -14,6 +14,8 @@ interface PackageJson {
   name: string;
   version: string;
   description?: string;
+  homepage?: string;
+  repository?: string | { url?: string };
   bin?: string | Record<string, string>;
 }
 
@@ -51,6 +53,20 @@ export function cliNameOf(p: Pick<PackageJson, "name" | "bin">): string {
 export const CLI_NAME = cliNameOf(pkg);
 export const APP_VERSION = pkg.version;
 export const APP_DESCRIPTION = pkg.description ?? "";
+
+/**
+ * A website the package already names. Homepage wins, then `repository`.
+ * Nothing is invented when both are absent.
+ */
+export function websiteFrom(p: Pick<PackageJson, "homepage" | "repository">): string | undefined {
+  const homepage = p.homepage?.trim() ?? "";
+  if (homepage !== "") return homepage;
+  const repo = p.repository;
+  const url = (typeof repo === "string" ? repo : repo?.url)?.trim() ?? "";
+  return url === "" ? undefined : url;
+}
+
+export const APP_WEBSITE = websiteFrom(pkg);
 
 /**
  * Substituted at build time by Vite `define` (see vite.config.ts).

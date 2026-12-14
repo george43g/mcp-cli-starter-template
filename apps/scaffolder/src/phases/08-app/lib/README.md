@@ -54,6 +54,14 @@ intended one (`unknown argument uper; did you mean upper?`), instead of the key
 being silently dropped. The advertised input schema stays open. A tool can opt
 out with `strictArgs: false` in its definition.
 
+## Resources
+
+Listed at `example-repo://server/health` and, when `MCP_DEV=1`,
+`example-repo://logs/recent/{n}`. `health://` and `logs://recent/<n>` still
+read, and are not listed. The server's title, description and icon come from
+the bin name and `package.json`; a website is sent only when `homepage` or
+`repository` already has one.
+
 ## Skill
 
 The server offers its own skill, `skills/example-repo/`, to clients that load

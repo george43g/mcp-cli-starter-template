@@ -93,13 +93,13 @@ George asked what makes the "MCP Resources" window in llama.cpp's chat page look
 | Icon beside it | `mimeType` |
 | Grey line under it | `description` |
 | Server logo | `icons` in the server's own details. That app loads only `https:` and `data:` addresses |
-| "5 templates" | Addresses with a blank to fill in, such as `logs://recent/{n}` |
+| "5 templates" | Addresses with a blank to fill in, such as `example-repo://logs/recent/{n}` |
 
-**We have** listing, reading, templates, `description` and `mimeType`, so our tools already appear there. **Our kit does not pass on** `title`, `icons`, `size` or `annotations` for an item, or `title`, `description`, `icons` and website for the server. SDK v2 sends all of them when given (checked 2026-12-15).
+**We have** listing, reading, templates, and the fields an app draws: a server's title, description, website and icon, and an item's `title`, `description`, `mimeType`, `icons`, `size` and `annotations`. SDK v2 sends them when given (checked 2026-12-15). The template sends a website only when `package.json` already names one.
 
 **Standard to meet:** the Resources section of MCP 2026-07-28, plus these rules of ours:
 
-1. Addresses are `<tool>://<group>/<item>`, for example `recall://server/health`. `skill://` is for skills only. Today's `health://` has no path, so it gets no folder. The template, recall, browser-tab-mcp and tmux-control-mcp all use it. Keep it working for a while when it is replaced.
+1. Addresses are `<tool>://<group>/<item>`, for example `example-repo://server/health`. `skill://` is for skills only. The template lists `example-repo://server/health` and `example-repo://logs/recent/{n}`. `health://` and `logs://recent/<n>` still read, and are not listed, so older callers keep working for a while.
 2. Every item has a `title`, a `description` and the right `mimeType`.
 3. Every server has a title, description, website and icon.
 4. Describe a JSON item's layout in its `description`. MCP has no schema field for resources; tools have `outputSchema`, which we already use.
