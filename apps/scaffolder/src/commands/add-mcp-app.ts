@@ -1,8 +1,9 @@
 /**
  * add-mcp-app command — append a second MCP app to an already-scaffolded
  * monorepo. Reuses the 08-app phase migration via codegen-mode + writes the
- * per-app agent files (.cursor/rules/<name>.mdc, .mcp.json entry) that the
- * 11-agent-files phase would have emitted for the first app.
+ * per-app agent files (.cursor/rules/<name>.mdc, .mcp.json entry, the app's
+ * own skill and its two links) that the 11-agent-files phase would have
+ * emitted for the first app.
  *
  * Root-level files that hard-code the first app's name (root mise.toml's
  * pinned `screenshots` task, README sections) are intentionally NOT touched;
@@ -14,6 +15,7 @@ import { join, resolve } from "node:path";
 import type { FsHelper } from "../core/fs.js";
 import { nameUpperOf, substitute } from "../core/templating.js";
 import { TEMPLATES } from "../generated/templates.js";
+import { stampAppSkill } from "../phases/11-agent-files/m1-agent-files.js";
 
 /** The dependency that makes a workspace an MCP app — same marker as scripts/lib/mcp-apps.mjs. */
 const MCP_MARKER = "@george43g/mcp-kit";
@@ -143,9 +145,11 @@ export function staleCiFilterWarning(cwd: string, name: string, scope: string): 
  * Write the per-app files the 11-agent-files phase would have written for
  * the first app:
  *   1. .cursor/rules/<name>.mdc — Cursor rules pointer (substituted)
- *   2. .mcp.json — append a new <name>-dev entry under mcpServers (the app's
+ *   2. skills/<name>/ plus the two install-tree links (phase 11's stamp)
+ *   3. .mcp.json — append a new <name>-dev entry under mcpServers (the app's
  *      name verbatim, so `foo` → `foo-dev` and `foo-mcp` → `foo-mcp-dev`).
- *      Skip with a notice if .mcp.json is missing or malformed.
+ *      Skip with a notice if .mcp.json is missing or malformed. The skill is
+ *      stamped either way: the new app's build copies skills/<name>.
  *
  * Routes everything through the ctx FsHelper so writeIfChanged + dry-run +
  * force semantics behave the same way the rest of the scaffolder does.
@@ -162,7 +166,16 @@ export async function writePerAppAgentFiles(args: {
   const notes: string[] = [];
   const vars = { name, nameUpper: nameUpperOf(name), scope };
 
-  // 1. .cursor/rules/<name>.mdc — lift the 11-agent-files lib template and
+  // The app's own skill, before the .mcp.json returns below: a repo with no
+  // .mcp.json still needs skills/<name>, or the new app's build dies.
+  const skill = await stampAppSkill({ fs, name, scope });
+  filesChanged.push(...skill.filesChanged);
+  notes.push(...skill.notes);
+  if (!fs.exists(`skills/${name}/SKILL.md`)) {
+    log.warn(`Internal: no skill template stamped for ${name}.`);
+  }
+
+  // .cursor/rules/<name>.mdc — lift the 11-agent-files lib template and
   //    substitute. The lib filename has "example-repo" in it; we land it at
   //    the new app's name.
   const ruleTemplateKey = "11-agent-files/lib/.cursor/rules/example-repo.mdc";

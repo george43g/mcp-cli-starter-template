@@ -6,7 +6,7 @@
  * task lists it as an input.
  */
 
-import { cpSync, mkdirSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -14,6 +14,13 @@ const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const repoRoot = path.resolve(appRoot, "../..");
 const from = path.join(repoRoot, "skills", "example-repo");
 const to = path.join(appRoot, "dist", "skills", "example-repo");
+
+if (!existsSync(from)) {
+  process.stderr.write(
+    `copy-app-skill: ${from} is missing; leaving dist without that skill. An owner may delete it.\n`,
+  );
+  process.exit(0);
+}
 
 mkdirSync(path.dirname(to), { recursive: true });
 cpSync(from, to, { recursive: true });

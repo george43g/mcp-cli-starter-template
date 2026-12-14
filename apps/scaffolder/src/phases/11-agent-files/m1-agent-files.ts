@@ -23,6 +23,7 @@
  * is stamped (dropped 2026-09-21).
  */
 
+import type { FsHelper } from "../../core/fs.js";
 import {
   appliedStatus,
   bootstrapsBareTree,
@@ -31,6 +32,7 @@ import {
   type MigrationResult,
 } from "../../core/migration.js";
 import { portPackage } from "../../core/package-port.js";
+import { applyRegistryBoundary } from "../../core/runtime-source.js";
 import { requireRepoName } from "../../core/target-inspection.js";
 import { nameUpperOf, substitute } from "../../core/templating.js";
 import { TEMPLATES } from "../../generated/templates.js";
@@ -128,6 +130,44 @@ function templateSkillNames(name: string): string[] {
     .filter((key) => key.startsWith(`${LIB_PREFIX}${SKILLS_DIR}/`))
     .map((key) => substitute(key.slice(LIB_PREFIX.length), { name, nameUpper: nameUpperOf(name) }));
   return skillNamesIn(paths);
+}
+
+/**
+ * Stamp `skills/<name>/` for one app and link both install trees.
+ *
+ * `add-mcp-app` cannot call `portPackage`: that reads the repo name, which is
+ * the first app. This is the same path-and-content substitution, limited to
+ * the skill templates, then `linkSkills`.
+ */
+export async function stampAppSkill(args: {
+  fs: FsHelper;
+  name: string;
+  scope: string;
+}): Promise<{ filesChanged: string[]; notes: string[] }> {
+  const { fs, name, scope } = args;
+  const vars = { name, nameUpper: nameUpperOf(name), scope };
+  const filesChanged: string[] = [];
+  const notes: string[] = [];
+  const prefix = `${LIB_PREFIX}${SKILLS_DIR}/`;
+  for (const key of Object.keys(TEMPLATES)) {
+    if (!key.startsWith(prefix)) continue;
+    const rel = key.slice(LIB_PREFIX.length);
+    const targetPath = substitute(rel, vars);
+    const rendered = applyRegistryBoundary(targetPath, substitute(TEMPLATES[key] ?? "", vars));
+    const outcome = await fs.writeIfChanged(targetPath, rendered);
+    if (outcome !== "unchanged") {
+      filesChanged.push(targetPath);
+      notes.push(`wrote ${targetPath}`);
+    }
+  }
+  const links = await linkSkills({ dryRun: false, fs }, [name]);
+  for (const link of links.changed) {
+    filesChanged.push(link);
+    notes.push(`linked ${link}`);
+  }
+  const refused = refusedFollowUp(links.refused);
+  if (refused) notes.push(refused);
+  return { filesChanged, notes };
 }
 
 async function writeMinimalAgentFiles(
