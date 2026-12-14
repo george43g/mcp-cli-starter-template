@@ -1,3 +1,10 @@
+# [@george43g/cli-kit-v2.1.0](https://github.com/george43g/mcp-cli-starter-template/compare/cli-kit-v2.0.3...cli-kit-v2.1.0) (2026-12-14)
+
+
+### Features
+
+* **cli-kit:** keep wide tables readable on a narrow terminal ([#157](https://github.com/george43g/mcp-cli-starter-template/issues/157)) ([da33a45](https://github.com/george43g/mcp-cli-starter-template/commit/da33a4565426653d12041fa144733d2c47e4cf36))
+
 # [@george43g/cli-kit-v2.0.3](https://github.com/george43g/mcp-cli-starter-template/compare/cli-kit-v2.0.2...cli-kit-v2.0.3) (2026-12-14)
 
 
