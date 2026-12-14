@@ -21,13 +21,23 @@ The app's `skills/` folder is the only source either way. Do not put the same sk
 
 It is an open MCP extension, not a Claude feature, but support is young. On 2026-12-14: Claude Code (2.1.331 or later), Claude on the web, and VS Code (1.147 or later) load them. Codex, ChatGPT, Cursor and Grok do not; opencode has it behind a flag. Current list: [implementations](https://github.com/modelcontextprotocol/ext-skills/blob/main/docs/implementations.md). Clients without it still use your tools as before.
 
-So do not delete an installed skill because the server now offers it.
+So the installed file still has a job: it serves the apps that can't load the server's copy.
 
-## One copy per client
+## One copy per client: the server's
 
-A client that has the skill as a file AND connects to the server lists it twice: `browser-tab` and `<server>:browser-tab`. They drift, too: the served copy changes only when the server restarts.
+George's rule, 2026-12-15: **where an app can load a served skill, it takes the skill from the server.** The installed file stays only for apps that can't (Codex, Cursor, Grok, opencode). The served copy always matches the tools it describes, and connecting the server is all the setup there is.
 
-Before you move, look for the skill in `~/.claude/skills`, in the repo's `.claude/skills`, and in any plugin. If a client has the file, keep the file and set `MCP_DISABLE_SKILLS=1` on that client's server entry. Your own repo is the usual case: it links its skill, and its dev server offers the same one. The template's dev server entries set the switch already. Never serve a skill that is installed globally for another reason.
+A client with both lists the skill twice: `browser-tab` and `<server>:browser-tab`. Claude Code reads files from `~/.claude/skills`; the other agents read `~/.agents/skills`. So the first link goes and the second stays, in this order:
+
+1. Move the server and see the skill load in a live Claude Code session (below). Two copies show for a while; that is expected.
+2. Then have the `~/.claude/skills` link removed. Global links are written by fleet-stack's `link-skills` from `external.conf`, so ask fleet-stack; a link deleted by hand comes back. Never remove it before step 1 passes, or Claude Code has no skill at all.
+
+Check first that nobody needs the skill in `claude -p`, the Agent SDK, a cloud session or GitHub Actions. Those don't load served skills. They keep the tools and lose the skill.
+
+**Two exceptions:**
+
+- **A skill that is useful without the server** stays an installed file, and the server does not offer it. `humans` in imsg-mcp is one.
+- **Your own repo, for now.** It links its skill in `.claude/skills`, so the template's dev server entries set `MCP_DISABLE_SKILLS=1`. Leave that as stamped: `link-repo-skills --check` fails a repo without the Claude link. mcp-cli-starter-template item `own-repo-skill-from-server` tracks turning it round.
 
 ## First, check the skill is written
 

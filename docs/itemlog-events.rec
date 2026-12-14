@@ -1246,3 +1246,35 @@ BlockedOn: george
 Asks: OK that Claude Code gets a tool's skill from its server only, and the installed file stays just for apps that can't load served skills yet?
 Link: docs/MCP_STANDARDS_2026-12.md
 Confirm: yes
+
+Item: skill-server-first
+At: 2026-12-14T20:01:16Z
+Agent: mcp-starter-template
+Status: done
+Answer: allow
+AnsweredBy: george
+Evidence: answered by george
+
+Item: cli-kit-table-columns
+At: 2026-12-14T20:01:17Z
+Agent: mcp-starter-template
+Status: done
+Evidence: cli-kit 2.1.0 on npm with provenance; release run 49376529045 success; PR 157
+
+Item: own-repo-skill-from-server
+At: 2026-12-14T20:01:18Z
+Agent: mcp-starter-template
+Type: task
+Status: later
+Owner: mcp-starter-template
+Title: A tool's own repo takes its skill from the dev server too
+Line: Generated repos drop the Claude link to their own skill and let the dev server offer it
+Definition: Follows skill-server-first (George, 2026-12-15). Today the template links the app's skill in .claude/skills and its dev server sets MCP_DISABLE_SKILLS=1. Measured 2026-12-15: the dev proxy answers in 0.6-0.8 s at load 21, inside Claude Code's 3 s. Blocked until fleet-stack's link-repo-skills --check accepts a skill linked for other agents only; today it exits 1. Done when a fresh repo shows its written skill once in a live Claude Code session, from the server.
+Created: 2026-12-14T20:01:18Z
+Repo: mcp-cli-starter-template
+DependsOn: mcp-server-identity
+
+Item: mcp-server-identity
+At: 2026-12-14T20:01:20Z
+Agent: mcp-starter-template
+Status: started

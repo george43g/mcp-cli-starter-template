@@ -5,7 +5,7 @@ Researched 2026-12-14 for George. It answers three questions: do skills over MCP
 ## Short answers
 
 1. **Skills over MCP is an open standard, not a Claude feature, but few apps read it yet.** Claude Code, Claude on the web and VS Code do. Codex, ChatGPT, Cursor and Grok do not.
-2. **So keep installed skill files as the main copy.** They work in every agent George uses. Let the server's copy cover people who only have the server. Where both exist, switch the server's copy off.
+2. **The server supplies the skill wherever the app can load it.** George decided this on 2026-12-15. Having the server connected brings its skill, always at the matching version. The installed file stays only for apps that can't load served skills yet: Codex, Cursor, Grok and opencode.
 3. **The form filled itself in from two small public JSON files.** Any server can publish them. They only matter for a server on the internet with a login; none of ours is one today.
 4. **OIDC** is the "who is this person" part of sign-in. OAuth says "this app may act for you"; OIDC adds "and you are george@…". Porkbun doesn't publish it, which is why that box was greyed out. It is optional.
 
@@ -29,21 +29,28 @@ A served skill also does less than an installed one. Claude Code ignores its `al
 
 ## Duplicates
 
-Claude Code lists both copies: `browser-tab`, and `<server>:browser-tab`. Its docs say to [put each skill in one place](https://code.claude.com/docs/en/mcp#choose-between-plugin-skills-and-mcp-skills), and prefer an installed copy when the skill is the same for every user. Ours are.
+Claude Code lists both copies: `browser-tab`, and `<server>:browser-tab`. Its docs say to [put each skill in one place](https://code.claude.com/docs/en/mcp#choose-between-plugin-skills-and-mcp-skills). They prefer an installed copy when the skill is the same for every user; we chose the server's copy because it can't drift from the tools it describes.
 
-| Where | Duplicate after the move? |
+| Where | Duplicate after the move, if nothing else changes? |
 |---|---|
 | browser-tab-mcp | **Yes**, wherever its server is connected. The skill is installed globally |
-| This repo, and every repo made from the template | No. It would have, because the dev server offered the skill the repo already links; PR 154 switches that off |
+| This repo, and every repo made from the template | No. PR 154 switches the skill off in the dev server, because the repo links it as a file. That is the old rule; `own-repo-skill-from-server` turns it round |
 | up-bank-mcp (offline) | Likely. Its plugin carries both the server and the repo's skill |
 | imsg-mcp | Not if it serves only `imsg-mcp`. It must not serve `humans`, which is global |
 | recall, tmux-control-mcp | No. They have a skill that is not installed anywhere |
 | tapo | Possible, for work inside that app: its skill is staged but not on main yet (life-stack, 2026-12-14) |
 | telephony-mcp, gmail-mcp | No. They have no skill to serve yet |
 
-**Recommended rule: the installed file wins.** If a client already has the skill as a file, that client's server entry sets `MCP_DISABLE_SKILLS=1`. George chose the same way on 2026-10-09 for a duplicated plugin: "Disable plugin, keep skills".
+**Rule: the server wins where the app can load its skill** (George, 2026-12-15, `skill-server-first`). It replaces this report's first advice, "the installed file wins", which he turned down. Claude Code reads files from `~/.claude/skills` and the other agents from `~/.agents/skills`, so the first link can go while the second stays. When an app learns to load served skills, its file goes too.
 
-What this means for George: for browser-tab the move brings the new protocol but no visible skill change. The gain is for tools whose skill isn't installed, and for anyone else who uses the server.
+The order matters, because removing the file first leaves Claude Code with no skill:
+
+1. The tool moves to `createServer` and its skill shows in a live Claude Code session.
+2. Its `~/.claude/skills` link goes. fleet-stack's linker has to learn "other apps only" first.
+
+What it costs: `claude -p`, the Agent SDK, cloud sessions and GitHub Actions don't load served skills, so those runs lose the skill and keep the tools. A session that isn't connected to the server doesn't get the skill either, which is the point: no tool, no skill.
+
+This covers skills that describe one server's tools. A skill that is useful without the server, such as `humans`, stays an installed file and is never served.
 
 ## How the form fills itself in
 
@@ -127,7 +134,7 @@ Most of these control George's own Mac, so the internet form will never fit them
 
 | # | Item | What | When |
 |---|---|---|---|
-| 1 | `skill-one-copy-rule` | George confirms "the installed file wins" | Now |
+| 1 | `skill-server-first` | Claude Code takes a tool's skill from its server; the file stays for the other apps | Decided 2026-12-15. Applied to each tool after it moves |
 | 2 | `mcp-skill-dup-dev-server` | Template's dev server entry sets the off switch, so a generated repo doesn't list its own skill twice | Done in PR 154 |
 | 3 | `mcp-server-identity` | Kit passes title, description, icon and website for the server, and title, icon, size and annotations for each resource; every tool has a `title`; the template's addresses get a path | Next kit release |
 | 4 | `mcp-conformance-ci` | Run the [official conformance tests](https://github.com/modelcontextprotocol/conformance) on the template | After PR 154 |

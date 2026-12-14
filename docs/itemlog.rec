@@ -729,16 +729,17 @@ Ended: 2026-12-14T08:51:37Z
 
 Slug: mcp-server-identity
 Type: task
-Status: next
+Status: started
 Owner: mcp-starter-template
 Title: Kit: identity for servers and resources, and addresses with a path
 Line: Pass title, icon and description for servers and resources, so apps can draw them without anyone typing
 Definition: SDK v2 supports title, description, icons and websiteUrl. Claude's directory requires title and read-only/destructive hints on every tool. Done: options in createMcpServer, set in the template, conformance helper warns when missing.
 Created: 2026-12-14T08:51:30Z
-Updated: 2026-12-14T19:45:17Z
+Updated: 2026-12-14T20:01:20Z
 Repo: mcp-cli-starter-template
 Parent: mcp-packaging-standards
 Link: docs/MCP_STANDARDS_2026-12.md
+Started: 2026-12-14T20:01:20Z
 
 Slug: mcp-conformance-ci
 Type: task
@@ -805,15 +806,17 @@ Repo: mcp-cli-starter-template
 
 Slug: cli-kit-table-columns
 Type: task
-Status: started
+Status: done
 Owner: mcp-starter-template
 Title: cli-kit tables: droppable columns, no-border style, right-align, NO_COLOR
 Line: printTable can drop low-priority columns, keep one whole, align numbers and print without borders
 Definition: fleet-stack's needs for fleet list at 80 columns (bus L6a1B9LCGp7O). Branch feat/fleet-list-table there waits on it. Additive; publishing needs George's yes.
 Created: 2026-12-14T09:20:24Z
-Updated: 2026-12-14T09:33:34Z
+Updated: 2026-12-14T20:01:17Z
 Repo: mcp-cli-starter-template
+Evidence: cli-kit 2.1.0 on npm with provenance; release run 49376529045 success; PR 157
 Started: 2026-12-14T09:33:34Z
+Ended: 2026-12-14T20:01:17Z
 
 Slug: template-recall-findings
 Type: task
@@ -850,18 +853,34 @@ Ended: 2026-12-14T19:45:46Z
 
 Slug: skill-server-first
 Type: question
-Status: next
+Status: done
 Owner: mcp-starter-template
 Title: The server supplies a tool's skill wherever the app can load it
 Line: Claude Code takes the skill from the MCP server; the file stays only for Codex, Cursor and Grok until they support it
 Definition: George's idea, 2026-12-15, replacing skill-one-copy-rule. Claude Code reads ~/.claude/skills and the others ~/.agents/skills, so one link can go and the other stay.
 Created: 2026-12-14T19:49:08Z
-Updated: 2026-12-14T19:49:08Z
+Updated: 2026-12-14T20:01:16Z
 Repo: mcp-cli-starter-template
 BlockedOn: george
 Asks: OK that Claude Code gets a tool's skill from its server only, and the installed file stays just for apps that can't load served skills yet?
+Answer: allow
+AnsweredBy: george
+Evidence: answered by george
 Link: docs/MCP_STANDARDS_2026-12.md
 Confirm: yes
+Ended: 2026-12-14T20:01:16Z
+
+Slug: own-repo-skill-from-server
+Type: task
+Status: later
+Owner: mcp-starter-template
+Title: A tool's own repo takes its skill from the dev server too
+Line: Generated repos drop the Claude link to their own skill and let the dev server offer it
+Definition: Follows skill-server-first (George, 2026-12-15). Today the template links the app's skill in .claude/skills and its dev server sets MCP_DISABLE_SKILLS=1. Measured 2026-12-15: the dev proxy answers in 0.6-0.8 s at load 21, inside Claude Code's 3 s. Blocked until fleet-stack's link-repo-skills --check accepts a skill linked for other agents only; today it exits 1. Done when a fresh repo shows its written skill once in a live Claude Code session, from the server.
+Created: 2026-12-14T20:01:18Z
+Updated: 2026-12-14T20:01:18Z
+Repo: mcp-cli-starter-template
+DependsOn: mcp-server-identity
 
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
@@ -1189,3 +1208,8 @@ Item: mcp-server-identity
 Author: mcp-starter-template
 At: 2026-12-14T19:45:19Z
 Text: Widened 2026-12-15 after George asked about llama.cpp's MCP Resources window: also title, icons, size and annotations on resources, and template addresses as <tool>://<group>/<item>, with health:// kept working. See docs/MCP_STANDARDS_2026-12.md, "How an app draws a server's resource browser".
+
+Item: mcp-skills-uptake
+Author: mcp-starter-template
+At: 2026-12-14T20:01:19Z
+Text: Rule changed 2026-12-15 (skill-server-first): after a tool's skill shows live from its server, its ~/.claude/skills link goes and the ~/.agents/skills one stays. Only browser-tab has a global link today. Order: move, see it live, then unlink.
