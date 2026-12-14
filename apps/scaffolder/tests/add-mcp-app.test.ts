@@ -246,6 +246,8 @@ describe("writePerAppAgentFiles()", () => {
     expect(Object.keys(mcp.mcpServers).sort()).toEqual(["bar-dev", "foo-mcp-dev"]);
     expect(mcp.mcpServers["bar-dev"].args[1]).toBe("apps/bar/scripts/mcp-dev-proxy.ts");
     expect(mcp.mcpServers["bar-dev"].env.MCP_DEV_ENTRY).toBe("apps/bar/src/index.ts");
+    // The repo links skills/bar as a file, so the dev server must not serve it too.
+    expect(mcp.mcpServers["bar-dev"].env.MCP_DISABLE_SKILLS).toBe("1");
   });
 
   it("stamps skills/<name> and links both install trees", async () => {

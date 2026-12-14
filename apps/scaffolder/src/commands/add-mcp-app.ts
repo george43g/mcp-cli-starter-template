@@ -221,6 +221,8 @@ export async function writePerAppAgentFiles(args: {
         MCP_DEV: "1",
         MCP_DEV_ENTRY: `apps/${name}/src/index.ts`,
         MCP_DEV_WATCH_DIR: `apps/${name}/src`,
+        // The repo already links this skill as a file; a served copy would list it twice.
+        MCP_DISABLE_SKILLS: "1",
       },
     };
     parsed.mcpServers = servers;

@@ -17,6 +17,18 @@ Use a plugin when the server is public, or a second person installs it. A plugin
 
 The app's `skills/` folder is the only source either way. Do not put the same skill in the plugin and on the server. The generated plugin, when you add one later, starts the server with the off switch below.
 
+## Which clients load a served skill
+
+It is an open MCP extension, not a Claude feature, but support is young. On 2026-12-14: Claude Code (2.1.331 or later), Claude on the web, and VS Code (1.147 or later) load them. Codex, ChatGPT, Cursor and Grok do not; opencode has it behind a flag. Current list: [implementations](https://github.com/modelcontextprotocol/ext-skills/blob/main/docs/implementations.md). Clients without it still use your tools as before.
+
+So do not delete an installed skill because the server now offers it.
+
+## One copy per client
+
+A client that has the skill as a file AND connects to the server lists it twice: `browser-tab` and `<server>:browser-tab`. They drift, too: the served copy changes only when the server restarts.
+
+Before you move, look for the skill in `~/.claude/skills`, in the repo's `.claude/skills`, and in any plugin. If a client has the file, keep the file and set `MCP_DISABLE_SKILLS=1` on that client's server entry. Your own repo is the usual case: it links its skill, and its dev server offers the same one. The template's dev server entries set the switch already. Never serve a skill that is installed globally for another reason.
+
 ## Move from `server` to `createServer`
 
 1. Keep `startStdio({ server })` and `startHttpServer({ server })` for any caller that already built a server. That path stays on the old protocol. Do not wrap that server in a factory. The SDK closes the first server it built when a client falls back.
