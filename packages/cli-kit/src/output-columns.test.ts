@@ -233,6 +233,37 @@ describe("dropping columns", () => {
   });
 });
 
+describe("a keep column longer than the readable floor", () => {
+  // From fleet-stack's real `fleet list`: names were cut to 12 characters while
+  // less important columns stayed on screen.
+  const AGENTS = {
+    head: [
+      { label: "name", keep: true },
+      { label: "state" },
+      { label: "kind", priority: 1 },
+      { label: "seen", priority: 2 },
+      { label: "model", priority: 3 },
+    ],
+    rows: (name: string) => [name, "running", "tui", "2 minutes ago", "claude-opus-5-5"],
+  };
+  const names = ["fleet-stack-codex", "fleet-stack-grok", "mcp-starter-template"];
+
+  it.each(["grid", "plain"] as const)("stays whole while a column can still go (%s)", (style) => {
+    for (const columns of [80, 60, 50, 40]) {
+      const out = stripVTControlCharacters(render(names, { ...AGENTS, style }, columns, true));
+      for (const name of names) expect(out, `${columns} columns`).toContain(name);
+      for (const line of out.split("\n")) expect(displayWidth(line)).toBeLessThanOrEqual(columns);
+    }
+  });
+
+  it("drops the hint before it cuts the hidden names", () => {
+    const out = render(names, { ...AGENTS, style: "plain" }, 40, true)
+      .trimEnd()
+      .split("\n");
+    expect(out.at(-1)).toBe("hidden: kind, seen, model");
+  });
+});
+
 describe("plain style", () => {
   it("has no borders and no trailing spaces", () => {
     const spec = {

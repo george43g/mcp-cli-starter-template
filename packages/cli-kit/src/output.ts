@@ -242,7 +242,10 @@ function fitColumns(
   const dropped: Column[] = [];
   while (true) {
     const available = availableFor(shown.length);
-    const floored = shrinkTo(shown, available, (column) => Math.min(column.natural, READABLE));
+    // A keep column has no floor to fall to while another column can still go.
+    const floored = shrinkTo(shown, available, (column) =>
+      column.keep ? column.natural : Math.min(column.natural, READABLE),
+    );
     const fitted = floored.reduce((sum, width) => sum + width, 0) <= available;
     if (fitted) return { shown, widths: floored, dropped };
     const victim = lowestPriority(shown);
@@ -259,7 +262,9 @@ function hiddenLine(dropped: Column[], width: number): string {
     .slice()
     .sort((a, b) => a.index - b.index)
     .map((column) => column.label);
-  const text = `hidden: ${names.join(", ")} (widen the window to see them)`;
+  const list = `hidden: ${names.join(", ")}`;
+  const hinted = `${list} (widen the window to see them)`;
+  const text = hinted.length <= width ? hinted : list;
   // One borderless cell, so the cut is the library's, including colour codes.
   const table = new Table({
     chars: PLAIN_CHARS,
