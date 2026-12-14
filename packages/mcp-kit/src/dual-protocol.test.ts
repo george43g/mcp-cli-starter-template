@@ -56,7 +56,10 @@ afterEach(async () => {
   }
 });
 
-describe("createServer serves both protocols", () => {
+// Most cases start one to three Node processes through the tsx loader. One start
+// is ~0.25 s on an idle laptop and ~1.8 s on a loaded machine, so Vitest's 5 s
+// default failed on CI with nothing stuck.
+describe("createServer serves both protocols", { timeout: 30_000 }, () => {
   it("rejects a call that passes both shapes or neither", async () => {
     // @ts-expect-error neither server nor createServer
     await expect(startStdio({ entrypoint: "t" })).rejects.toThrow(/exactly one/);
@@ -85,10 +88,10 @@ describe("createServer serves both protocols", () => {
     ).rejects.toThrow(/exactly one/);
   });
 
-  it("serves tools, resources and a skill to a v1 and a v2 client over stdio", async () => {
-    const skill = writeSkill();
-    for (const era of ["v1", "v2"] as const) {
-      const session = await connectStdio(era, { FIXTURE_SKILL_DIR: skill });
+  it.each(["v1", "v2"] as const)(
+    "serves tools, resources and a skill to a %s client over stdio",
+    async (era) => {
+      const session = await connectStdio(era, { FIXTURE_SKILL_DIR: writeSkill() });
       try {
         if (era === "v2") {
           const client = session.client as ClientV2;
@@ -131,8 +134,8 @@ describe("createServer serves both protocols", () => {
       } finally {
         await session.close();
       }
-    }
-  });
+    },
+  );
 
   it("serves tools, resources and a skill to a v1 and a v2 client over HTTP", async () => {
     const skill = writeSkill();
@@ -313,7 +316,8 @@ describe("createServer serves both protocols", () => {
           params: { name: "wait", arguments: {} },
         }),
       });
-      setTimeout(() => controller.abort(), 50);
+      await expect.poll(() => readMaybe(httpFile), { timeout: 10_000 }).toContain("started");
+      controller.abort();
       await pending.catch(() => undefined);
       await expect.poll(() => readMaybe(httpFile), { timeout: 4_000 }).toContain("aborted");
     } finally {
@@ -360,7 +364,8 @@ describe("createServer serves both protocols", () => {
           params: { name: "wait", arguments: {}, _meta: modernMeta },
         }),
       });
-      setTimeout(() => controller.abort(), 50);
+      await expect.poll(() => readMaybe(httpFile), { timeout: 10_000 }).toContain("started");
+      controller.abort();
       await pending.catch(() => undefined);
       await expect.poll(() => readMaybe(httpFile), { timeout: 4_000 }).toContain("aborted");
     } finally {

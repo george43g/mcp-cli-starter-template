@@ -42,6 +42,7 @@ const wait: ToolDefinition = {
   output: z.object({ y: z.string() }),
   annotations: { readOnlyHint: true },
   handler: async (_input, signal) => {
+    if (signalFile) appendFileSync(signalFile, "started\n");
     await new Promise<void>((resolve) => {
       const finish = () => {
         if (signalFile) appendFileSync(signalFile, "aborted\n");
