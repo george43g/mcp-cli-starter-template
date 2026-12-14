@@ -8,13 +8,6 @@
 
 import { APP_DESCRIPTION, APP_WEBSITE, CLI_NAME } from "./meta.js";
 
-/**
- * Names `mcp-scaffold` accepts. Each of them is a legal URI scheme: a letter,
- * then letters, digits and hyphens. RFC 3986 allows `+` and `.` as well; the
- * scaffolder does not.
- */
-const TOOL_NAME = /^[a-z][a-z0-9-]*$/;
-
 const PALETTE = [
   "#1d4e89",
   "#0f6e56",
@@ -30,24 +23,18 @@ const PALETTE = [
   "#1e5631",
 ] as const;
 
+/**
+ * A legal URI scheme from the bin name: a letter, then letters, digits and
+ * `+ . -`. Every name `mcp-scaffold` accepts passes unchanged. A bin renamed by
+ * hand may not be legal (`my_tool`), and that must not stop the app starting.
+ */
 export function resourceScheme(name: string): string {
-  if (!TOOL_NAME.test(name)) {
-    throw new Error(`resource scheme: "${name}" is not a tool name the scaffolder accepts`);
-  }
-  return name;
+  const legal = name.toLowerCase().replace(/[^a-z0-9+.-]/g, "-");
+  return /^[a-z]/.test(legal) ? legal : `app-${legal}`;
 }
 
 /** The app's resource scheme. `example-repo://server/health`. */
 export const RESOURCE_SCHEME = resourceScheme(CLI_NAME);
-
-function escapeXml(text: string): string {
-  return text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&apos;");
-}
 
 function colourOf(name: string): string {
   let hash = 0;
@@ -57,8 +44,9 @@ function colourOf(name: string): string {
 
 /** A small SVG `data:` picture: the name's first letter, on a colour from the name. */
 export function monogramIcon(name: string): string {
+  // The scheme's first character is always a-z, so nothing here needs escaping.
   const scheme = resourceScheme(name);
-  const letter = escapeXml((scheme[0] ?? "a").toUpperCase());
+  const letter = scheme.charAt(0).toUpperCase();
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
     `<rect width="64" height="64" rx="12" fill="${colourOf(scheme)}"/>` +

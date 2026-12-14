@@ -55,15 +55,17 @@ export const APP_VERSION = pkg.version;
 export const APP_DESCRIPTION = pkg.description ?? "";
 
 /**
- * A website the package already names. Homepage wins, then `repository`.
- * Nothing is invented when both are absent.
+ * A website the package already names. Homepage wins, then `repository`, whose
+ * usual npm form (`git+https://host/a/b.git`) becomes the page a person opens.
+ * Anything else that is not a web address is left out; nothing is invented.
  */
 export function websiteFrom(p: Pick<PackageJson, "homepage" | "repository">): string | undefined {
-  const homepage = p.homepage?.trim() ?? "";
-  if (homepage !== "") return homepage;
-  const repo = p.repository;
-  const url = (typeof repo === "string" ? repo : repo?.url)?.trim() ?? "";
-  return url === "" ? undefined : url;
+  const repo = typeof p.repository === "string" ? p.repository : p.repository?.url;
+  const page = repo
+    ?.trim()
+    .replace(/^git\+/, "")
+    .replace(/\.git$/, "");
+  return [p.homepage?.trim(), page].find((url) => url !== undefined && /^https?:\/\//.test(url));
 }
 
 export const APP_WEBSITE = websiteFrom(pkg);

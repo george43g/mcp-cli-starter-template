@@ -60,7 +60,8 @@ Listed at `example-repo://server/health` and, when `MCP_DEV=1`,
 `example-repo://logs/recent/{n}`. `health://` and `logs://recent/<n>` still
 read, and are not listed. The server's title, description and icon come from
 the bin name and `package.json`; a website is sent only when `homepage` or
-`repository` already has one.
+`repository` already has one. To use your own icon, edit `APP_ICON` in
+`src/identity.ts`.
 
 ## Skill
 

@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { loadAppSkills } from "../src/skills.js";
+import { hasWrittenSkill, loadAppSkills } from "../src/skills.js";
 
 const roots: string[] = [];
 
@@ -36,6 +36,13 @@ describe("loadAppSkills", () => {
   it("does not offer the scaffold's placeholder", async () => {
     const dir = skillDir("<!--\nAI AGENT INSTRUCTIONS — READ THIS BLOCK FIRST.\n-->\n# Demo");
     expect(await loadAppSkills(dir)).toBeUndefined();
+  });
+
+  // The kit skips a skill it cannot parse with only a warning, for example when
+  // the description has an unquoted ": ". This is the app's real folder.
+  it("offers this app's own skill once it is written", async () => {
+    const skills = await loadAppSkills();
+    expect(skills?.entries.length ?? 0).toBe(hasWrittenSkill() ? 1 : 0);
   });
 
   it("starts without skills when the folder is missing", async () => {

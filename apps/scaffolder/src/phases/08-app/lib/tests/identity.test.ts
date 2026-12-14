@@ -2,9 +2,9 @@ import { startHttpServer } from "@george43g/mcp-kit";
 import { listingGaps } from "@george43g/mcp-kit/testing";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { describe, expect, it } from "vitest";
-import { monogramIcon, resourceScheme } from "../src/identity.js";
+import { APP_ICON, monogramIcon, resourceScheme } from "../src/identity.js";
 import { buildMcpServer } from "../src/index.js";
-import { websiteFrom } from "../src/meta.js";
+import { APP_WEBSITE, websiteFrom } from "../src/meta.js";
 
 const ODD_NAMES = ["a", "a1", "my-tool", "a-", "a--b", "tool-mcp"] as const;
 
@@ -15,10 +15,11 @@ describe("resource scheme", () => {
     expect(url.protocol).toBe(`${scheme}:`);
   });
 
-  it("rejects a name the scaffolder rejects", () => {
-    expect(() => resourceScheme("1tool")).toThrow(/scaffolder/);
-    expect(() => resourceScheme("My-Tool")).toThrow(/scaffolder/);
-    expect(() => resourceScheme("has.dot")).toThrow(/scaffolder/);
+  it("makes a hand-renamed bin legal instead of stopping the app", () => {
+    expect(resourceScheme("My_Tool")).toBe("my-tool");
+    expect(resourceScheme("1tool")).toBe("app-1tool");
+    expect(resourceScheme("has.dot")).toBe("has.dot");
+    expect(resourceScheme("<b>")).toBe("app--b-");
   });
 });
 
@@ -43,11 +44,16 @@ describe("websiteFrom", () => {
     expect(
       websiteFrom({ homepage: "https://home.example", repository: "https://other.example" }),
     ).toBe("https://home.example");
+    expect(websiteFrom({ repository: { url: "git+https://github.com/acme/my-tool.git" } })).toBe(
+      "https://github.com/acme/my-tool",
+    );
+    expect(websiteFrom({ repository: "git@github.com:acme/my-tool.git" })).toBeUndefined();
+    expect(websiteFrom({ repository: "github:acme/my-tool" })).toBeUndefined();
   });
 });
 
 describe("listing from a real client", { timeout: 30_000 }, () => {
-  it("is complete except the website this package does not name", async () => {
+  it("is complete, apart from a website no package field names", async () => {
     const handle = await startHttpServer({
       createServer: buildMcpServer,
       port: 0,
@@ -78,12 +84,15 @@ describe("listing from a real client", { timeout: 30_000 }, () => {
           resources: [...resources.resources, ...templates.resourceTemplates],
         }),
       );
-      expect(listingGaps(wire)).toEqual(["server: no website"]);
+      expect(listingGaps(wire)).toEqual(APP_WEBSITE ? [] : ["server: no website"]);
       expect(version?.title).toBe("example-repo");
-      expect(version?.icons?.[0]?.src).toBe(monogramIcon("example-repo"));
+      expect(version?.icons?.[0]?.src).toBe(APP_ICON);
       expect(resources.resources.map((resource) => resource.uri)).toContain(
         "example-repo://server/health",
       );
+      // Not listed, still readable by a client that kept the old address.
+      const old = await client.readResource({ uri: "health://" });
+      expect(old.contents[0]?.mimeType).toBe("application/json");
     } finally {
       await client.close();
       await handle.close();
