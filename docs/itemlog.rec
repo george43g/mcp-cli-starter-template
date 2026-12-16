@@ -916,6 +916,36 @@ Parent: mcp-server-identity
 Started: 2026-12-14T20:24:30Z
 Paused: 2026-12-14T20:24:32Z
 
+Slug: template-identity-push-ok
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Push and merge the template half of server identity
+Line: Push main and the template branch, open its PR and merge it when green; it publishes nothing
+Definition: George's /goal run of 2026-12-16 forbids pushing or opening a PR unattended. Everything is verified locally (verify, stress, a fresh repo built from npm's 3.4.0). A yes lands mcp-server-identity and template-skill-real-folder-test.
+Created: 2026-12-16T05:10:56Z
+Updated: 2026-12-16T05:10:56Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: OK to push main and the template branch, open its PR and merge it when green? It publishes nothing.
+Parent: mcp-server-identity
+Confirm: yes
+
+Slug: eqstack-mcp-upgrade-pause
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Let EQStack move its MCP servers despite the build pause
+Line: EQStack's three MCP servers can't move to the new kit while its build pause stands
+Definition: George paused all EQStack build work on 2026-10-15 until he hands over his notes corpus. Its three MCP servers are on mcp-kit ^2.0.0 and the old SDK, whose promised fixes can end from 2027-01-27. A no keeps them working on the old protocol; they just never offer skills or the new fields.
+Created: 2026-12-16T05:10:57Z
+Updated: 2026-12-16T05:10:57Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Lift the EQStack pause just to move telephony, imsg and gmail to mcp-kit 3.4.0 before 2027-01-27?
+Parent: mcp-skills-uptake
+Confirm: yes
+
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
 %mandatory: Item Author At Text
