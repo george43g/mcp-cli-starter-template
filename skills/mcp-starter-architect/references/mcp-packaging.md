@@ -46,7 +46,7 @@ Check too that nobody needs the skill in `claude -p`, the Agent SDK, a cloud ses
 
 A scaffolded `SKILL.md` opens with an "AI AGENT INSTRUCTIONS" block that tells its reader to rewrite the file. Served as it is, every connected agent gets that instruction. Rewrite the skill for your real tools and delete the block before you offer it. The template's `src/skills.ts` does not offer a skill that still has the block.
 
-The frontmatter must be strict YAML. An unquoted `: ` inside `description` is enough to break it, and the kit then skips the skill with only a warning in the log. Quote the description, and add a test that loads your app's real folder; the template's test uses a made-up skill, so it stays green.
+The frontmatter must be strict YAML. An unquoted `: ` inside `description` is enough to break it, and the kit then skips the skill with only a warning in the log. Quote the description. The template's `tests/skills.test.ts` loads the app's real folder and fails when a written skill does not load; copy that test.
 
 ## Files to copy
 
@@ -55,6 +55,7 @@ From `apps/example-repo-mcp/` in mcp-cli-starter-template, renamed for your app:
 | File | What it does |
 |---|---|
 | `src/skills.ts` | Finds the skill, loads it once, refuses the placeholder |
+| `src/identity.ts` | The server's title, description, website and icon, and the resource scheme |
 | `scripts/copy-app-skill.mjs` | Copies the skill into `dist/`; add it after `vite build` in `build:ts` |
 | `scripts/mcp-dev-proxy.ts` | Exits with its host, and works with new clients |
 | `tests/protocol-clients.test.ts`, `tests/skills.test.ts`, `tests/copy-app-skill.test.ts`, `tests/mcp-dev-proxy.test.ts` | Old and new clients, and the three files above |
@@ -70,6 +71,15 @@ Also copy the HTTP cases of `scripts/stress-mcp.ts`. Add `@modelcontextprotocol/
 5. Find the folder in `dist/skills/<name>` when the process is the built bundle, and in repo-root `skills/<name>` when it is run from source. Copy the folder into `dist/skills/` after the bundler runs, so npm and a desktop bundle carry it. If the folder sits outside the package, add it to the build task's inputs or the task will replay a stale `dist/`.
 6. Drop the MCP SDK import from `src/`. Keep it as a devDependency if tests still speak as an old client.
 7. Stop requiring `mcp-session-id`. An old client initializes and lists tools with the bearer token alone. `allowedOrigins` replaces the localhost set. Include `localhost` in the list if you still want it (for example `localhost,127.0.0.1`). Absent, localhost Origins are allowed.
+
+## Names, icons and addresses (mcp-kit 3.4.0 and later)
+
+An app draws a server's name, logo and resource browser from standard fields. Pass them and both protocol eras send them; leave them out and nothing changes.
+
+- `createMcpServer` takes `title`, `description`, `websiteUrl` and `icons`. Copy the template's `src/identity.ts` and the `homepage` lines of `src/meta.ts`: the title and description come from `package.json`, the website from `homepage` or `repository`, and the icon is a letter on a colour made from the bin name. Replace `APP_ICON` with your own `https:` or `data:` picture.
+- Each resource takes `title`, `icons`, `size` and `annotations`. Give every one a `title`, a `description` and its `mimeType`.
+- Addresses are `<tool>://<group>/<item>`, such as `recall://server/health`, so a browser can draw folders. Keep answering the old address in `read()`: since 3.4.0 a client can read an address you no longer list.
+- `listingGaps` from `@george43g/mcp-kit/testing` lists what is still missing. The template's `tests/identity.test.ts` runs it on what a real client receives.
 
 ## Check it in Claude Code
 
@@ -95,6 +105,9 @@ An old client, one that only speaks the 2025 protocol, must still initialize and
 `MCP_DISABLE_SKILLS=1`. The server starts, tools work, and the skill is not offered. Same shape as `MCP_DISABLE_RESOURCES=1`.
 
 ## Traps
+
+- On mcp-kit 3.3.0, `createServer` let a client read only listed addresses; any other address your `read()` answered returned "not found". Use 3.4.0 or later.
+- Clients check a resource list as one value. On 3.3.0 one bad `lastModified`, `size` or `priority` hid every resource; 3.4.0 drops the bad field and logs `resource_field_dropped`. Write times with `new Date(ms).toISOString()`.
 
 - A throw from your resource `list()` must not take the tools down. The kit logs that and continues. Do not catch it yourself in a way that skips tool registration.
 - `close()` on the HTTP handle ends the protocol handler before the socket. Do not reverse that: a held `subscriptions/listen` stream will keep the process up.
