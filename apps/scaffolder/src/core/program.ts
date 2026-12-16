@@ -37,7 +37,13 @@ import { type ApplyMode, type MigrationContext } from "./migration.js";
 import { loadPhases, type PhaseRunResult, runPhases } from "./phase-runner.js";
 import { collectIntents, renderRetrofitMarkdown } from "./retrofit.js";
 import { writeRunReport } from "./run-report.js";
-import { assertScaffoldKind, isRepoAgent, tildeMemoryDir } from "./scaffold-kind.js";
+import {
+  assertGitRepoRoot,
+  assertScaffoldKind,
+  isRepoAgent,
+  isRoleAgent,
+  tildeMemoryDir,
+} from "./scaffold-kind.js";
 import { makeShell } from "./shell.js";
 import { inspectTarget } from "./target-inspection.js";
 
@@ -49,7 +55,11 @@ function addCommonFlags(cmd: Command): Command {
       "Tool name (kebab-case), used as given: --name foo → apps/foo, bin foo",
     )
     .option("--scope <scope>", "Npm scope, with leading @", "@george43g")
-    .option("--kind <kind>", "tool (default) or repo-agent", "tool")
+    .option("--kind <kind>", "tool (default), repo-agent, or role-agent", "tool")
+    .option(
+      "--repo <path>",
+      "Existing git repository for --kind role-agent. The home is <path>/team/<name>/",
+    )
     .option(
       "--package-manager <pm>",
       "pnpm | npm | bun (fresh scaffolds require pnpm; existing repos auto-detect)",
@@ -84,6 +94,12 @@ export function buildProgram(): Command {
   ).action(async (target: string | undefined, opts) => {
     const globalOpts = program.opts<{ verbose?: boolean; banner?: boolean }>();
     if (globalOpts.banner !== false) drawBanner();
+    if (opts.kind === "role-agent") {
+      // An existing role file is the user's. init does not overwrite it.
+      const repo = roleRepoFromOpts(opts, target);
+      await runScaffolder("new", repo, globalOpts, opts, false, undefined, false);
+      return;
+    }
     const cwd = resolve(target ?? process.cwd());
     // init = fresh dir; force=true (overwrite freely is fine in an empty dir).
     await runScaffolder("new", cwd, globalOpts, opts, false, undefined, true);
@@ -108,9 +124,14 @@ export function buildProgram(): Command {
   ).action(async (opts) => {
     const globalOpts = program.opts<{ verbose?: boolean; banner?: boolean }>();
     if (globalOpts.banner !== false) drawBanner();
-    const cwd = resolve(String(opts.target));
     const dryRun = !opts.execute;
     const force = opts.force === true;
+    if (opts.kind === "role-agent") {
+      const repo = roleRepoFromOpts(opts);
+      await runScaffolder("existing", repo, globalOpts, opts, dryRun, undefined, force);
+      return;
+    }
+    const cwd = resolve(String(opts.target));
     await runScaffolder("existing", cwd, globalOpts, opts, dryRun, undefined, force);
   });
 
@@ -130,6 +151,11 @@ export function buildProgram(): Command {
     const globalOpts = program.opts<{ verbose?: boolean; banner?: boolean }>();
     if (globalOpts.banner !== false) drawBanner();
     const mode = (opts.mode === "new" ? "new" : "existing") as ApplyMode;
+    if (opts.kind === "role-agent") {
+      const repo = roleRepoFromOpts(opts);
+      await runScaffolder(mode, repo, globalOpts, opts, true, undefined, false);
+      return;
+    }
     const cwd = resolve(String(opts.target));
     // plan = dry-run; force semantics still matter (so the preview shows
     // would-skip vs would-write). Match the mode's default.
@@ -223,6 +249,19 @@ export function buildProgram(): Command {
  * Translate commander flag values into config setters. Centralized so adding
  * a new flag only touches one place.
  */
+function roleRepoFromOpts(opts: { repo?: string; name?: string }, positional?: string): string {
+  if (typeof opts.repo !== "string" || opts.repo.length === 0) {
+    throw new Error("role-agent requires --repo <path>, an existing git repository under $HOME.");
+  }
+  if (positional !== undefined) {
+    throw new Error("role-agent writes <repo>/team/<name>/. Pass --repo, not a target directory.");
+  }
+  if (typeof opts.name !== "string" || opts.name.length === 0) {
+    throw new Error("role-agent requires --name <role>.");
+  }
+  return assertGitRepoRoot(opts.repo);
+}
+
 function applyCmdOptsToConfig(cmdOpts: Record<string, unknown>, config: Config): void {
   if (typeof cmdOpts.name === "string") config.global.repoName.set(cmdOpts.name);
   if (typeof cmdOpts.kind === "string") {
@@ -285,7 +324,7 @@ async function runScaffolder(
   if (target.fallbackWarning) log.warn(target.fallbackWarning);
   // Always shown, not verbose-only: a surprising name is re-stamped into every path.
   if (target.repoNameNote) process.stdout.write(`${target.repoNameNote}\n`);
-  if (mode !== "existing" && target.packageManager !== "pnpm") {
+  if (mode !== "existing" && target.packageManager !== "pnpm" && !isRoleAgent(config)) {
     throw new Error(
       `Fresh scaffolds support pnpm only; received --package-manager ${target.packageManager}. ` +
         "Use pnpm for init/new mode, or use apply/migrate --mode existing for package-manager-aware documentation.",
@@ -339,7 +378,7 @@ async function runScaffolder(
   let intentCount = 0;
   // A repo-agent is not a tool waiting to be retrofitted. The generic
   // intents would tell it to grow a package.json.
-  if (mode === "existing" && !dryRun && !isRepoAgent(config)) {
+  if (mode === "existing" && !dryRun && !isRepoAgent(config) && !isRoleAgent(config)) {
     const intents = collectIntents(phaseResults, ctx);
     intentCount = intents.length;
     if (intents.length > 0) {

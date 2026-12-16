@@ -33,7 +33,7 @@ import {
 } from "../../core/migration.js";
 import { portPackage } from "../../core/package-port.js";
 import { applyRegistryBoundary } from "../../core/runtime-source.js";
-import { isRepoAgent } from "../../core/scaffold-kind.js";
+import { isRepoAgent, isRoleAgent } from "../../core/scaffold-kind.js";
 import { requireRepoName } from "../../core/target-inspection.js";
 import { nameUpperOf, substitute } from "../../core/templating.js";
 import { TEMPLATES } from "../../generated/templates.js";
@@ -58,6 +58,10 @@ export default class AgentFilesMigration extends Migration {
   readonly title = "Port AGENTS.md + CLAUDE.md symlink + .mcp.json + skills";
   readonly appliesTo = "both" as const;
   override readonly existingPolicy = "safe-any-existing" as const;
+
+  override async shouldRun(ctx: MigrationContext): Promise<boolean> {
+    return !isRoleAgent(ctx.config);
+  }
 
   async apply(ctx: MigrationContext): Promise<MigrationResult> {
     if (isRepoAgent(ctx.config)) return linkClaude(ctx);

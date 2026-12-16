@@ -1,0 +1,9 @@
+# <role>: launch flags for the agent that works in ~/repos/executive/team/<role>.
+# The agent name is this file's stem; agent-launch links it to
+# ~/repos/executive/team/<role>/.agent-launch-<role>.toml.
+# This file lives in ~/dotfiles/agent-launch/<role>.toml, not in the role
+# directory. `agent-launch --init <role>` writes the default; edit dir and note.
+dir  = "~/repos/executive/team/<role>"
+tool = "claude"
+args = ["--dangerously-skip-permissions"]
+note = "Created <YYYY-MM-DD> by <agent> on George's go (<role>-onboard)."

@@ -1,0 +1,27 @@
+# <role>: role instructions
+
+> **Status: DRAFT <YYYY-MM-DD>.** Onboarded by <agent> (item `<role>-onboard`).
+
+## What this role is for
+
+<One paragraph. Quote George's words with their date.>
+
+## Authority
+
+- May: <what this role decides or writes>.
+- May not: <what it must ask for>. Reports to <executive>.
+- Writes only in this directory and the shared registers.
+
+## Identity and tools
+
+- Home is this directory. Bus name and inbox: `<role>`, `ag-in-<role>`.
+- Items go in the root ledger as `<role>`. `.claude/settings.json` sets
+  `ITEMLOG_AGENT` and `BUS_AGENT`, and points memory at `memory/` here.
+- This file names capabilities, never one tool's commands. Tool, model and
+  host live in the launch file, `.agent-launch-<role>.toml` (D49).
+
+## Read first
+
+1. The root router: `../../AGENTS.md`.
+2. The org chart: `../ORG-CHART.md`.
+3. This role's handoff: `docs/HANDOFF.md`.
