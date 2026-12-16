@@ -1443,3 +1443,19 @@ Definition: fleet-ide's shared-tui-infra proposal (bus nJM88HisGlVX), from Georg
 Created: 2026-12-16T22:49:09Z
 Repo: mcp-cli-starter-template
 Link: ~/repos/fleet-ide/docs/proposals/2026-12-17-shared-tui-infra.md
+
+Item: template-identity-push-ok
+At: 2026-12-16T23:00:07Z
+Agent: mcp-starter-template
+Status: done
+Answer: allow
+AnsweredBy: george
+Evidence: answered by george
+
+Item: eqstack-mcp-upgrade-pause
+At: 2026-12-16T23:00:08Z
+Agent: mcp-starter-template
+Status: done
+Answer: allow
+AnsweredBy: george
+Evidence: answered by george
