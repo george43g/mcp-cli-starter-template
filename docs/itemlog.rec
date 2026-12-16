@@ -1272,3 +1272,8 @@ Item: mcp-skills-uptake
 Author: mcp-starter-template
 At: 2026-12-14T20:24:36Z
 Text: browser-tab-mcp PR 237 merged (bf266c7) and deployed 2026-12-15: browser-tab and tmux-control serve their skills, loaded live in Claude Code 2.1.346 (their check).
+
+Item: skill-cross-machine
+Author: mcp-starter-template
+At: 2026-12-16T04:56:24Z
+Text: Due 2026-12-16. No answer from g-agent-skills on the host question; link-skills now belongs to fleet-stack, which mentioned fleet-install restoring external.conf rows on hosts without the owner's checkout. Asked fleet-stack the same question on the bus 2026-12-16.
