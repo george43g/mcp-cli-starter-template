@@ -149,9 +149,14 @@ async function main() {
 
   const entries = [];
   for (const phase of phaseDirs) {
-    const libDir = join(PHASES_DIR, phase, "lib");
-    if (!existsSync(libDir)) continue;
-    const files = await walk(libDir);
+    // role-lib is the executive's role text. It is not the tool's lib/:
+    // that directory is golden-checked and stamped into every tool.
+    const libDirs = ["lib", "role-lib"].map((name) => join(PHASES_DIR, phase, name));
+    const files = [];
+    for (const libDir of libDirs) {
+      if (!existsSync(libDir)) continue;
+      files.push(...(await walk(libDir)));
+    }
     for (const f of files) {
       // POSIX key on every OS: callers look templates up by "08-app/lib/…",
       // and `relative` answers with `\` on Windows, which left every lookup

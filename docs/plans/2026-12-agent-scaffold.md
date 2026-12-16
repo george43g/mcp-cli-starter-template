@@ -2,7 +2,7 @@
 
 ## Status
 
-`active` (2026-12-16). Plan agreed with the executive (bus Q2sPRNlP8gOH), which moved item `agent-scaffold` here. PR 1 built and reviewed; held for George's yes to push. PR 2 next.
+`active` (2026-12-16). Plan agreed with the executive (bus Q2sPRNlP8gOH), which moved item `agent-scaffold` here. PR 1 and PR 2 built, reviewed and verified locally; held for George's yes to push.
 
 - 2026-12-16: George, to the executive: *"is that truly very different from the starter template that was offered by mcp-starter-template? ... there's a lot of prior art and work that was put into the mcp-starter-template - that should simply be extended so that it can produce a role/agent repo with the correct flags/params set."*
 - 2026-12-16 16:42, George's board answer as relayed by the executive: also write a one-file profile into each tool's own agents folder (`.claude/agents/<name>.md`, `.opencode/agents/<name>.md`, `.github/agents/<name>.agent.md`) that points at the agent's home.
@@ -49,6 +49,12 @@ Make new fleet agents with the scaffolder instead of by hand, so every agent hom
 PR 1 (`feat/agent-scaffold`, Grok's `39cd5f5` plus the lead's review fix):
 - Scaffolder tests 243/243; `CI=1 pnpm verify` exit 0 (Grok's run, then rerun below). The tool's `example/` is byte for byte unchanged.
 - `apply --kind repo-agent --name fleet-ide --execute` on a copy of `~/repos/fleet-ide` (2026-12-16): it kept the hand-written `AGENTS.md` and `docs/HANDOFF.md` and added only what fleet-ide lacks: `.claude/settings.json` (names and memory), `memory/`, the three profiles and an empty `.mcp.json`. A second run changed nothing. The copy was deleted and the real fleet-ide left untouched.
+PR 2 (`feat/agent-scaffold-role`, Grok's `4cf20fc` on PR 1):
+- Scaffolder tests 247/247; `CI=1 pnpm verify` exit 0 (Grok's run and the lead's).
+- `init --kind role-agent --name probe-role` on a copy of `~/repos/executive`, twice: the second run changed nothing. Root profiles point into `team/probe-role/`. The copy was deleted.
+- Regenerating codexbar-plugins (as `codexbar-plugins-new`) against the executive's hand-made role: every difference is intended. The living role carries its real purpose, rules and date; the new one carries the template's placeholders and the new name (`.fleet-local/shadow/agent-scaffold-role/codexbar.diff`, not tracked).
+- Role text lives in `11-agent-files/role-lib/`, not the phase's `lib/`, which is the tool's golden surface.
+
 - A second run reports "1 applied" when it preserves divergent files. That is the scaffolder's existing convention (`m1-agent-files.ts` does the same), not new.
 
 ## Recovery

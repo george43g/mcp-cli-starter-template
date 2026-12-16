@@ -1,0 +1,12 @@
+{
+  "autoMemoryDirectory": "~/repos/<repo>/team/<role>/memory",
+  "env": {
+    "BUS_AGENT": "<role>",
+    "ITEMLOG_AGENT": "<role>"
+  },
+  "permissions": {
+    "allow": [],
+    "deny": []
+  },
+  "hooks": {}
+}

@@ -62,6 +62,8 @@ of its `biome.json` files in step.
 ```
 mcp-scaffold init [target]              fresh scaffold (defaults to cwd)
 mcp-scaffold init --kind repo-agent     a fleet agent home: no Node package, no tool
+mcp-scaffold init --kind role-agent --name <role> --repo <path>
+                                        team/<role>/ inside an existing git repo
 mcp-scaffold apply [--target <dir>]     retrofit an existing repo (dry-run; --execute to apply)
 mcp-scaffold plan  [--target <dir>]     dry-run preview only
 mcp-scaffold migrate <id>               run a single migration or one whole phase

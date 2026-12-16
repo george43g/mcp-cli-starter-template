@@ -20,8 +20,17 @@ import {
   type MigrationContext,
   type MigrationResult,
 } from "../../core/migration.js";
-import { isRepoAgent, tildeMemoryDir } from "../../core/scaffold-kind.js";
+import { isRepoAgent, tildeMemoryDir, tildePath } from "../../core/scaffold-kind.js";
 import { requireRepoName } from "../../core/target-inspection.js";
+import {
+  claudeAgent,
+  githubAgent,
+  launchNotice,
+  opencodeAgent,
+  profileDescription,
+  repoAgentLaunchBody,
+  settingsJson,
+} from "./agent-profile.js";
 
 export default class AgentIdentityMigration extends Migration {
   readonly id = "11-agent-files/m2-agent-identity";
@@ -36,15 +45,17 @@ export default class AgentIdentityMigration extends Migration {
   async apply(ctx: MigrationContext): Promise<MigrationResult> {
     const name = requireRepoName(ctx.config);
     const memory = tildeMemoryDir(ctx.cwd);
+    const description = profileDescription(name, "this repository");
+    const body = "Work in this home. Read AGENTS.md first.";
     const files: Array<readonly [string, string]> = [
       ["AGENTS.md", agentsMd(name)],
       [".mcp.json", `${JSON.stringify({ mcpServers: {} }, null, 2)}\n`],
       [".claude/settings.json", settingsJson(name, memory)],
       ["memory/.gitkeep", ""],
       ["docs/HANDOFF.md", handoffMd(name)],
-      [`.claude/agents/${name}.md`, claudeAgent(name)],
-      [`.opencode/agents/${name}.md`, opencodeAgent(name)],
-      [`.github/agents/${name}.agent.md`, githubAgent(name)],
+      [`.claude/agents/${name}.md`, claudeAgent(name, description, body)],
+      [`.opencode/agents/${name}.md`, opencodeAgent(description, body)],
+      [`.github/agents/${name}.agent.md`, githubAgent(name, description, body)],
     ];
 
     const filesChanged: string[] = [];
@@ -55,7 +66,7 @@ export default class AgentIdentityMigration extends Migration {
       else if (outcome !== "unchanged") filesChanged.push(path);
     }
 
-    const followUps = [launchFollowUp(name, memory.replace(/\/memory$/, ""))];
+    const followUps = [launchNotice(name, repoAgentLaunchBody(name, tildePath(ctx.cwd)))];
     followUps.push(...(await installItemlog(ctx)));
 
     if (filesChanged.length === 0 && filesDivergent.length === 0) {
@@ -117,68 +128,6 @@ Scaffolded. No work yet. The onboarder replaces this placeholder with what the a
 
 - Launch steps not yet done: launch file merged, signing key provisioned, certificate issued.
 `;
-}
-
-function settingsJson(name: string, memory: string): string {
-  return `${JSON.stringify(
-    {
-      autoMemoryDirectory: memory,
-      env: { BUS_AGENT: name, ITEMLOG_AGENT: name },
-      permissions: { allow: [], deny: [] },
-      hooks: {},
-    },
-    null,
-    2,
-  )}\n`;
-}
-
-/** What a tool's agent menu shows. The onboarder may sharpen it. */
-function profileDescription(name: string): string {
-  return `The ${name} agent. Its home is this repository; read its AGENTS.md first.`;
-}
-
-function claudeAgent(name: string): string {
-  return `---
-name: ${name}
-description: ${profileDescription(name)}
----
-
-Work in this home. Read AGENTS.md first.
-`;
-}
-
-function opencodeAgent(name: string): string {
-  return `---
-description: ${profileDescription(name)}
-mode: primary
----
-
-Work in this home. Read AGENTS.md first.
-`;
-}
-
-function githubAgent(name: string): string {
-  return `---
-name: ${name}
-description: ${profileDescription(name)}
----
-
-Work in this home. Read AGENTS.md first.
-`;
-}
-
-function launchFollowUp(name: string, home: string): string {
-  return (
-    `Launch file is not written here (dotfiles is another repo). ` +
-    `Add ~/dotfiles/agent-launch/${name}.toml:\n` +
-    `# ${name}: launch flags for the agent that works in ${home}.\n` +
-    `# The agent name is this file's stem.\n` +
-    `# This file lives in ~/dotfiles/agent-launch/${name}.toml, not in the agent directory.\n` +
-    `dir  = "${home}"\n` +
-    `tool = "claude"\n` +
-    `args = ["--dangerously-skip-permissions"]\n` +
-    `note = "Created <YYYY-MM-DD>. The onboarder fills this in."\n`
-  );
 }
 
 async function installItemlog(ctx: MigrationContext): Promise<string[]> {
