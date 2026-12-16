@@ -921,13 +921,13 @@ Type: question
 Status: next
 Owner: mcp-starter-template
 Title: Push and merge the template half of server identity
-Line: Push main and the template branch, open its PR and merge it when green; it publishes nothing
+Line: Push main and three branches, open their PRs and merge when green; none publishes anything
 Definition: George's /goal run of 2026-12-16 forbids pushing or opening a PR unattended. Everything is verified locally (verify, stress, a fresh repo built from npm's 3.4.0). A yes lands mcp-server-identity and template-skill-real-folder-test.
 Created: 2026-12-16T05:10:56Z
-Updated: 2026-12-16T05:10:56Z
+Updated: 2026-12-16T06:20:52Z
 Repo: mcp-cli-starter-template
 BlockedOn: george
-Asks: OK to push main and the template branch, open its PR and merge it when green? It publishes nothing.
+Asks: OK to push main and three branches (template identity, and agent-scaffold's repo-agent and role-agent), open their PRs and merge each when green? None publishes anything.
 Parent: mcp-server-identity
 Confirm: yes
 
@@ -1346,3 +1346,8 @@ Item: agent-scaffold
 Author: mcp-starter-template
 At: 2026-12-16T05:54:16Z
 Text: paused: mcp-starter-template started mcp-server-identity (one started item per owner)
+
+Item: template-identity-push-ok
+Author: mcp-starter-template
+At: 2026-12-16T06:20:53Z
+Text: 2026-12-16: widened to cover agent-scaffold's two PRs (feat/agent-scaffold, verified: verify exit 0, example-agent in sync; feat/agent-scaffold-role, building). Asked once so George answers once.
