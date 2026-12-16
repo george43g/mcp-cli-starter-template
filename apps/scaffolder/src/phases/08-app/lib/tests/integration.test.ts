@@ -115,9 +115,14 @@ describe("resources", () => {
     provider: makeResourcesProvider(),
   });
 
-  it("onList advertises the health:// resource", async () => {
+  it("onList advertises example-repo://server/health, not the old address", async () => {
     const result = await onList();
-    expect(result.resources.map((r) => r.uri)).toContain("health://");
+    expect(result.resources.map((r) => r.uri)).toContain("example-repo://server/health");
+    expect(result.resources.map((r) => r.uri)).not.toContain("health://");
+    expect(result.resources[0]).toMatchObject({
+      title: "Health",
+      mimeType: "application/json",
+    });
   });
 
   it("onListTemplates is empty unless dev-mode is on", async () => {
@@ -127,22 +132,44 @@ describe("resources", () => {
     expect(result.resourceTemplates).toHaveLength(0);
   });
 
-  it("onListTemplates exposes logs://recent/{n} when MCP_DEV=1", async () => {
+  it("onListTemplates exposes example-repo://logs/recent/{n} when MCP_DEV=1", async () => {
     process.env.MCP_DEV = "1";
     try {
       const result = await onListTemplates();
-      expect(result.resourceTemplates.map((t) => t.uriTemplate)).toContain("logs://recent/{n}");
+      expect(result.resourceTemplates.map((t) => t.uriTemplate)).toContain(
+        "example-repo://logs/recent/{n}",
+      );
+      expect(result.resourceTemplates[0]).toMatchObject({
+        title: "Recent logs",
+        mimeType: "application/x-ndjson",
+      });
     } finally {
       delete process.env.MCP_DEV;
     }
   });
 
   it("onRead returns the health snapshot as application/json", async () => {
+    const listed = await onRead({ params: { uri: "example-repo://server/health" } });
+    expect(JSON.parse(listed.contents[0]?.text ?? "{}").status).toMatch(
+      /healthy|degraded|unhealthy/,
+    );
     const result = await onRead({ params: { uri: "health://" } });
     expect(result.contents).toHaveLength(1);
     expect(result.contents[0]?.mimeType).toBe("application/json");
     const parsed = JSON.parse(result.contents[0]?.text ?? "{}");
     expect(parsed.status).toMatch(/healthy|degraded|unhealthy/);
+  });
+
+  it("reads the new log address and the old one when MCP_DEV=1", async () => {
+    process.env.MCP_DEV = "1";
+    try {
+      const next = await onRead({ params: { uri: "example-repo://logs/recent/2" } });
+      expect(next.contents[0]?.mimeType).toBe("application/x-ndjson");
+      const old = await onRead({ params: { uri: "logs://recent/2" } });
+      expect(old.contents[0]?.mimeType).toBe("application/x-ndjson");
+    } finally {
+      delete process.env.MCP_DEV;
+    }
   });
 
   it("onRead bubbles a structured error for unknown URIs", async () => {

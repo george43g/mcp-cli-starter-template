@@ -25,6 +25,7 @@ import { createMcpServer, type McpServer, startStdio } from "@george43g/mcp-kit"
 import { setStderrMirror } from "@george43g/robustness";
 import { runHttpMcp } from "./commands/http.js";
 import { getDispatcher } from "./dispatcher.js";
+import { serverIdentity } from "./identity.js";
 import { APP_NAME, APP_VERSION } from "./meta.js";
 import { makeResourcesProvider } from "./resources/registry.js";
 import { loadAppSkills } from "./skills.js";
@@ -40,6 +41,7 @@ export async function buildMcpServer(): Promise<McpServer> {
     // it, and `+build` metadata has no meaning to them. `--version` and the
     // REPL banner carry the stamp instead.
     version: APP_VERSION,
+    ...serverIdentity(),
     registry: makeAppRegistry(),
     dispatch: getDispatcher(),
     includeDevOnly: devModeEnabled(),

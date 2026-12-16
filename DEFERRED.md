@@ -171,7 +171,7 @@ rename) in the 2026-08-10 batch.
 
 **Status**: not started.
 
-**Why deferred**: the MCP Resources demo (`apps/example-repo-mcp/src/resources/registry.ts`) currently exposes `health://` + `logs://recent/{n}`. Adding a `search://embeddings/{query}` example would show a richer pattern (vector index + pluggable embedding model), but it's bespoke and probably belongs in a separate "advanced patterns" doc.
+**Why deferred**: the MCP Resources demo (`apps/example-repo-mcp/src/resources/registry.ts`) lists `example-repo://server/health` and `example-repo://logs/recent/{n}` (`health://` and `logs://recent/<n>` still read). Adding a `search://embeddings/{query}` example would show a richer pattern (vector index + pluggable embedding model), but it's bespoke and probably belongs in a separate "advanced patterns" doc.
 
 **Trigger to action**: when someone asks "how do I expose search results as MCP Resources?" or when we have a real-world MCP using the kit for semantic search.
 

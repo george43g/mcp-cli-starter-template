@@ -14,6 +14,8 @@ interface PackageJson {
   name: string;
   version: string;
   description?: string;
+  homepage?: string;
+  repository?: string | { url?: string };
   bin?: string | Record<string, string>;
 }
 
@@ -51,6 +53,22 @@ export function cliNameOf(p: Pick<PackageJson, "name" | "bin">): string {
 export const CLI_NAME = cliNameOf(pkg);
 export const APP_VERSION = pkg.version;
 export const APP_DESCRIPTION = pkg.description ?? "";
+
+/**
+ * A website the package already names. Homepage wins, then `repository`, whose
+ * usual npm form (`git+https://host/a/b.git`) becomes the page a person opens.
+ * Anything else that is not a web address is left out; nothing is invented.
+ */
+export function websiteFrom(p: Pick<PackageJson, "homepage" | "repository">): string | undefined {
+  const repo = typeof p.repository === "string" ? p.repository : p.repository?.url;
+  const page = repo
+    ?.trim()
+    .replace(/^git\+/, "")
+    .replace(/\.git$/, "");
+  return [p.homepage?.trim(), page].find((url) => url !== undefined && /^https?:\/\//.test(url));
+}
+
+export const APP_WEBSITE = websiteFrom(pkg);
 
 /**
  * Substituted at build time by Vite `define` (see vite.config.ts).
