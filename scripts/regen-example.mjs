@@ -27,8 +27,9 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { existsSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { readdir } from "node:fs/promises";
+import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -94,8 +95,20 @@ async function main() {
   }
 
   const target = args.find((a) => !a.startsWith("--"));
-  if (!target) throw new Error("Usage: regen-example.mjs <target> [--build]");
+  if (!target) {
+    throw new Error(
+      "Usage: regen-example.mjs <target> [--build] [--kind tool|repo-agent] [--name <name>]",
+    );
+  }
   const targetAbs = resolve(ROOT, target);
+  const kindIdx = args.indexOf("--kind");
+  const kind = kindIdx === -1 ? "tool" : args[kindIdx + 1];
+  const nameIdx = args.indexOf("--name");
+  const name = nameIdx === -1 ? "example" : args[nameIdx + 1];
+  if (kind !== "tool" && kind !== "repo-agent") {
+    throw new Error(`regen-example: --kind ${kind} is not tool or repo-agent`);
+  }
+  if (!name) throw new Error("regen-example: --name needs a value");
 
   if (args.includes("--build")) {
     run("pnpm", ["--filter", "@george43g/mcp-scaffold", "build"]);
@@ -105,25 +118,52 @@ async function main() {
   // committed `example/` is always non-empty on a re-run.
   if (existsSync(targetAbs)) rmSync(targetAbs, { recursive: true, force: true });
 
+  // A repo-agent's memory path is ~/ relative to wherever init runs, and
+  // itemlog writes into that directory's own git repo. Stage outside this
+  // checkout (under $HOME, which the path requires) so the parent repo is
+  // not the one itemlog configures. The committed snapshot then uses a
+  // stable ~/name/memory path instead of the staging directory.
+  const initDir =
+    kind === "repo-agent" ? mkdtempSync(join(homedir(), ".agent-scaffold-regen-")) : targetAbs;
+
   // `--no-install` is load-bearing, not a speed-up: `example/` is a committed
   // snapshot rather than a working repo, so installing would produce a
   // pnpm-lock.yaml the committed copy does not have and the CI sync check
   // would fail on a repo that is perfectly in sync.
-  run("node", [
-    join(ROOT, "apps/scaffolder/dist/cli.js"),
-    "init",
-    targetAbs,
-    "--name",
-    "example",
-    "--no-banner",
-    "--no-install",
-  ]);
+  try {
+    run("node", [
+      join(ROOT, "apps/scaffolder/dist/cli.js"),
+      "init",
+      initDir,
+      "--name",
+      name,
+      "--kind",
+      kind,
+      "--no-banner",
+      "--no-install",
+    ]);
+    if (kind === "repo-agent") {
+      cpSync(initDir, targetAbs, {
+        recursive: true,
+        // Default cp rewrites a relative symlink to the staging path.
+        verbatimSymlinks: true,
+        filter: (src) => src.split("/").pop() !== ".git",
+      });
+      const settingsPath = join(targetAbs, ".claude/settings.json");
+      const settings = JSON.parse(readFileSync(settingsPath, "utf8"));
+      settings.autoMemoryDirectory = `~/${name}/memory`;
+      writeFileSync(settingsPath, `${JSON.stringify(settings, null, 2)}\n`);
+    }
+  } finally {
+    if (initDir !== targetAbs) rmSync(initDir, { recursive: true, force: true });
+  }
 
-  // Intentionally stripped from the committed reference: a nested biome.json
-  // is picked up by the parent Biome as a competing root config.
-  rmSync(join(targetAbs, "biome.json"), { force: true });
-
-  generateUsageArtifacts(targetAbs);
+  if (kind === "tool") {
+    // Intentionally stripped from the committed reference: a nested biome.json
+    // is picked up by the parent Biome as a competing root config.
+    rmSync(join(targetAbs, "biome.json"), { force: true });
+    generateUsageArtifacts(targetAbs);
+  }
   await prune(targetAbs);
 }
 

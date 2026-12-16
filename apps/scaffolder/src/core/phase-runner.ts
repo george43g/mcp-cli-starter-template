@@ -13,6 +13,7 @@ import {
   type MigrationResult,
   type Phase,
 } from "./migration.js";
+import { isRepoAgent, REPO_AGENT_SKIP_PHASES } from "./scaffold-kind.js";
 
 /**
  * Return the statically-registered phase list. Kept async so future
@@ -43,6 +44,18 @@ export async function runPhases(
   const output: PhaseRunResult[] = [];
   for (const phase of phases) {
     const phaseResult: PhaseRunResult = { phaseId: phase.id, results: [] };
+    if (isRepoAgent(ctx.config) && REPO_AGENT_SKIP_PHASES.has(phase.id)) {
+      for (const migration of phase.migrations) {
+        const skipResult = await timed(async () => ({
+          status: "skipped" as const,
+          notes: ["kind=repo-agent; this phase builds or releases the tool"],
+        }));
+        recordResult(phaseResult, migration, skipResult);
+        ctx.log.record({ migrationId: migration.id, ...skipResult });
+      }
+      output.push(phaseResult);
+      continue;
+    }
     for (const migration of phase.migrations) {
       // Mode gating
       if (migration.appliesTo !== "both" && migration.appliesTo !== ctx.mode) {

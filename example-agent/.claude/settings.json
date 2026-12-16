@@ -1,0 +1,12 @@
+{
+  "autoMemoryDirectory": "~/example-agent/memory",
+  "env": {
+    "BUS_AGENT": "example-agent",
+    "ITEMLOG_AGENT": "example-agent"
+  },
+  "permissions": {
+    "allow": [],
+    "deny": []
+  },
+  "hooks": {}
+}

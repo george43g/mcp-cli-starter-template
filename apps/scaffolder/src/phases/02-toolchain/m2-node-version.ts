@@ -9,11 +9,17 @@ import {
   type MigrationContext,
   type MigrationResult,
 } from "../../core/migration.js";
+import { isRepoAgent } from "../../core/scaffold-kind.js";
 
 export default class NodeVersionMigration extends Migration {
   readonly id = "02-toolchain/m2-node-version";
   readonly title = "Write .nvmrc + .node-version";
   readonly appliesTo = "both" as const;
+
+  override async shouldRun(ctx: MigrationContext): Promise<boolean> {
+    // Pins the tool's Node runtime. An agent repo has no Node code.
+    return !isRepoAgent(ctx.config);
+  }
 
   async apply(ctx: MigrationContext): Promise<MigrationResult> {
     const filesChanged: string[] = [];
