@@ -2738,7 +2738,7 @@ Nothing mid-flight. Acts on either Blocked-on-you item, peer evidence, or DEFERR
 Where this block and a conversation summary disagree, this block is correct. Open work lives in `docs/itemlog.rec`; run `itemlog summary --all` first.
 
 ### State
-Server and resource identity is half done: the kit part is PR 158 and waits on George's yes to publish, and the template part is built and waits on that release. Nothing waits on George. cli-kit 2.1.0 shipped, and the skill rule is settled and written down.
+Server and resource identity is half done: the kit part is merged (PR 158) and releasing, and the template part waits on that release. Nothing waits on George. cli-kit 2.1.0 shipped, and the skill rule is settled and written down.
 
 ### Constraints
 - George, 2026-12-15, from his board: "allow skill-server-first". His reason, earlier that day: "simply rely on the existence of the MCP config to drive the inclusion of its corresponding skill, which will also always be version matched".
@@ -2778,17 +2778,15 @@ Server and resource identity is half done: the kit part is PR 158 and waits on G
 - Brief Grok with `~/.agents/skills/shadow-agent/bin/pane-send grok <file>`.
 
 ### Tree
-`~/repos/mcp-cli-starter-template` on `main`, level with origin once this checkpoint is pushed. Two worktrees, both mine now: `mcp-kit-identity` (`feat/mcp-kit-identity`, PR 158) and `template-identity` (`feat/template-identity`, stacked on it, not pushed). Grok is idle with no task. No release running.
+`~/repos/mcp-cli-starter-template` on `main`. This checkpoint's commit stays local until the release ends. One working worktree: `template-identity` (`feat/template-identity`), rebased onto `8205f0a` so it holds only its own three commits, not pushed. `mcp-kit-identity` is merged and can be removed with its branch. Grok is idle with no task.
 
 ### Resume
-Both halves are built and reviewed. The review found that on the `createServer` path a client could read only listed addresses, so the template's old `health://` failed in real clients although the report said it worked. Fixed in the kit (`256fe88`, in PR 158). A fresh `my-tool` on the packed kit passed every check, and both old and new clients read old and new addresses.
-
-Nothing is running. On 2026-12-15 verify and stress passed in both worktrees, and PR 158 is green at `256fe88` on all three systems. Only George's yes is missing.
+George allowed `kit-identity-publish-ok` from his board on 2026-12-16. PR 158 was squash-merged as `8205f0a`, which started release run 49721781157. A background command in this session waits on it and prints the npm version.
 
 Then, in order:
-1. When George allows `kit-identity-publish-ok`: squash-merge PR 158. That publishes mcp-kit. Push nothing to `main` while the release runs. Confirm with `npm view @george43g/mcp-kit version` (above 3.3.0).
-2. Drop the three kit commits from the template branch (rebase its later commits onto `origin/main`), run `pnpm regen:example`, verify, open its PR, and merge it when green. It holds the test for `template-skill-real-folder-test`.
-3. In `mcp-packaging.md`: the template's skill test now loads the real folder, and a new section on names, icons and addresses. Then tell recall, browser-tab-mcp, life-stack and eqstack.
+1. Confirm `npm view @george43g/mcp-kit version` is above 3.3.0, `git pull --rebase`, push this commit. Remove the `mcp-kit-identity` worktree and its local and remote branch.
+2. Template branch: rebase on `origin/main` (the release resyncs `example/`), `pnpm regen:example`, `CI=1 pnpm verify`, `pnpm stress`, push, open its PR, merge when green. It publishes nothing. It closes `template-skill-real-folder-test`, then `mcp-server-identity`.
+3. `mcp-packaging.md`: the template's skill test now loads the real folder, plus a short section on names, icons and addresses, and the unlisted-address fix (3.3.0 refused them on `createServer`). Then tell recall, browser-tab-mcp, life-stack and eqstack the version, citing `npm view`.
 
 Skill files: `browser-tab` keeps its global file, because its server is connected only in its own repo (checked 2026-12-15). fleet-stack parked its "served" link option until a globally connected server serves its own skill. browser-tab-mcp's PR 237 is merged and deployed: browser-tab and tmux-control both serve their skills.
 
