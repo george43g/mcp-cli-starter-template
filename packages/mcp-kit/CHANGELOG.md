@@ -1,3 +1,10 @@
+# [@george43g/mcp-kit-v3.4.0](https://github.com/george43g/mcp-cli-starter-template/compare/mcp-kit-v3.3.0...mcp-kit-v3.4.0) (2026-12-16)
+
+
+### Features
+
+* **mcp-kit:** send server and resource identity to clients ([#158](https://github.com/george43g/mcp-cli-starter-template/issues/158)) ([8205f0a](https://github.com/george43g/mcp-cli-starter-template/commit/8205f0aa819333c9ca89a14546298a74814ffc3f))
+
 # [@george43g/mcp-kit-v3.3.0](https://github.com/george43g/mcp-cli-starter-template/compare/mcp-kit-v3.2.0...mcp-kit-v3.3.0) (2026-12-14)
 
 
