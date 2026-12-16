@@ -1459,3 +1459,20 @@ Status: done
 Answer: allow
 AnsweredBy: george
 Evidence: answered by george
+
+Item: template-skill-real-folder-test
+At: 2026-12-16T23:04:53Z
+Agent: mcp-starter-template
+Status: done
+Evidence: PR 159 6394d29: tests/skills.test.ts loads the app's real folder; proven to fail on an unparseable header (2026-12-16)
+
+Item: mcp-server-identity
+At: 2026-12-16T23:04:54Z
+Agent: mcp-starter-template
+Status: done
+Evidence: mcp-kit 3.4.0 on npm (PR 158 8205f0a, release 49721781157); template half PR 159 6394d29; fresh my-tool from npm 3.4.0 verified with v1 and v2 clients
+
+Item: agent-scaffold
+At: 2026-12-16T23:04:55Z
+Agent: mcp-starter-template
+Status: started

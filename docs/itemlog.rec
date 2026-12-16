@@ -729,17 +729,19 @@ Ended: 2026-12-14T08:51:37Z
 
 Slug: mcp-server-identity
 Type: task
-Status: started
+Status: done
 Owner: mcp-starter-template
 Title: Kit: identity for servers and resources, and addresses with a path
 Line: Pass title, icon and description for servers and resources, so apps can draw them without anyone typing
 Definition: SDK v2 supports title, description, icons and websiteUrl. Claude's directory requires title and read-only/destructive hints on every tool. Done: options in createMcpServer, set in the template, conformance helper warns when missing.
 Created: 2026-12-14T08:51:30Z
-Updated: 2026-12-16T05:54:16Z
+Updated: 2026-12-16T23:04:54Z
 Repo: mcp-cli-starter-template
 Parent: mcp-packaging-standards
+Evidence: mcp-kit 3.4.0 on npm (PR 158 8205f0a, release 49721781157); template half PR 159 6394d29; fresh my-tool from npm 3.4.0 verified with v1 and v2 clients
 Link: docs/MCP_STANDARDS_2026-12.md
 Started: 2026-12-14T20:01:20Z
+Ended: 2026-12-16T23:04:54Z
 
 Slug: mcp-conformance-ci
 Type: task
@@ -904,17 +906,19 @@ Ended: 2026-12-16T04:52:29Z
 
 Slug: template-skill-real-folder-test
 Type: task
-Status: paused
+Status: done
 Owner: mcp-starter-template
 Title: Template test that loads the app's real skill folder
 Line: A skill whose header is invalid YAML is skipped silently; add a template test that catches it
 Definition: browser-tab-mcp, 2026-12-15: tmux-control's description had an unquoted ": ", so the kit skipped the skill with only a warning, and the template's tests stayed green because they use a made-up skill. Done when a written skill that fails to load fails the app's test, and the placeholder still passes.
 Created: 2026-12-14T20:12:15Z
-Updated: 2026-12-14T20:24:32Z
+Updated: 2026-12-16T23:04:53Z
 Repo: mcp-cli-starter-template
 Parent: mcp-server-identity
+Evidence: PR 159 6394d29: tests/skills.test.ts loads the app's real folder; proven to fail on an unparseable header (2026-12-16)
 Started: 2026-12-14T20:24:30Z
 Paused: 2026-12-14T20:24:32Z
+Ended: 2026-12-16T23:04:53Z
 
 Slug: template-identity-push-ok
 Type: question
@@ -956,17 +960,16 @@ Ended: 2026-12-16T23:00:08Z
 
 Slug: agent-scaffold
 Type: task
-Status: paused
+Status: started
 Owner: mcp-starter-template
 Title: Generate new agents and roles from mcp-starter-template, not by hand
 Line: mcp-scaffold gains --kind repo-agent and role-agent, so onboarding-agent stops hand-making agent homes
 Definition: George 2026-12-16: extend the starter template so it can produce a role/agent repo with the correct flags. fleet-ide was made by hand; roles come from executive skills/onboarding-agent/template, to be retired.
 Created: 2026-12-16T05:37:55Z
-Updated: 2026-12-16T05:54:16Z
+Updated: 2026-12-16T23:04:55Z
 Repo: mcp-cli-starter-template
 Link: docs/plans/2026-12-agent-scaffold.md
 Started: 2026-12-16T05:54:14Z
-Paused: 2026-12-16T05:54:16Z
 
 Slug: tui-palette-tokens
 Type: task
