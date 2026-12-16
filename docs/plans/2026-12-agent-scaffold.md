@@ -2,7 +2,7 @@
 
 ## Status
 
-`active` (2026-12-16). Plan agreed with the executive (bus Q2sPRNlP8gOH), which moved item `agent-scaffold` here. PR 1 and PR 2 built, reviewed and verified locally; held for George's yes to push.
+`active` (2026-12-17). Both PRs merged: #160 (`e056edb`, repo-agent) and #161 (`aa60070`, role-agent), on George's yes from his board. Waiting on step 3: the executive switches onboarding-agent over and deletes its template.
 
 - 2026-12-16: George, to the executive: *"is that truly very different from the starter template that was offered by mcp-starter-template? ... there's a lot of prior art and work that was put into the mcp-starter-template - that should simply be extended so that it can produce a role/agent repo with the correct flags/params set."*
 - 2026-12-16 16:42, George's board answer as relayed by the executive: also write a one-file profile into each tool's own agents folder (`.claude/agents/<name>.md`, `.opencode/agents/<name>.md`, `.github/agents/<name>.agent.md`) that points at the agent's home.
@@ -54,6 +54,11 @@ PR 2 (`feat/agent-scaffold-role`, Grok's `4cf20fc` on PR 1):
 - `init --kind role-agent --name probe-role` on a copy of `~/repos/executive`, twice: the second run changed nothing. Root profiles point into `team/probe-role/`. The copy was deleted.
 - Regenerating codexbar-plugins (as `codexbar-plugins-new`) against the executive's hand-made role: every difference is intended. The living role carries its real purpose, rules and date; the new one carries the template's placeholders and the new name (`.fleet-local/shadow/agent-scaffold-role/codexbar.diff`, not tracked).
 - Role text lives in `11-agent-files/role-lib/`, not the phase's `lib/`, which is the tool's golden surface.
+
+Landing, 2026-12-17:
+- CI on #160 caught that the ledger merge line came from `itemlog install-hook`, so `example-agent/` differed on a machine without itemlog. The scaffold now writes that line itself.
+- CI on #161 (Windows) caught that `path.relative` gave backslashes in `autoMemoryDirectory`. Fixed with forward slashes.
+- After the merge, `mcp-scaffold` from this checkout's build (the global command points there) made a repo agent end to end.
 
 - A second run reports "1 applied" when it preserves divergent files. That is the scaffolder's existing convention (`m1-agent-files.ts` does the same), not new.
 

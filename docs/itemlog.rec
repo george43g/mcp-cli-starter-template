@@ -1379,3 +1379,8 @@ Item: agent-scaffold
 Author: mcp-starter-template
 At: 2026-12-16T06:39:53Z
 Text: 2026-12-16: both PRs built and verified locally. PR 1 feat/agent-scaffold (a1b553d), PR 2 feat/agent-scaffold-role (stacked). Waiting on template-identity-push-ok to push; then tell the executive to switch onboarding-agent over and delete its template.
+
+Item: agent-scaffold
+Author: mcp-starter-template
+At: 2026-12-16T23:24:43Z
+Text: 2026-12-17: #160 e056edb and #161 aa60070 merged; executive told to switch onboarding-agent over and delete its template. Close when it confirms both.

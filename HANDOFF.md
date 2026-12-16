@@ -2738,7 +2738,7 @@ Nothing mid-flight. Acts on either Blocked-on-you item, peer evidence, or DEFERR
 Where this block and a conversation summary disagree, this block is correct. Open work lives in `docs/itemlog.rec`; run `itemlog summary --all` first.
 
 ### State
-Server and resource identity is half done: the kit part shipped as mcp-kit 3.4.0, and the template part is verified locally and waits on George's yes to push. Nothing waits on George. cli-kit 2.1.0 shipped, and the skill rule is settled and written down.
+Server and resource identity is half done: both halves shipped: mcp-kit 3.4.0 and the template (#159). Nothing waits on George. cli-kit 2.1.0 shipped, and the skill rule is settled and written down.
 
 ### Constraints
 - George, 2026-12-15, from his board: "allow skill-server-first". His reason, earlier that day: "simply rely on the existence of the MCP config to drive the inclusion of its corresponding skill, which will also always be version matched".
@@ -2778,26 +2778,20 @@ Server and resource identity is half done: the kit part shipped as mcp-kit 3.4.0
 - Brief Grok with `~/.agents/skills/shadow-agent/bin/pane-send grok <file>`.
 
 ### Tree
-`~/repos/mcp-cli-starter-template` on `main`, 4 commits ahead of origin (guide, ledger, checkpoint), not pushed. One worktree: `template-identity` (`feat/template-identity`, 3 commits on `5774652`), not pushed. The merged `mcp-kit-identity` worktree and local branch are removed; the remote branch `feat/mcp-kit-identity` is left for the push batch. Grok is idle.
+`~/repos/mcp-cli-starter-template` on `main`, level with origin after this commit. No other worktrees, no feature branches local or remote, no open PRs. Grok is idle.
 
 ### Resume
-mcp-kit 3.4.0 is on npm with provenance (release run 49721781157, all jobs green), and the published tarball holds both review fixes. On 2026-12-16, under George's /goal run, which forbids pushing or opening a PR unattended:
-- template branch: install, regen (no diff, `^3.4.0`), `CI=1 pnpm verify` exit 0, stress 18/18;
-- a fresh `my-tool` from npm's 3.4.0 alone: install, build, typecheck, 105 tests, stress 18/18; v1 and v2 clients see its title, icon and `my-tool://server/health`, and read all four old and new addresses.
+Landed on 2026-12-17, on George's board yes (`template-identity-push-ok`):
+- #159 `6394d29`: the template sends each tool's own name, icon and addresses. That closed `mcp-server-identity` and `template-skill-real-folder-test`. mcp-kit 3.4.0 shipped the day before (#158).
+- #160 `e056edb` and #161 `aa60070`: `mcp-scaffold init --kind repo-agent | role-agent`. The global `mcp-scaffold` runs this checkout's build, so both kinds are live on gmac.
 
-Next, once George allows the push (asked in the run's final report):
-1. `git push` on `main`. Delete the remote branch `feat/mcp-kit-identity`.
-2. Push `feat/template-identity`, open its PR (publishes nothing), merge when CI is green. That closes `template-skill-real-folder-test` and `mcp-server-identity`.
-3. Tell recall, browser-tab-mcp and life-stack about 3.4.0 (cite `npm view`): names, icons, addresses, and the 3.3.0 unlisted-read trap.
+Waiting on others:
+- `agent-scaffold` (circle-back): the executive switches onboarding-agent to the scaffolder and deletes its template. Close the item when it confirms.
+- `mcp-skills-uptake`: George lifted the EQStack pause for this upgrade (`eqstack-mcp-upgrade-pause`, allow). eqstack was sent the task (telephony, imsg, gmail to mcp-kit 3.4.0, done when skills show live). tapo is life-stack's, circle-back 2027-01-04, blocked on George's staged tapo files.
+- `skill-cross-machine`: asked fleet-stack on 2026-12-16 which hosts get repo-owned global skills.
+- fleet-ide's shared-tui-infra: answered. The palette comes here as `tui-palette-tokens` (later); the tmux test tool goes to fleet-stack.
 
-**agent-scaffold** (plan `docs/plans/2026-12-agent-scaffold.md`, agreed with the executive):
-- PR 1, `init --kind repo-agent`: branch `feat/agent-scaffold` (worktree `~/worktrees/mcp-cli-starter-template/agent-scaffold`), Grok's `39cd5f5` plus my review fix `fcefbf2` and plan update `a1b553d`. 243 scaffolder tests pass; `apply --kind repo-agent` on a copy of fleet-ide added only the five missing pieces. Verify exit 0 and `example-agent/` in sync. Not pushed: held for the same yes as the template half.
-- PR 2, `init --kind role-agent`: branch `feat/agent-scaffold-role` (worktree `~/worktrees/mcp-cli-starter-template/agent-scaffold-role`), stacked on PR 1. Grok's `4cf20fc` plus the plan's validation. Verify exit 0, 247 scaffolder tests; a role scaffolded twice into a copy of executive changed nothing the second time; the codexbar-plugins differences are all intended. Not pushed. Merge PR 1 first, then rebase PR 2 onto `main`.
-- After both land: tell the executive to switch onboarding-agent over and delete its template.
-
-`mcp-skills-uptake` can't finish without George: tapo waits on his staged, uncommitted tapo files (life-stack's item, circle-back 2027-01-04), and EQStack's three servers are under his 2026-10-15 build pause.
-
-Skill files: `browser-tab` keeps its global file, because its server is connected only in its own repo (checked 2026-12-15). fleet-stack parked its "served" link option until a globally connected server serves its own skill. browser-tab-mcp's PR 237 is merged and deployed: browser-tab and tmux-control both serve their skills.
+Next action: whatever arrives first. Otherwise pick from `itemlog summary --all`.
 
 ## History
 
