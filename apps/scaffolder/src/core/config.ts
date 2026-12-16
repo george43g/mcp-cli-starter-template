@@ -19,6 +19,7 @@ import type { ApplyMode } from "./migration.js";
 
 export type { ApplyMode };
 export type PackageManager = "pnpm" | "npm" | "bun";
+export type ScaffoldKind = "tool" | "repo-agent";
 
 /**
  * Names an app cannot take because a generated repo already has a workspace
@@ -69,6 +70,11 @@ export class Config {
     packageManager: ConfigLeaf<PackageManager>;
     /** Set up as a Turborepo monorepo, vs flat single-package layout. */
     monorepo: ConfigLeaf<boolean>;
+    /**
+     * `tool` is today's scaffold. `repo-agent` is a fleet agent home.
+     * Set from `--kind` only; never prompted. Unset means `tool`.
+     */
+    kind: ConfigLeaf<ScaffoldKind>;
   };
 
   /**
@@ -159,6 +165,17 @@ export class Config {
             default: true,
           }),
         skipIf: (c) => c.global.mode.peek() === "existing",
+      })(this),
+
+      kind: configLeaf<ScaffoldKind>({
+        ask: async () => "tool",
+        validate: (value) => {
+          if (value !== "tool" && value !== "repo-agent") {
+            throw new Error(
+              `Invalid --kind "${value}". Expected tool or repo-agent. role-agent is a later change.`,
+            );
+          }
+        },
       })(this),
     };
 

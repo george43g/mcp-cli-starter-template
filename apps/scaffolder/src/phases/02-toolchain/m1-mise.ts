@@ -12,6 +12,7 @@ import {
   type MigrationContext,
   type MigrationResult,
 } from "../../core/migration.js";
+import { isRepoAgent } from "../../core/scaffold-kind.js";
 import { requireRepoName } from "../../core/target-inspection.js";
 import { nameUpperOf, substitute } from "../../core/templating.js";
 
@@ -79,6 +80,11 @@ export default class MiseMigration extends Migration {
   readonly id = "02-toolchain/m1-mise";
   readonly title = "Write mise.toml (toolchain pin + tasks)";
   readonly appliesTo = "both" as const;
+
+  override async shouldRun(ctx: MigrationContext): Promise<boolean> {
+    // The tasks call pnpm. An agent repo has no package.json for them to run.
+    return !isRepoAgent(ctx.config);
+  }
 
   async apply(ctx: MigrationContext): Promise<MigrationResult> {
     const name = requireRepoName(ctx.config);

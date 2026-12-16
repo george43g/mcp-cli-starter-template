@@ -15,6 +15,7 @@
  * `applyCmdOptsToConfig()` — extending it for new flags is the right place.
  */
 
+import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { Command } from "commander";
 import {
@@ -36,6 +37,7 @@ import { type ApplyMode, type MigrationContext } from "./migration.js";
 import { loadPhases, type PhaseRunResult, runPhases } from "./phase-runner.js";
 import { collectIntents, renderRetrofitMarkdown } from "./retrofit.js";
 import { writeRunReport } from "./run-report.js";
+import { assertScaffoldKind, isRepoAgent, tildeMemoryDir } from "./scaffold-kind.js";
 import { makeShell } from "./shell.js";
 import { inspectTarget } from "./target-inspection.js";
 
@@ -47,6 +49,7 @@ function addCommonFlags(cmd: Command): Command {
       "Tool name (kebab-case), used as given: --name foo → apps/foo, bin foo",
     )
     .option("--scope <scope>", "Npm scope, with leading @", "@george43g")
+    .option("--kind <kind>", "tool (default) or repo-agent", "tool")
     .option(
       "--package-manager <pm>",
       "pnpm | npm | bun (fresh scaffolds require pnpm; existing repos auto-detect)",
@@ -222,6 +225,10 @@ export function buildProgram(): Command {
  */
 function applyCmdOptsToConfig(cmdOpts: Record<string, unknown>, config: Config): void {
   if (typeof cmdOpts.name === "string") config.global.repoName.set(cmdOpts.name);
+  if (typeof cmdOpts.kind === "string") {
+    assertScaffoldKind(cmdOpts.kind);
+    config.global.kind.set(cmdOpts.kind);
+  }
   if (typeof cmdOpts.scope === "string") config.global.scope.set(cmdOpts.scope);
   if (
     typeof cmdOpts.packageManager === "string" &&
@@ -290,6 +297,10 @@ async function runScaffolder(
         "but the full infrastructure retrofit remains pnpm/Turborepo-oriented; review the dry-run carefully.",
     );
   }
+  if (isRepoAgent(config)) tildeMemoryDir(cwd);
+  // Phase 01's package.json write used to create the directory. A repo-agent
+  // skips that write, and git init needs the directory to exist.
+  if (!dryRun) await mkdir(cwd, { recursive: true });
   const existingStrategy = parseExistingStrategy(cmdOpts.existingStrategy);
 
   const ctx: MigrationContext = {
@@ -326,7 +337,9 @@ async function runScaffolder(
   // `plan` is dry-run so we don't touch disk; `migrate` against `new` mode
   // wouldn't make sense either.
   let intentCount = 0;
-  if (mode === "existing" && !dryRun) {
+  // A repo-agent is not a tool waiting to be retrofitted. The generic
+  // intents would tell it to grow a package.json.
+  if (mode === "existing" && !dryRun && !isRepoAgent(config)) {
     const intents = collectIntents(phaseResults, ctx);
     intentCount = intents.length;
     if (intents.length > 0) {

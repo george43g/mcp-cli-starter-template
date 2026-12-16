@@ -33,6 +33,7 @@ import {
 } from "../../core/migration.js";
 import { portPackage } from "../../core/package-port.js";
 import { applyRegistryBoundary } from "../../core/runtime-source.js";
+import { isRepoAgent } from "../../core/scaffold-kind.js";
 import { requireRepoName } from "../../core/target-inspection.js";
 import { nameUpperOf, substitute } from "../../core/templating.js";
 import { TEMPLATES } from "../../generated/templates.js";
@@ -59,6 +60,7 @@ export default class AgentFilesMigration extends Migration {
   override readonly existingPolicy = "safe-any-existing" as const;
 
   async apply(ctx: MigrationContext): Promise<MigrationResult> {
+    if (isRepoAgent(ctx.config)) return linkClaude(ctx);
     const fullTemplate =
       ctx.mode !== "existing" || ctx.target.starterLayout || bootstrapsBareTree(ctx);
     const name = requireRepoName(ctx.config);
@@ -122,6 +124,24 @@ export default class AgentFilesMigration extends Migration {
     if (templateResult.error) result.error = templateResult.error;
     return result;
   }
+}
+
+/** CLAUDE.md stays the relative link. The agent text itself is m2. */
+async function linkClaude(ctx: MigrationContext): Promise<MigrationResult> {
+  const outcome = await ctx.fs.symlink("AGENTS.md", "CLAUDE.md");
+  if (outcome === "unchanged") return { status: "noop" };
+  if (outcome === "divergent-skipped") {
+    return {
+      status: appliedStatus(ctx.dryRun),
+      filesDivergent: ["CLAUDE.md"],
+      notes: ["preserved divergent links/files: CLAUDE.md"],
+    };
+  }
+  return {
+    status: appliedStatus(ctx.dryRun),
+    filesChanged: ["CLAUDE.md"],
+    notes: ["symlinks: CLAUDE.md"],
+  };
 }
 
 /** Skill directories the full template stamps, with the repo name substituted. */

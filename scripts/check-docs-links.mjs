@@ -138,7 +138,7 @@ for (const fileAbs of [...new Set(markdownFiles)]) {
 }
 checkSymlinks();
 await checkIndexCoverage();
-const agentsChains = checkAgentsChains(root, { projectRoots: ["example"] });
+const agentsChains = checkAgentsChains(root, { projectRoots: ["example", "example-agent"] });
 failures.push(...agentsChains.failures);
 
 if (failures.length > 0) {

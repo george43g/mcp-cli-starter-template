@@ -17,6 +17,7 @@ import {
   type MigrationResult,
   type RetrofitIntent,
 } from "../../core/migration.js";
+import { isRepoAgent } from "../../core/scaffold-kind.js";
 import { requireRepoName } from "../../core/target-inspection.js";
 
 const PNPM_WORKSPACE_YAML = `packages:
@@ -159,6 +160,8 @@ export default class MonorepoMigration extends Migration {
   readonly appliesTo = "both" as const;
 
   override async shouldRun(ctx: MigrationContext): Promise<boolean> {
+    // An agent repo has no Node package. This file is that package.
+    if (isRepoAgent(ctx.config)) return false;
     if (ctx.mode !== "new" && !bootstrapsBareTree(ctx)) return false;
     return ctx.config.global.monorepo.peek() !== false;
   }
