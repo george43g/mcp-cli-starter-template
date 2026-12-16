@@ -132,10 +132,15 @@ function settingsJson(name: string, memory: string): string {
   )}\n`;
 }
 
+/** What a tool's agent menu shows. The onboarder may sharpen it. */
+function profileDescription(name: string): string {
+  return `The ${name} agent. Its home is this repository; read its AGENTS.md first.`;
+}
+
 function claudeAgent(name: string): string {
   return `---
 name: ${name}
-description: Work in this repository. Read AGENTS.md first.
+description: ${profileDescription(name)}
 ---
 
 Work in this home. Read AGENTS.md first.
@@ -144,7 +149,7 @@ Work in this home. Read AGENTS.md first.
 
 function opencodeAgent(name: string): string {
   return `---
-description: Work in ${name}. Read AGENTS.md first.
+description: ${profileDescription(name)}
 mode: primary
 ---
 
@@ -155,7 +160,7 @@ Work in this home. Read AGENTS.md first.
 function githubAgent(name: string): string {
   return `---
 name: ${name}
-description: Work in this repository. Read AGENTS.md first.
+description: ${profileDescription(name)}
 ---
 
 Work in this home. Read AGENTS.md first.

@@ -1,5 +1,5 @@
 ---
-description: Work in example-agent. Read AGENTS.md first.
+description: The example-agent agent. Its home is this repository; read its AGENTS.md first.
 mode: primary
 ---
 

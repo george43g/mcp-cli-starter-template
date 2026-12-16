@@ -87,6 +87,19 @@ describe("init --kind", () => {
     expect(handoff).toContain("itemlog summary");
     const mcp = JSON.parse(await readFile(join(cwd, ".mcp.json"), "utf8"));
     expect(mcp.mcpServers).toEqual({});
+    // A profile's description is what a tool's agent menu shows.
+    for (const profile of [
+      ".claude/agents/demo-agent.md",
+      ".opencode/agents/demo-agent.md",
+      ".github/agents/demo-agent.agent.md",
+    ]) {
+      expect(await readFile(join(cwd, profile), "utf8")).toContain(
+        "description: The demo-agent agent. Its home is this repository; read its AGENTS.md first.",
+      );
+    }
+    const attributes = await readFile(join(cwd, ".gitattributes"), "utf8");
+    expect(attributes).toContain("* text=auto eol=lf");
+    expect(attributes).not.toContain("rust-accel");
     expect(await readFile(join(cwd, ".claude/agents/demo-agent.md"), "utf8")).toContain(
       "name: demo-agent",
     );

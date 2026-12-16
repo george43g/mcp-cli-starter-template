@@ -13,6 +13,7 @@ import {
   type MigrationContext,
   type MigrationResult,
 } from "../../core/migration.js";
+import { isRepoAgent } from "../../core/scaffold-kind.js";
 
 const GITATTRIBUTES = `# Anti-footgun: never auto-track *.db with Git LFS.
 # Synthetic fixtures should be regenerated, not committed; real DBs are user data.
@@ -22,7 +23,10 @@ const GITATTRIBUTES = `# Anti-footgun: never auto-track *.db with Git LFS.
 
 # Normalize line endings — committed text is LF, even on Windows.
 * text=auto eol=lf
+`;
 
+// Only a tool has the Rust crate these name.
+const GITATTRIBUTES_TOOL = `${GITATTRIBUTES}
 # Generated napi bindings — keep them out of "changed files" review noise.
 apps/rust-accel/index.js linguist-generated=true
 apps/rust-accel/index.d.ts linguist-generated=true
@@ -34,7 +38,8 @@ export default class GitattributesMigration extends Migration {
   readonly appliesTo = "both" as const;
 
   async apply(ctx: MigrationContext): Promise<MigrationResult> {
-    const outcome = await ctx.fs.writeIfChanged(".gitattributes", GITATTRIBUTES);
+    const content = isRepoAgent(ctx.config) ? GITATTRIBUTES : GITATTRIBUTES_TOOL;
+    const outcome = await ctx.fs.writeIfChanged(".gitattributes", content);
     return outcome === "unchanged"
       ? { status: "noop" }
       : { status: appliedStatus(ctx.dryRun), filesChanged: [".gitattributes"] };
