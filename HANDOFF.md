@@ -2790,7 +2790,10 @@ Next, once George allows the push (asked in the run's final report):
 2. Push `feat/template-identity`, open its PR (publishes nothing), merge when CI is green. That closes `template-skill-real-folder-test` and `mcp-server-identity`.
 3. Tell recall, browser-tab-mcp and life-stack about 3.4.0 (cite `npm view`): names, icons, addresses, and the 3.3.0 unlisted-read trap.
 
-Also running: **Grok** (pane `%284`) on `agent-scaffold` PR 1, `init --kind repo-agent`. Plan: `docs/plans/2026-12-agent-scaffold.md`, agreed with the executive, who moved the item here. Brief: `.fleet-local/shadow/agent-scaffold/BRIEF.md`; worktree `~/worktrees/mcp-cli-starter-template/agent-scaffold`, branch `feat/agent-scaffold` from local `main`. Done when `REPORT.md` is beside the brief and "agent-scaffold: DONE" is on the bus. Then review it, rerun the gates, and hold the PR for the same push yes. PR 2 (role-agent) follows.
+**agent-scaffold** (plan `docs/plans/2026-12-agent-scaffold.md`, agreed with the executive):
+- PR 1, `init --kind repo-agent`: branch `feat/agent-scaffold` (worktree `~/worktrees/mcp-cli-starter-template/agent-scaffold`), Grok's `39cd5f5` plus my review fix `fcefbf2` and plan update `a1b553d`. 243 scaffolder tests pass; `apply --kind repo-agent` on a copy of fleet-ide added only the five missing pieces. A full verify runs in the background in this session; rerun it there if it is gone. Not pushed: held for the same yes as the template half.
+- PR 2, `init --kind role-agent`: **Grok** (pane `%284`) builds it on `feat/agent-scaffold-role` (worktree `~/worktrees/mcp-cli-starter-template/agent-scaffold-role`). Brief: `.fleet-local/shadow/agent-scaffold-role/BRIEF.md`. Done when `REPORT.md` is beside it and "agent-scaffold-role: DONE" is on the bus. Then review it, check its codexbar-plugins diff, and hold it for the push.
+- After both land: tell the executive to switch onboarding-agent over and delete its template.
 
 `mcp-skills-uptake` can't finish without George: tapo waits on his staged, uncommitted tapo files (life-stack's item, circle-back 2027-01-04), and EQStack's three servers are under his 2026-10-15 build pause.
 
