@@ -180,5 +180,9 @@ describe("init --kind", () => {
     }
     expect(lines.join("")).toContain("itemlog is not on PATH");
     expect(existsSync(join(cwd, "AGENTS.md"))).toBe(true);
+    // The output must not depend on the machine: CI has no itemlog.
+    expect(await readFile(join(cwd, ".gitattributes"), "utf8")).toContain(
+      "docs/itemlog*.rec merge=itemlog",
+    );
   });
 });

@@ -25,6 +25,11 @@ const GITATTRIBUTES = `# Anti-footgun: never auto-track *.db with Git LFS.
 * text=auto eol=lf
 `;
 
+// An agent repo keeps a ledger. The scaffold writes its merge line itself, so
+// the output does not depend on whether itemlog is installed (CI has none).
+const GITATTRIBUTES_AGENT = `${GITATTRIBUTES}docs/itemlog*.rec merge=itemlog
+`;
+
 // Only a tool has the Rust crate these name.
 const GITATTRIBUTES_TOOL = `${GITATTRIBUTES}
 # Generated napi bindings — keep them out of "changed files" review noise.
@@ -38,7 +43,7 @@ export default class GitattributesMigration extends Migration {
   readonly appliesTo = "both" as const;
 
   async apply(ctx: MigrationContext): Promise<MigrationResult> {
-    const content = isRepoAgent(ctx.config) ? GITATTRIBUTES : GITATTRIBUTES_TOOL;
+    const content = isRepoAgent(ctx.config) ? GITATTRIBUTES_AGENT : GITATTRIBUTES_TOOL;
     const outcome = await ctx.fs.writeIfChanged(".gitattributes", content);
     return outcome === "unchanged"
       ? { status: "noop" }
