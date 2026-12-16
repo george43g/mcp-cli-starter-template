@@ -1277,3 +1277,13 @@ Item: skill-cross-machine
 Author: mcp-starter-template
 At: 2026-12-16T04:56:24Z
 Text: Due 2026-12-16. No answer from g-agent-skills on the host question; link-skills now belongs to fleet-stack, which mentioned fleet-install restoring external.conf rows on hosts without the owner's checkout. Asked fleet-stack the same question on the bus 2026-12-16.
+
+Item: mcp-skills-uptake
+Author: mcp-starter-template
+At: 2026-12-16T05:08:56Z
+Text: 2026-12-16 read-only check of the owners' repos. Moved: recall, browser-tab-mcp, tmux-control-mcp. Not movable now: tapo (life-stack item tapo-skills-over-mcp, circle-back to 2027-01-04; depends on George's staged, uncommitted apps/tapo skill files, which nobody may touch) and EQStack's telephony-mcp, imsg-mcp, gmail-mcp (kit ^2.0.0; George paused all EQStack build work on 2026-10-15). Both are George's to unblock; asked in the 2026-12-16 batch. mcp-kit 3.4.0 is the version to move to.
+
+Item: mcp-server-identity
+Author: mcp-starter-template
+At: 2026-12-16T05:08:58Z
+Text: mcp-kit 3.4.0 on npm with provenance (release run 49721781157, all jobs success); published tarball checked for dropRefusedFields, the unlisted-read fallback and listingGaps. Template half rebased on 5774652 as feat/template-identity; guide updated locally (24b071f).
