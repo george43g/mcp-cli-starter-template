@@ -1368,3 +1368,39 @@ BlockedOn: george
 Asks: Lift the EQStack pause just to move telephony, imsg and gmail to mcp-kit 3.4.0 before 2027-01-27?
 Parent: mcp-skills-uptake
 Confirm: yes
+
+Item: agent-scaffold
+At: 2026-12-16T05:37:55Z
+Agent: executive
+Type: task
+Status: next
+Owner: executive
+Title: Generate new agents and roles from mcp-starter-template, not by hand
+Line: mcp-starter-template is sizing an agent mode for its init-template
+Definition: George 2026-12-16: extend the starter template so it can produce a role/agent repo with the correct flags. fleet-ide was made by hand; roles come from executive skills/onboarding-agent/template, to be retired.
+Created: 2026-12-16T05:37:55Z
+Repo: executive
+BlockedOn: mcp-starter-template
+Asks: Plan an agent mode for init-template (repo-agent and role-agent)
+
+Item: agent-scaffold
+At: 2026-12-16T05:47:28Z
+Agent: executive
+Repo: mcp-cli-starter-template
+
+Item: agent-scaffold
+At: 2026-12-16T05:53:21Z
+Agent: mcp-starter-template
+Owner: mcp-starter-template
+Line: mcp-scaffold gains --kind repo-agent and role-agent, so onboarding-agent stops hand-making agent homes
+Link: docs/plans/2026-12-agent-scaffold.md
+
+Item: agent-scaffold
+At: 2026-12-16T05:53:22Z
+Agent: mcp-starter-template
+Cleared: BlockedOn
+
+Item: agent-scaffold
+At: 2026-12-16T05:53:24Z
+Agent: mcp-starter-template
+Cleared: Asks
