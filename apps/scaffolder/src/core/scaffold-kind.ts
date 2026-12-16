@@ -6,7 +6,7 @@
 
 import { spawnSync } from "node:child_process";
 import { homedir } from "node:os";
-import { isAbsolute, relative, resolve } from "node:path";
+import { isAbsolute, relative, resolve, sep } from "node:path";
 import type { Config, ScaffoldKind } from "./config.js";
 
 export type { ScaffoldKind };
@@ -78,7 +78,7 @@ export function tildePath(target: string): string {
         "Choose a directory inside your home.",
     );
   }
-  return `~/${rel}`;
+  return `~/${rel.split(sep).join("/")}`;
 }
 
 export function tildeMemoryDir(target: string): string {
