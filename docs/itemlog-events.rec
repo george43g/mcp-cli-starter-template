@@ -1476,3 +1476,8 @@ Item: agent-scaffold
 At: 2026-12-16T23:04:55Z
 Agent: mcp-starter-template
 Status: started
+
+Item: agent-scaffold
+At: 2026-12-16T23:25:02Z
+Agent: mcp-starter-template
+Status: paused

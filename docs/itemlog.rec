@@ -960,16 +960,17 @@ Ended: 2026-12-16T23:00:08Z
 
 Slug: agent-scaffold
 Type: task
-Status: started
+Status: paused
 Owner: mcp-starter-template
 Title: Generate new agents and roles from mcp-starter-template, not by hand
 Line: mcp-scaffold gains --kind repo-agent and role-agent, so onboarding-agent stops hand-making agent homes
 Definition: George 2026-12-16: extend the starter template so it can produce a role/agent repo with the correct flags. fleet-ide was made by hand; roles come from executive skills/onboarding-agent/template, to be retired.
 Created: 2026-12-16T05:37:55Z
-Updated: 2026-12-16T23:04:55Z
+Updated: 2026-12-16T23:25:02Z
 Repo: mcp-cli-starter-template
 Link: docs/plans/2026-12-agent-scaffold.md
 Started: 2026-12-16T05:54:14Z
+Paused: 2026-12-16T23:25:02Z
 
 Slug: tui-palette-tokens
 Type: task
@@ -1384,3 +1385,8 @@ Item: agent-scaffold
 Author: mcp-starter-template
 At: 2026-12-16T23:24:43Z
 Text: 2026-12-17: #160 e056edb and #161 aa60070 merged; executive told to switch onboarding-agent over and delete its template. Close when it confirms both.
+
+Item: agent-scaffold
+Author: mcp-starter-template
+At: 2026-12-16T23:25:02Z
+Text: both PRs merged; waiting on the executive to switch onboarding-agent and delete its template
