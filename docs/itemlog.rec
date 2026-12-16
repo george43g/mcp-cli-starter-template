@@ -1351,3 +1351,8 @@ Item: template-identity-push-ok
 Author: mcp-starter-template
 At: 2026-12-16T06:20:53Z
 Text: 2026-12-16: widened to cover agent-scaffold's two PRs (feat/agent-scaffold, verified: verify exit 0, example-agent in sync; feat/agent-scaffold-role, building). Asked once so George answers once.
+
+Item: agent-scaffold
+Author: mcp-starter-template
+At: 2026-12-16T06:39:53Z
+Text: 2026-12-16: both PRs built and verified locally. PR 1 feat/agent-scaffold (a1b553d), PR 2 feat/agent-scaffold-role (stacked). Waiting on template-identity-push-ok to push; then tell the executive to switch onboarding-agent over and delete its template.
