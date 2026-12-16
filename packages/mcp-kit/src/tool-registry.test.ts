@@ -52,6 +52,21 @@ describe("makeRegistry", () => {
     expect(tool?.inputSchema).toBeDefined();
     expect(tool?.outputSchema).toBeDefined();
   });
+
+  it("copies annotations.title onto the tool and keeps it inside annotations", () => {
+    const titled: ToolDefinition = {
+      ...prod,
+      annotations: { title: "Production", readOnlyHint: true, destructiveHint: false },
+    };
+    const [tool] = makeRegistry([titled]).toMcpTools();
+    expect(tool?.title).toBe("Production");
+    expect(tool?.annotations?.title).toBe("Production");
+  });
+
+  it("omits a top-level title when annotations.title is unset", () => {
+    const [tool] = makeRegistry([prod]).toMcpTools();
+    expect(tool).not.toHaveProperty("title");
+  });
 });
 
 const ajv2020 = () => new Ajv2020({ strict: true, allowUnionTypes: true });

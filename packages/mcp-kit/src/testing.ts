@@ -301,3 +301,152 @@ export function validateStructured(
     ),
   };
 }
+
+/** One icon in a listing check. Only `src` is read. */
+export interface ListingIcon {
+  src?: string;
+}
+
+/**
+ * What an app would draw, as far as this check looks. Every field is optional:
+ * a missing one is a gap, not a throw.
+ */
+export interface ListingGapsInput {
+  server?: {
+    title?: string;
+    description?: string;
+    websiteUrl?: string;
+    icons?: readonly ListingIcon[];
+  };
+  tools?: readonly {
+    name?: string;
+    title?: string;
+    annotations?: {
+      title?: string;
+      readOnlyHint?: boolean;
+      destructiveHint?: boolean;
+    };
+    icons?: readonly ListingIcon[];
+  }[];
+  resources?: readonly {
+    name?: string;
+    uri?: string;
+    uriTemplate?: string;
+    title?: string;
+    description?: string;
+    mimeType?: string;
+    icons?: readonly ListingIcon[];
+  }[];
+}
+
+function filled(value: unknown): value is string {
+  return typeof value === "string" && value.trim() !== "";
+}
+
+function iconSrc(icon: unknown): string | undefined {
+  if (icon === null || typeof icon !== "object") return undefined;
+  const src = (icon as { src?: unknown }).src;
+  return typeof src === "string" ? src : undefined;
+}
+
+/** `https:` and `data:` only. Anything else, including `http:`, is refused. */
+function acceptableIcon(src: string | undefined): boolean {
+  if (!filled(src)) return false;
+  try {
+    const protocol = new URL(src).protocol;
+    return protocol === "https:" || protocol === "data:";
+  } catch {
+    return false;
+  }
+}
+
+function asList(value: unknown): readonly unknown[] | undefined {
+  if (value === undefined) return [];
+  return Array.isArray(value) ? value : undefined;
+}
+
+function iconGaps(owner: string, icons: readonly unknown[]): string[] {
+  const gaps: string[] = [];
+  for (const icon of icons) {
+    const src = iconSrc(icon);
+    if (!acceptableIcon(src)) {
+      gaps.push(`${owner} icon ${filled(src) ? src : "(empty)"}: src must be https: or data:`);
+    }
+  }
+  return gaps;
+}
+
+/**
+ * What is missing for an app to draw a good listing. Returns one line per gap
+ * and never throws. A complete listing returns `[]`.
+ *
+ * A tool's title may be the top-level `title` or `annotations.title`.
+ * Read-only and destructive hints count when they are booleans, including
+ * `false`. A read-only tool needs no destructive hint. A server icon, and any other icon, must use `https:` or `data:`.
+ */
+export function listingGaps(input?: ListingGapsInput | null): string[] {
+  if (input === null || input === undefined || typeof input !== "object" || Array.isArray(input)) {
+    return ["listingGaps: expected an object"];
+  }
+  const gaps: string[] = [];
+  const server = input.server ?? {};
+  if (!filled(server.title)) gaps.push("server: no title");
+  if (!filled(server.description)) gaps.push("server: no description");
+  if (!filled(server.websiteUrl)) gaps.push("server: no website");
+  const serverIcons = asList(server.icons);
+  if (serverIcons === undefined) {
+    gaps.push("server: icons must be a list");
+  } else {
+    if (!serverIcons.some((icon) => acceptableIcon(iconSrc(icon)))) gaps.push("server: no icon");
+    gaps.push(...iconGaps("server", serverIcons));
+  }
+
+  const tools = asList(input.tools);
+  if (tools === undefined) {
+    gaps.push("tools: expected a list");
+  } else {
+    for (const entry of tools) {
+      const tool = (entry ?? {}) as NonNullable<ListingGapsInput["tools"]>[number];
+      const name = filled(tool.name) ? tool.name : "(unnamed tool)";
+      if (!filled(tool.title) && !filled(tool.annotations?.title)) {
+        gaps.push(`tool ${name}: no title`);
+      }
+      if (typeof tool.annotations?.readOnlyHint !== "boolean") {
+        gaps.push(`tool ${name}: no read-only hint`);
+      }
+      // The spec gives this hint a meaning only for a tool that can write.
+      if (
+        tool.annotations?.readOnlyHint !== true &&
+        typeof tool.annotations?.destructiveHint !== "boolean"
+      ) {
+        gaps.push(`tool ${name}: no destructive hint`);
+      }
+      const icons = asList(tool.icons);
+      if (icons === undefined) gaps.push(`tool ${name}: icons must be a list`);
+      else gaps.push(...iconGaps(`tool ${name}`, icons));
+    }
+  }
+
+  const resources = asList(input.resources);
+  if (resources === undefined) {
+    gaps.push("resources: expected a list");
+  } else {
+    for (const entry of resources) {
+      const resource = (entry ?? {}) as NonNullable<ListingGapsInput["resources"]>[number];
+      const name = filled(resource.uri)
+        ? resource.uri
+        : filled(resource.uriTemplate)
+          ? resource.uriTemplate
+          : filled(resource.name)
+            ? resource.name
+            : "(unnamed resource)";
+      if (!filled(resource.title)) gaps.push(`resource ${name}: no title`);
+      if (!filled(resource.description)) gaps.push(`resource ${name}: no description`);
+      if (!filled(resource.mimeType)) gaps.push(`resource ${name}: no MIME type`);
+      const icons = asList(resource.icons);
+      if (icons === undefined) gaps.push(`resource ${name}: icons must be a list`);
+      else gaps.push(...iconGaps(`resource ${name}`, icons));
+    }
+  }
+  return gaps;
+}

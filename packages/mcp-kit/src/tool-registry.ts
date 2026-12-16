@@ -334,6 +334,7 @@ export function makeRegistry<TDef extends AnyToolDefinition = AnyToolDefinition>
       d,
       {
         name: d.name,
+        ...(d.annotations.title !== undefined ? { title: d.annotations.title } : {}),
         description: d.description,
         annotations: d.annotations,
         inputSchema: toMcpSchema(d.input, "input", d.name),

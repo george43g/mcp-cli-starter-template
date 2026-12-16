@@ -351,6 +351,50 @@ await startStdio({
 The old call keeps working. Nothing in an existing app has to change until it
 wants the new protocol or skills.
 
+## What an app draws
+
+A resource browser reads the server's own name, description, website and icon,
+and each resource's title, description and MIME type. Pass them and both
+protocol eras send them. Leave them out and the wire stays as it is today.
+A tool's `annotations.title` is also sent as the tool's own `title`.
+
+Clients check a resource list as a whole, so one bad value would hide every
+resource. The kit drops a `size`, `priority` or `lastModified` the protocol
+refuses and logs `resource_field_dropped`. `lastModified` needs a full ISO time
+with an offset: `new Date(ms).toISOString()`.
+
+A client can read an address you do not list, if your `read()` answers it. Use
+that to keep an old address working after you rename it. What `read()` throws is
+the message the client sees.
+
+```ts
+await createMcpServer({
+  name: "example-repo-mcp",
+  version: "0.0.0",
+  title: "Example",
+  description: "Health and logs.",
+  websiteUrl: "https://example.com",
+  icons: [{ src: "https://example.com/logo.png", mimeType: "image/png" }],
+  registry,
+  dispatch,
+  resources: {
+    list: () => [
+      {
+        uri: "health://status",
+        name: "status",
+        title: "Health",
+        description: "Whether the process is up.",
+        mimeType: "application/json",
+      },
+    ],
+    read,
+  },
+});
+```
+
+`listingGaps` from `@george43g/mcp-kit/testing` returns what that listing is
+still missing. It never throws.
+
 ## Untrusted content
 
 `sanitize()` strips control characters and bounds length (default 4096 — sized

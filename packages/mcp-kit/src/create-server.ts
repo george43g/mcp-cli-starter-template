@@ -19,7 +19,10 @@ import type { SkillCatalog } from "@modelcontextprotocol/server/ext/skills";
 import type { Dispatch } from "./dispatch.js";
 import {
   buildResourcesHandler,
+  dropRefusedFields,
+  type Icon,
   type ResourceTemplate as KitTemplate,
+  type ResourceAnnotations,
   type ResourcesProvider,
 } from "./resources.js";
 import type { ToolFilterContext, ToolRegistry } from "./tool-registry.js";
@@ -27,6 +30,11 @@ import type { ToolFilterContext, ToolRegistry } from "./tool-registry.js";
 export interface CreateMcpServerOptions {
   name: string;
   version: string;
+  /** Human-readable name. `name` stays the programmatic id. */
+  title?: string | undefined;
+  description?: string | undefined;
+  websiteUrl?: string | undefined;
+  icons?: Icon[] | undefined;
   instructions?: string | undefined;
   registry: ToolRegistry;
   dispatch: Dispatch;
@@ -36,9 +44,17 @@ export interface CreateMcpServerOptions {
 }
 
 export async function createMcpServer(opts: CreateMcpServerOptions): Promise<McpServer> {
-  const { McpServer, ResourceTemplate } = await import("@modelcontextprotocol/server");
+  const { McpServer, ProtocolError, ProtocolErrorCode, ResourceNotFoundError, ResourceTemplate } =
+    await import("@modelcontextprotocol/server");
   const mcp = new McpServer(
-    { name: opts.name, version: opts.version },
+    {
+      name: opts.name,
+      version: opts.version,
+      ...(opts.title !== undefined ? { title: opts.title } : {}),
+      ...(opts.description !== undefined ? { description: opts.description } : {}),
+      ...(opts.websiteUrl !== undefined ? { websiteUrl: opts.websiteUrl } : {}),
+      ...(opts.icons !== undefined ? { icons: opts.icons } : {}),
+    },
     {
       capabilities: { tools: {} },
       ...(opts.instructions !== undefined ? { instructions: opts.instructions } : {}),
@@ -64,7 +80,35 @@ export async function createMcpServer(opts: CreateMcpServerOptions): Promise<Mcp
     return result as CallToolResult;
   });
 
-  if (opts.resources) await registerResources(mcp, opts.resources, ResourceTemplate);
+  if (opts.resources) {
+    await registerResources(mcp, opts.resources, ResourceTemplate);
+    // The SDK reads only registered addresses. The app's read() decides, as on
+    // the `server` path, so an app can answer an address it stopped listing.
+    const { onRead } = buildResourcesHandler({ provider: opts.resources });
+    // biome-ignore lint/complexity/useLiteralKeys: the accessor is protected
+    const registered = mcp.server["_getRequestHandler"]("resources/read");
+    if (registered) {
+      mcp.server.setRequestHandler("resources/read", async (request, ctx) => {
+        try {
+          return (await registered(
+            { jsonrpc: "2.0", id: ctx.mcpReq.id, ...request },
+            ctx,
+          )) as ReadResourceResult;
+        } catch (err) {
+          if (!(err instanceof ResourceNotFoundError)) throw err;
+          try {
+            return asReadResult(await onRead(request));
+          } catch (refused) {
+            throw new ProtocolError(
+              ProtocolErrorCode.InvalidParams,
+              refused instanceof Error ? refused.message : String(refused),
+              { uri: request.params.uri },
+            );
+          }
+        }
+      });
+    }
+  }
   return mcp;
 }
 
@@ -113,8 +157,11 @@ async function registerResources(
 
   for (const entry of listed) {
     if (owningTemplate(entry.uri, templates, Template) !== undefined) continue;
-    mcp.registerResource(entry.name, entry.uri, resourceMeta(entry), async (uri) =>
-      asReadResult(await handlers.onRead({ params: { uri: uri.href } })),
+    mcp.registerResource(
+      entry.name,
+      entry.uri,
+      resourceMeta(dropRefusedFields(entry)),
+      async (uri) => asReadResult(await handlers.onRead({ params: { uri: uri.href } })),
     );
   }
 
@@ -129,13 +176,14 @@ async function registerResources(
             .map((entry) => ({
               uri: entry.uri,
               name: entry.name,
-              ...(entry.description !== undefined ? { description: entry.description } : {}),
-              ...(entry.mimeType !== undefined ? { mimeType: entry.mimeType } : {}),
+              // Omit a field the entry does not set, so the SDK keeps the
+              // template's value. A set field overwrites it.
+              ...resourceMeta(dropRefusedFields(entry)),
             }));
           return { resources };
         },
       }),
-      resourceMeta(template),
+      resourceMeta(dropRefusedFields(template)),
       async (uri) => asReadResult(await handlers.onRead({ params: { uri: uri.href } })),
     );
   }
@@ -184,12 +232,27 @@ function asReadResult(result: {
   };
 }
 
-function resourceMeta(entry: { description?: string; mimeType?: string }): {
+function resourceMeta(entry: {
   description?: string;
   mimeType?: string;
+  title?: string;
+  icons?: Icon[];
+  annotations?: ResourceAnnotations;
+  size?: number;
+}): {
+  description?: string;
+  mimeType?: string;
+  title?: string;
+  icons?: Icon[];
+  annotations?: ResourceAnnotations;
+  size?: number;
 } {
   return {
     ...(entry.description !== undefined ? { description: entry.description } : {}),
     ...(entry.mimeType !== undefined ? { mimeType: entry.mimeType } : {}),
+    ...(entry.title !== undefined ? { title: entry.title } : {}),
+    ...(entry.icons !== undefined ? { icons: entry.icons } : {}),
+    ...(entry.annotations !== undefined ? { annotations: entry.annotations } : {}),
+    ...(entry.size !== undefined ? { size: entry.size } : {}),
   };
 }

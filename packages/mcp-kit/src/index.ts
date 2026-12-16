@@ -16,6 +16,8 @@ export {
 } from "./prompt-injection.js";
 export type {
   BuildResourcesHandlerOptions,
+  Icon,
+  ResourceAnnotations,
   ResourceContent,
   ResourceHandlers,
   ResourceListEntry,
