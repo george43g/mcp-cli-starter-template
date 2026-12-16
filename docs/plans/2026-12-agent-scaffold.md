@@ -2,7 +2,7 @@
 
 ## Status
 
-`active` (2026-12-16). Plan agreed with the executive (bus Q2sPRNlP8gOH), which moved item `agent-scaffold` here. Building PR 1.
+`active` (2026-12-16). Plan agreed with the executive (bus Q2sPRNlP8gOH), which moved item `agent-scaffold` here. PR 1 built and reviewed; held for George's yes to push. PR 2 next.
 
 - 2026-12-16: George, to the executive: *"is that truly very different from the starter template that was offered by mcp-starter-template? ... there's a lot of prior art and work that was put into the mcp-starter-template - that should simply be extended so that it can produce a role/agent repo with the correct flags/params set."*
 - 2026-12-16 16:42, George's board answer as relayed by the executive: also write a one-file profile into each tool's own agents folder (`.claude/agents/<name>.md`, `.opencode/agents/<name>.md`, `.github/agents/<name>.agent.md`) that points at the agent's home.
@@ -31,7 +31,7 @@ Make new fleet agents with the scaffolder instead of by hand, so every agent hom
 | Launch file | Printed or written to a path given; never into dotfiles | dotfiles is another repo; its owner merges it |
 | Name check | onboarding-agent keeps it and passes a checked name | `docs/fleet/naming.md` belongs to fleet-stack |
 | `--with mcp\|cli\|tui` | Not added; `add-mcp-app` already does it | No second path to the same output |
-| Tool profiles | Written inside the new home only, never in `~/` | ASSUMPTION, revisit with the executive: "each tool's folder" could also mean the user's global agents folders. Inside the home is reversible and stays within the target |
+| Tool profiles | A repo agent's go in its own repo. A role's go in its repo's root folders (`<repo>/.claude/agents/<role>.md` and so on) and point into `team/<role>/`. Never in `~/` | George's card, 16:42, via the executive: profiles exist "so each tool's own subagent menu finds it", and a menu lists the repo it is opened in. Settled 2026-12-16 |
 
 ## Discoveries
 
@@ -46,7 +46,10 @@ Make new fleet agents with the scaffolder instead of by hand, so every agent hom
 
 ## Validation
 
-Not run yet.
+PR 1 (`feat/agent-scaffold`, Grok's `39cd5f5` plus the lead's review fix):
+- Scaffolder tests 243/243; `CI=1 pnpm verify` exit 0 (Grok's run, then rerun below). The tool's `example/` is byte for byte unchanged.
+- `apply --kind repo-agent --name fleet-ide --execute` on a copy of `~/repos/fleet-ide` (2026-12-16): it kept the hand-written `AGENTS.md` and `docs/HANDOFF.md` and added only what fleet-ide lacks: `.claude/settings.json` (names and memory), `memory/`, the three profiles and an empty `.mcp.json`. A second run changed nothing. The copy was deleted and the real fleet-ide left untouched.
+- A second run reports "1 applied" when it preserves divergent files. That is the scaffolder's existing convention (`m1-agent-files.ts` does the same), not new.
 
 ## Recovery
 
