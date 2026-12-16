@@ -54,7 +54,7 @@
   "dependencies": {
     "@george43g/cli-kit": "^2.1.0",
     "@george43g/keymap": "^0.1.0",
-    "@george43g/mcp-kit": "^3.3.0",
+    "@george43g/mcp-kit": "^3.4.0",
     "@george43g/robustness": "^0.15.0",
     "@george43g/secret-store": "^0.2.2",
     "@george43g/shared-types": "workspace:*",
