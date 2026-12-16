@@ -960,6 +960,18 @@ Link: docs/plans/2026-12-agent-scaffold.md
 Started: 2026-12-16T05:54:14Z
 Paused: 2026-12-16T05:54:16Z
 
+Slug: tui-palette-tokens
+Type: task
+Status: later
+Owner: mcp-starter-template
+Title: tui-kit: one fleet palette that Rust TUIs can read too
+Line: tui-kit gains a Catppuccin preset and a role map Rust TUIs share, so every fleet TUI looks alike
+Definition: fleet-ide's shared-tui-infra proposal (bus nJM88HisGlVX), from George 2026-12-17: "something should probably be refactored into a shared lib (likely held by mcp-starter-template repo)". Adopt @catppuccin/palette (npm, MIT) and the catppuccin crate for the colours; share only the role map (accent, danger, muted ... -> Catppuccin names). Done when tui-kit has the preset and exports the map, and one Rust TUI reads it with a drift test. Publishing tui-kit needs George's yes.
+Created: 2026-12-16T22:49:09Z
+Updated: 2026-12-16T22:49:09Z
+Repo: mcp-cli-starter-template
+Link: ~/repos/fleet-ide/docs/proposals/2026-12-17-shared-tui-infra.md
+
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
 %mandatory: Item Author At Text

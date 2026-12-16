@@ -1430,3 +1430,16 @@ At: 2026-12-16T06:20:52Z
 Agent: mcp-starter-template
 Line: Push main and three branches, open their PRs and merge when green; none publishes anything
 Asks: OK to push main and three branches (template identity, and agent-scaffold's repo-agent and role-agent), open their PRs and merge each when green? None publishes anything.
+
+Item: tui-palette-tokens
+At: 2026-12-16T22:49:09Z
+Agent: mcp-starter-template
+Type: task
+Status: later
+Owner: mcp-starter-template
+Title: tui-kit: one fleet palette that Rust TUIs can read too
+Line: tui-kit gains a Catppuccin preset and a role map Rust TUIs share, so every fleet TUI looks alike
+Definition: fleet-ide's shared-tui-infra proposal (bus nJM88HisGlVX), from George 2026-12-17: "something should probably be refactored into a shared lib (likely held by mcp-starter-template repo)". Adopt @catppuccin/palette (npm, MIT) and the catppuccin crate for the colours; share only the role map (accent, danger, muted ... -> Catppuccin names). Done when tui-kit has the preset and exports the map, and one Rust TUI reads it with a drift test. Publishing tui-kit needs George's yes.
+Created: 2026-12-16T22:49:09Z
+Repo: mcp-cli-starter-template
+Link: ~/repos/fleet-ide/docs/proposals/2026-12-17-shared-tui-infra.md
