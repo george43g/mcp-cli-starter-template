@@ -2738,7 +2738,7 @@ Nothing mid-flight. Acts on either Blocked-on-you item, peer evidence, or DEFERR
 Where this block and a conversation summary disagree, this block is correct. Open work lives in `docs/itemlog.rec`; run `itemlog summary --all` first.
 
 ### State
-Server and resource identity is half done: the kit part is merged (PR 158) and releasing, and the template part waits on that release. Nothing waits on George. cli-kit 2.1.0 shipped, and the skill rule is settled and written down.
+Server and resource identity is half done: the kit part shipped as mcp-kit 3.4.0, and the template part is verified locally and waits on George's yes to push. Nothing waits on George. cli-kit 2.1.0 shipped, and the skill rule is settled and written down.
 
 ### Constraints
 - George, 2026-12-15, from his board: "allow skill-server-first". His reason, earlier that day: "simply rely on the existence of the MCP config to drive the inclusion of its corresponding skill, which will also always be version matched".
@@ -2778,15 +2778,19 @@ Server and resource identity is half done: the kit part is merged (PR 158) and r
 - Brief Grok with `~/.agents/skills/shadow-agent/bin/pane-send grok <file>`.
 
 ### Tree
-`~/repos/mcp-cli-starter-template` on `main`. This checkpoint's commit stays local until the release ends. One working worktree: `template-identity` (`feat/template-identity`), rebased onto `8205f0a` so it holds only its own three commits, not pushed. `mcp-kit-identity` is merged and can be removed with its branch. Grok is idle with no task.
+`~/repos/mcp-cli-starter-template` on `main`, 4 commits ahead of origin (guide, ledger, checkpoint), not pushed. One worktree: `template-identity` (`feat/template-identity`, 3 commits on `5774652`), not pushed. The merged `mcp-kit-identity` worktree and local branch are removed; the remote branch `feat/mcp-kit-identity` is left for the push batch. Grok is idle.
 
 ### Resume
-George allowed `kit-identity-publish-ok` from his board on 2026-12-16. PR 158 was squash-merged as `8205f0a`, which started release run 49721781157. A background command in this session waits on it and prints the npm version.
+mcp-kit 3.4.0 is on npm with provenance (release run 49721781157, all jobs green), and the published tarball holds both review fixes. On 2026-12-16, under George's /goal run, which forbids pushing or opening a PR unattended:
+- template branch: install, regen (no diff, `^3.4.0`), `CI=1 pnpm verify` exit 0, stress 18/18;
+- a fresh `my-tool` from npm's 3.4.0 alone: install, build, typecheck, 105 tests, stress 18/18; v1 and v2 clients see its title, icon and `my-tool://server/health`, and read all four old and new addresses.
 
-Then, in order:
-1. Confirm `npm view @george43g/mcp-kit version` is above 3.3.0, `git pull --rebase`, push this commit. Remove the `mcp-kit-identity` worktree and its local and remote branch.
-2. Template branch: rebase on `origin/main` (the release resyncs `example/`), `pnpm regen:example`, `CI=1 pnpm verify`, `pnpm stress`, push, open its PR, merge when green. It publishes nothing. It closes `template-skill-real-folder-test`, then `mcp-server-identity`.
-3. `mcp-packaging.md`: the template's skill test now loads the real folder, plus a short section on names, icons and addresses, and the unlisted-address fix (3.3.0 refused them on `createServer`). Then tell recall, browser-tab-mcp, life-stack and eqstack the version, citing `npm view`.
+Next, once George allows the push (asked in the run's final report):
+1. `git push` on `main`. Delete the remote branch `feat/mcp-kit-identity`.
+2. Push `feat/template-identity`, open its PR (publishes nothing), merge when CI is green. That closes `template-skill-real-folder-test` and `mcp-server-identity`.
+3. Tell recall, browser-tab-mcp and life-stack about 3.4.0 (cite `npm view`): names, icons, addresses, and the 3.3.0 unlisted-read trap.
+
+`mcp-skills-uptake` can't finish without George: tapo waits on his staged, uncommitted tapo files (life-stack's item, circle-back 2027-01-04), and EQStack's three servers are under his 2026-10-15 build pause.
 
 Skill files: `browser-tab` keeps its global file, because its server is connected only in its own repo (checked 2026-12-15). fleet-stack parked its "served" link option until a globally connected server serves its own skill. browser-tab-mcp's PR 237 is merged and deployed: browser-tab and tmux-control both serve their skills.
 
