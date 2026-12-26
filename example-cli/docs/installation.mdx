@@ -1,0 +1,27 @@
+---
+title: Installation
+description: 'Install example from npm or from a clone.'
+---
+
+## From npm
+
+```bash
+npm install -g @george43g/example
+```
+
+## From a clone
+
+```bash
+mise trust . && mise install   # node and pnpm at the pinned versions
+pnpm install
+pnpm build
+cd apps/example && pnpm link --global
+```
+
+## Check it
+
+```bash
+example doctor
+```
+
+`doctor` checks the Node version and that the log folder can be written, and exits 1 if either fails.

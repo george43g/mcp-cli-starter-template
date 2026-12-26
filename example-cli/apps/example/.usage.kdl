@@ -1,0 +1,30 @@
+// Generated from src/cli.ts by `pnpm artifacts`. Do not edit.
+
+name "example"
+bin "example"
+about "example — a command-line tool and its agent skill. Ready to extend with your own commands."
+long_about "Prints compact text by default, piped or not. Add --json when a program reads the output."
+
+flag "--json" help="Emit machine-readable JSON (where supported by the subcommand)"
+flag "-q --quiet" help="Suppress non-error output to stderr"
+flag "-v --verbose" help="Log debug-level information to stderr"
+flag "--no-color" help="Disable color output"
+flag "--human" help="Compact text (the default, piped or not); --json wins over it"
+
+cmd "doctor" help="Check that this machine can run the tool"
+
+cmd "list" help="List a folder: one entry per line, name and size" {
+    arg "[dir]" help="Folder to list (default: the current one)" required=#false
+    flag "--limit" help="Most entries to show; 0 for all (default: 50)" {
+        arg "<n>"
+    }
+}
+
+cmd "noop" help="Demo: echo a string" {
+    flag "--input" help="Text to echo" {
+        arg "<text>"
+    }
+    flag "--upper" help="Return it upper-cased"
+}
+
+after_long_help "## Environment\n\nEXAMPLE_LOG_DIR: folder for the NDJSON log files.\n\nEXAMPLE_LOG_LEVEL: debug, info, warn, error or silent.\n\n## Exit codes\n\n0: it worked. 1: it failed, or a check in `doctor` did. 130: interrupted."

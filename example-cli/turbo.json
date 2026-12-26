@@ -1,0 +1,47 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "tui",
+  "globalDependencies": [".env.example", "tsconfig.json", "biome.json"],
+  "globalEnv": ["CI", "NODE_ENV"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "!dist/**/*.test.*"],
+      "inputs": [
+        "src/**",
+        "scripts/**",
+        "vite.config.ts",
+        "tsconfig.json",
+        "package.json",
+        "$TURBO_ROOT$/skills/**"
+      ]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"],
+      "outputs": [],
+      "inputs": ["src/**", "tests/**", "tsconfig*.json"]
+    },
+    "lint": {
+      "outputs": [],
+      "inputs": ["src/**", "tests/**", "scripts/**", "biome.json"]
+    },
+    "test": {
+      "dependsOn": ["^build", "build"],
+      "inputs": [
+        "src/**",
+        "tests/**",
+        "scripts/**",
+        ".usage.kdl",
+        "vitest.config.ts",
+        "$TURBO_ROOT$/skills/**"
+      ]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "clean": {
+      "cache": false
+    }
+  }
+}

@@ -1,0 +1,14 @@
+---
+description: example project conventions. Points Cursor at the same agent guide the other agents read.
+alwaysApply: true
+---
+
+`AGENTS.md` in the repo root is the guide. The rules every change must follow:
+
+1. One command, one file in `src/commands/`: a Zod input, `run(input, { signal })`, a text form.
+2. Text is the default output, piped or not; `--json` gives the data.
+3. Every command is in the tool's skill, with its cheapest form.
+4. Errors go to stderr with exit code 1. Log through `@george43g/robustness`, never `console.log`.
+
+After a change: `pnpm --filter @george43g/example artifacts` if a command or flag
+changed, then `pnpm verify`.

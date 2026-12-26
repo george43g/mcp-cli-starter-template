@@ -36,7 +36,7 @@ import { join, resolve } from "node:path";
 const root = resolve(import.meta.dirname, "..");
 
 /** Source trees that ship into generated repos. */
-const GENERATED_APP_SRC = ["apps/example-repo-mcp/src"];
+const GENERATED_APP_SRC = ["apps/example-cli/src", "apps/example-repo-mcp/src"];
 
 /** name → directory under packages/, for everything a generated repo installs. */
 const REGISTRY_PACKAGES = new Map([

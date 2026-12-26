@@ -19,6 +19,7 @@
       "!apps/scaffolder/src/phases/**/lib",
       "!apps/scaffolder/src/generated",
       "!example",
+      "!example-cli",
       "!**/*.tsbuildinfo"
     ]
   },

@@ -3,8 +3,11 @@
 /**
  * Regenerate the scaffolder's `example/` output into a target directory.
  *
+ * `example/` is the repo with an MCP server (`--mcp stdio --tui`);
+ * `example-cli/` is what a plain `init` makes.
+ *
  * ONE definition, three callers:
- *   - `pnpm regen:example`                    → writes the committed `example/`
+ *   - `pnpm regen:example`, `regen:example-cli` → write the committed copies
  *   - `.github/workflows/ci.yml`              → writes a tempdir and diffs it
  *   - `.github/workflows/release-packages.yml` → refreshes `example/` post-bump
  *
@@ -15,7 +18,7 @@
  * first.
  *
  * Usage:
- *   node scripts/regen-example.mjs <target> [--build]
+ *   node scripts/regen-example.mjs <target> [--mcp stdio --tui] [--build]
  *   node scripts/regen-example.mjs --prune <dir>
  *
  *   --build   Rebuild the scaffolder before generating. Required whenever the
@@ -75,9 +78,9 @@ async function prune(dir) {
  * repo's trusted workspace, so mise refuses to read the freshly-scaffolded
  * `mise.toml` without explicit consent, and the task silently does not run.
  */
-function generateUsageArtifacts(target) {
-  // `--name example` below, used verbatim: the app is apps/example/.
-  const appDir = join(target, "apps/example");
+function generateUsageArtifacts(target, name) {
+  // The name is used verbatim: `--name example` makes apps/example/.
+  const appDir = join(target, "apps", name);
   const env = { ...process.env, MISE_TRUSTED_CONFIG_PATHS: target };
   for (const task of ["docs", "completions", "manpage"]) {
     run("mise", ["run", "--cd", appDir, task], { env });
@@ -97,7 +100,7 @@ async function main() {
   const target = args.find((a) => !a.startsWith("--"));
   if (!target) {
     throw new Error(
-      "Usage: regen-example.mjs <target> [--build] [--kind tool|repo-agent] [--name <name>]",
+      "Usage: regen-example.mjs <target> [--build] [--mcp none|stdio] [--tui] [--kind tool|repo-agent] [--name <name>]",
     );
   }
   const targetAbs = resolve(ROOT, target);
@@ -109,6 +112,12 @@ async function main() {
     throw new Error(`regen-example: --kind ${kind} is not tool or repo-agent`);
   }
   if (!name) throw new Error("regen-example: --name needs a value");
+  // Passed through, so init stays the one place that knows what is valid.
+  const mcpIdx = args.indexOf("--mcp");
+  const shape = [
+    ...(mcpIdx === -1 ? [] : ["--mcp", args[mcpIdx + 1] ?? ""]),
+    ...(args.includes("--tui") ? ["--tui"] : []),
+  ];
 
   if (args.includes("--build")) {
     run("pnpm", ["--filter", "@george43g/mcp-scaffold", "build"]);
@@ -139,6 +148,7 @@ async function main() {
       name,
       "--kind",
       kind,
+      ...shape,
       "--no-banner",
       "--no-install",
     ]);
@@ -162,7 +172,7 @@ async function main() {
     // Intentionally stripped from the committed reference: a nested biome.json
     // is picked up by the parent Biome as a competing root config.
     rmSync(join(targetAbs, "biome.json"), { force: true });
-    generateUsageArtifacts(targetAbs);
+    generateUsageArtifacts(targetAbs, name);
   }
   await prune(targetAbs);
 }

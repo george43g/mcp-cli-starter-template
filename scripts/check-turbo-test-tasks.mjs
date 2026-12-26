@@ -33,10 +33,11 @@ import { fileURLToPath } from "node:url";
 // wrong. Measured on windows-latest. Keeps the trailing separator.
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
-/** All three surfaces. Canonical, the scaffolder's generator output, and the tracked example. */
+/** Canonical, the scaffolder's generator output, and the two tracked examples. */
 const SURFACES = [
   "turbo.json",
   "example/turbo.json",
+  "example-cli/turbo.json",
   "apps/scaffolder/src/phases/03-configs/m4-turbo-full.ts",
 ];
 
