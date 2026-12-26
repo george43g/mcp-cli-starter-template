@@ -2793,10 +2793,10 @@ Waiting on others:
 - fleet-ide's shared-tui-infra: answered. The palette comes here as `tui-palette-tokens` (later); the tmux test tool goes to fleet-stack.
 
 CLI first (George, 2026-12-26, typed in browser-tab-mcp's session): `cli-first-scaffold`, plan `docs/plans/2026-12-cli-first.md`. The architect skill already gives the advice.
-- PR 1, `scaffold-cli-default`, and the small fixes are merged (`8844cd9`, `fc2ec4d`). Running: one local-implementer subagent (Claude) builds PR 3, `scaffold-languages`, in `~/worktrees/mcp-cli-starter-template/scaffold-languages` on `feat/scaffold-languages`. Brief and done-means: `.fleet-local/shadow/scaffold-languages/BRIEF.md`; design: the Languages section of `docs/plans/2026-12-cli-first.md`. Then: review, rerun its checks **in a fresh clone** (a global ignore file hid two template files last time), open the pull request. Merging it publishes nothing.
+- PR 1, `scaffold-cli-default`, and the small fixes are merged (`8844cd9`, `fc2ec4d`). PR 3, `scaffold-languages`, is built: four local commits (`2773cf3` to `dd80a09`) on `feat/scaffold-languages` in `~/worktrees/mcp-cli-starter-template/scaffold-languages`, subagent finished, diff read by the lead. The lead's fresh-clone checks: output without `--lang` unchanged and `--lang rust` passes; `both` and this repo's own `verify` were still running at this note. Then push, open the pull request, merge when CI is green. Merging it publishes nothing.
 - Settled on 2026-12-26: EQStack has no plugin; hosted servers sit behind mcp-gateway; text output needs no cli-kit release (`cli-agent-text-output` is part of PR 1).
 
-Next action: review the subagent's `scaffold-languages` branch when it reports.
+Next action: finish the fresh-clone checks of `feat/scaffold-languages`, then push it and open the pull request.
 
 ## History
 
