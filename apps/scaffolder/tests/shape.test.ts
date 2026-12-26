@@ -30,7 +30,8 @@ function tree(root: string, dir = ""): Map<string, string> {
     if (entry.name === ".git") continue;
     const rel = dir ? `${dir}/${entry.name}` : entry.name;
     if (entry.isDirectory()) for (const [k, v] of tree(root, rel)) out.set(k, v);
-    else if (entry.isSymbolicLink()) out.set(rel, `-> ${readlinkSync(join(root, rel))}`);
+    else if (entry.isSymbolicLink())
+      out.set(rel, `-> ${readlinkSync(join(root, rel)).replaceAll("\\", "/")}`);
     else out.set(rel, readFileSync(join(root, rel), "utf8"));
   }
   return out;
