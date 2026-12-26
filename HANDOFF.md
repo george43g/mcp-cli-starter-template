@@ -2786,7 +2786,8 @@ Landed on 2026-12-17, on George's board yes (`template-identity-push-ok`):
 - #160 `e056edb` and #161 `aa60070`: `mcp-scaffold init --kind repo-agent | role-agent`. The global `mcp-scaffold` runs this checkout's build, so both kinds are live on gmac.
 
 Waiting on others:
-- `agent-scaffold` (circle-back): the executive switches onboarding-agent to the scaffolder and deletes its template. Close the item when it confirms.
+- `agent-scaffold`: done 2026-12-26; the executive switched onboarding-agent over and deleted its template (executive `5cf99e2`).
+- `mcp-remote-login`: when mcp-gateway sends the merge SHA of `docs/decisions/mcp-repo-boundaries.md`, reword this item and `MCP_STANDARDS_2026-12.md` row 7 to point at it.
 - `mcp-skills-uptake`: George lifted the EQStack pause for this upgrade (`eqstack-mcp-upgrade-pause`, allow). eqstack was sent the task (telephony, imsg, gmail to mcp-kit 3.4.0, done when skills show live). tapo is life-stack's, circle-back 2027-01-04, blocked on George's staged tapo files.
 - `skill-cross-machine`: asked fleet-stack on 2026-12-16 which hosts get repo-owned global skills.
 - fleet-ide's shared-tui-infra: answered. The palette comes here as `tui-palette-tokens` (later); the tmux test tool goes to fleet-stack.

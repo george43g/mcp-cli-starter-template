@@ -1481,3 +1481,9 @@ Item: agent-scaffold
 At: 2026-12-16T23:25:02Z
 Agent: mcp-starter-template
 Status: paused
+
+Item: agent-scaffold
+At: 2026-12-26T01:23:47Z
+Agent: mcp-starter-template
+Status: done
+Evidence: PRs #160 e056edb and #161 aa60070; executive switched onboarding-agent to mcp-scaffold and deleted its template (executive 5cf99e2), rebuild hint 3836da4

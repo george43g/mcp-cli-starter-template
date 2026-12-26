@@ -2,7 +2,7 @@
 
 ## Status
 
-`active` (2026-12-17). Both PRs merged: #160 (`e056edb`, repo-agent) and #161 (`aa60070`, role-agent), on George's yes from his board. Waiting on step 3: the executive switches onboarding-agent over and deletes its template.
+`complete` (2026-12-26). Both PRs merged (#160 `e056edb`, #161 `aa60070`). The executive switched onboarding-agent to `mcp-scaffold` and deleted its template (executive `5cf99e2`).
 
 - 2026-12-16: George, to the executive: *"is that truly very different from the starter template that was offered by mcp-starter-template? ... there's a lot of prior art and work that was put into the mcp-starter-template - that should simply be extended so that it can produce a role/agent repo with the correct flags/params set."*
 - 2026-12-16 16:42, George's board answer as relayed by the executive: also write a one-file profile into each tool's own agents folder (`.claude/agents/<name>.md`, `.opencode/agents/<name>.md`, `.github/agents/<name>.agent.md`) that points at the agent's home.
