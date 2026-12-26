@@ -2778,7 +2778,7 @@ Server and resource identity is half done: both halves shipped: mcp-kit 3.4.0 an
 - Brief Grok with `~/.agents/skills/shadow-agent/bin/pane-send grok <file>`.
 
 ### Tree
-`~/repos/mcp-cli-starter-template` on `main`, level with origin after this commit. One other worktree, `scaffold-languages` (the subagent's).
+`~/repos/mcp-cli-starter-template` on `main`, level with origin after this commit. No other worktree.
 
 ### Resume
 Landed on 2026-12-17, on George's board yes (`template-identity-push-ok`):
@@ -2793,10 +2793,10 @@ Waiting on others:
 - fleet-ide's shared-tui-infra: answered. The palette comes here as `tui-palette-tokens` (later); the tmux test tool goes to fleet-stack.
 
 CLI first (George, 2026-12-26, typed in browser-tab-mcp's session): `cli-first-scaffold`, plan `docs/plans/2026-12-cli-first.md`. The architect skill already gives the advice.
-- PR 1, `scaffold-cli-default`, and the small fixes are merged (`8844cd9`, `fc2ec4d`). PR 3, `scaffold-languages`, is built: four local commits (`2773cf3` to `dd80a09`) on `feat/scaffold-languages` in `~/worktrees/mcp-cli-starter-template/scaffold-languages`, subagent finished, diff read by the lead. All fresh-clone checks pass and the pull request from that branch is open; merge it when CI is green. Merging it publishes nothing.
+- PR 1, `scaffold-cli-default`, and the small fixes are merged (`8844cd9`, `fc2ec4d`). PR 3, `scaffold-languages`, is merged (PR 164, `d8e071d`): `init --lang ts|rust|both`. Nothing is running. Next is PR 5 of the plan, `mcp-plugin-files`, before PR 4: PR 4 (`http-auth-behind-gateway`, `template-container-image`) needs an mcp-kit release and so George's yes. `mcp-plugin-files` starts with the trial: one plugin in both desktop apps.
 - Settled on 2026-12-26: EQStack has no plugin; hosted servers sit behind mcp-gateway; text output needs no cli-kit release (`cli-agent-text-output` is part of PR 1).
 
-Next action: merge the pull request from `feat/scaffold-languages` when CI is green.
+Next action: prepare the desktop-app plugin trial for `mcp-plugin-files`.
 
 ## History
 

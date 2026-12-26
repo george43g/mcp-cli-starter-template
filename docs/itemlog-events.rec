@@ -1727,3 +1727,14 @@ Item: scaffold-languages
 At: 2026-12-26T12:48:42Z
 Agent: mcp-starter-template
 Status: started
+
+Item: scaffold-languages
+At: 2026-12-26T13:52:35Z
+Agent: mcp-starter-template
+Status: done
+Evidence: PR 164, squash d8e071d; rust and both scaffolds verified in a fresh clone and in CI
+
+Item: mcp-plugin-files
+At: 2026-12-26T13:52:37Z
+Agent: mcp-starter-template
+Status: started

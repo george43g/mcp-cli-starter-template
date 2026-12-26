@@ -5,7 +5,7 @@
 `active`
 
 - 2026-12-26: George asked for this in browser-tab-mcp's session (11:24Z). Plan written, guidance changed the same day. PR 1 goes to Grok next.
-- 2026-12-26: PR 1 (`scaffold-cli-default`, `cli-agent-text-output`) merged as `8844cd9`. Next: PR 3, `scaffold-languages`.
+- 2026-12-26: PR 1 (`scaffold-cli-default`, `cli-agent-text-output`) merged as `8844cd9`. PR 3 (`scaffold-languages`) merged as `d8e071d`. Next: the trial for PR 5, `mcp-plugin-files`; PR 4 needs a kit release.
 - 2026-12-27: PR 3 (`scaffold-languages`) built, waiting for review.
 
 His words, the part for this repo: *"i see almost no point in an MCP server running loopback - if there's no state, why have it use memory? it can simply be a cli tool at that point plus a skill to trigger it and show its most efficient use. and if the mcp can run elsewhere (like on a container), then a https endpoint and mcp makes sense, because mutliple machines and agent sessions can access it at all times - a lot of this wisdom should go back to @mcp-starter-template so that it updates its reccomendations in skills and adjusts its priorities and focus in the repo, ie, maybe the default mcp scaffolding should just be an online https server (generalise code from @mcp-gateway since it learned how to ppublish a real mcp container) and furthermore, it sholdnt even be on as a default option - just a CLI in a monorepo with best practices, a choice of languages (or a mix), the extra OIDC and other metadata that we see in the chatgpt.com add custom connector page - teach it how to ship plugins like EQStack did, and learn how to auto-configure them for tools using other provided official commands"*
