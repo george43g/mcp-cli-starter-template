@@ -46,6 +46,21 @@ A server on localhost over HTTP isn't offered. It saves memory over stdio, but a
 - Claude Desktop has no shell, so a CLI doesn't replace a server there. George uses imsg's server that way (eqstack).
 - Official commands, read from each tool's `--help` on 2026-12-26: `claude plugin marketplace add` and `claude plugin install`; `codex plugin marketplace add` and `codex plugin add`; `grok plugin install`; and for a server address, `claude mcp add --transport http`, `codex mcp add --url`, `grok mcp add`, `opencode mcp add`. Cursor: not checked.
 
+### Languages (`scaffold-languages`)
+
+Read on 2026-12-26: wm-stack and fleet-ide are the fleet's Rust CLIs. Both use a Cargo workspace, `clap` with derive, a pinned toolchain, and `cargo fmt`, clippy with warnings as errors, and tests. wm-stack mixes Rust and TypeScript apps in one repo with pnpm and Turborepo. `clap_usage` (jdx, 5.0.0) turns a clap program into the same usage spec our TypeScript CLIs emit.
+
+| `--lang` | What you get |
+|---|---|
+| `ts` (default) | Today's CLI, unchanged |
+| `rust` | The same monorepo, with the tool written in Rust: same commands, same text and `--json` output, same usage files and skill |
+| `both` | The TypeScript CLI `<name>`, plus a separate Rust CLI `<name>-rs` beside it |
+
+- One repo shell for every choice: pnpm and Turborepo at the root, and each Rust app has a small `package.json` whose scripts call cargo, as `apps/rust-accel` does. A second, Cargo-only shell would double the docs, CI and checks we keep.
+- `both` means two programs in one repo, as in wm-stack. Calling Rust from inside a TypeScript process stays with `apps/rust-accel`, which comes with `--mcp stdio`.
+- `--mcp stdio` with `rust` or `both` is refused for now: our server kit is TypeScript. `add-mcp-app` adds a server later in either.
+- Not covered yet: publishing Rust binaries. `cargo install --path` works; a release workflow waits for a real tool.
+
 ### Plugins in the Claude and ChatGPT desktop apps
 
 George, 2026-12-26: *"sorry by plugin i meant the plugins that can be installed into the GUI claude and gpt apps as well"*. Read from the vendors' docs that day; nothing has been installed in either app yet.

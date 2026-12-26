@@ -1710,3 +1710,20 @@ Item: scaffold-short-name-lint
 At: 2026-12-26T12:34:04Z
 Agent: mcp-starter-template
 Status: started
+
+Item: dev-log-gate-mismatch
+At: 2026-12-26T12:48:40Z
+Agent: mcp-starter-template
+Status: done
+Evidence: PR 163, squash fc2ec4d; test fails on the old code
+
+Item: scaffold-short-name-lint
+At: 2026-12-26T12:48:41Z
+Agent: mcp-starter-template
+Status: done
+Evidence: PR 163, squash fc2ec4d; Biome run over four name lengths in both shapes
+
+Item: scaffold-languages
+At: 2026-12-26T12:48:42Z
+Agent: mcp-starter-template
+Status: started

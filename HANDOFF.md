@@ -2778,7 +2778,7 @@ Server and resource identity is half done: both halves shipped: mcp-kit 3.4.0 an
 - Brief Grok with `~/.agents/skills/shadow-agent/bin/pane-send grok <file>`.
 
 ### Tree
-`~/repos/mcp-cli-starter-template` on `main`, level with origin after this commit. One other worktree, `template-small-fixes`.
+`~/repos/mcp-cli-starter-template` on `main`, level with origin after this commit. One other worktree, `scaffold-languages` (the subagent's).
 
 ### Resume
 Landed on 2026-12-17, on George's board yes (`template-identity-push-ok`):
@@ -2793,10 +2793,10 @@ Waiting on others:
 - fleet-ide's shared-tui-infra: answered. The palette comes here as `tui-palette-tokens` (later); the tmux test tool goes to fleet-stack.
 
 CLI first (George, 2026-12-26, typed in browser-tab-mcp's session): `cli-first-scaffold`, plan `docs/plans/2026-12-cli-first.md`. The architect skill already gives the advice.
-- PR 1, `scaffold-cli-default`, is merged (PR 162, `8844cd9`). Two small fixes, `dev-log-gate-mismatch` and `scaffold-short-name-lint`, are in the pull request from `fix/template-small-fixes`; merge when CI is green, which publishes nothing. Then PR 3 of the plan, `scaffold-languages`.
+- PR 1, `scaffold-cli-default`, and the small fixes are merged (`8844cd9`, `fc2ec4d`). Running: one local-implementer subagent (Claude) builds PR 3, `scaffold-languages`, in `~/worktrees/mcp-cli-starter-template/scaffold-languages` on `feat/scaffold-languages`. Brief and done-means: `.fleet-local/shadow/scaffold-languages/BRIEF.md`; design: the Languages section of `docs/plans/2026-12-cli-first.md`. Then: review, rerun its checks **in a fresh clone** (a global ignore file hid two template files last time), open the pull request. Merging it publishes nothing.
 - Settled on 2026-12-26: EQStack has no plugin; hosted servers sit behind mcp-gateway; text output needs no cli-kit release (`cli-agent-text-output` is part of PR 1).
 
-Next action: merge the pull request from `fix/template-small-fixes` when CI is green, then plan `scaffold-languages`.
+Next action: review the subagent's `scaffold-languages` branch when it reports.
 
 ## History
 
