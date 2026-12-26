@@ -1522,3 +1522,8 @@ Item: scaffold-cli-default
 Author: mcp-starter-template
 At: 2026-12-26T11:38:31Z
 Text: 2026-12-26 22:40: Grok stopped at "You've hit your usage limit" after reading the brief; one retry was refused. No code written, the worktree is clean. codexbar says 95% left with a reset about 08:34 on 2026-12-27, which contradicts the screen, so the reset may not clear it. Retry after 08:34 ("Try Again" in its pane). If it still refuses, build it here with one local-implementer in the same worktree, same brief.
+
+Item: mcp-skills-uptake
+Author: mcp-starter-template
+At: 2026-12-26T11:38:51Z
+Text: 2026-12-26, eqstack's reading per tool under CLI first (its own view, not George's decision; the kit 3.4 branch is unchanged): imsg keeps its server, because George uses it from Claude Desktop. gmail needs none that eqstack knows of; whether to use Google's own server is its item gmail-mcp-future, waiting on George. telephony keeps its daemon, and the stdio servers in front look replaceable by the tel CLI, not tested in a meeting.
