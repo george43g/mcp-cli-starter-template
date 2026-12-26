@@ -1622,3 +1622,8 @@ Item: cli-first-scaffold
 At: 2026-12-26T11:29:17Z
 Agent: mcp-starter-template
 Status: started
+
+Item: scaffold-cli-default
+At: 2026-12-26T11:30:50Z
+Agent: mcp-starter-template
+By: mcp-cli-starter-template-grok

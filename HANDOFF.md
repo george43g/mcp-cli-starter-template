@@ -2778,7 +2778,7 @@ Server and resource identity is half done: both halves shipped: mcp-kit 3.4.0 an
 - Brief Grok with `~/.agents/skills/shadow-agent/bin/pane-send grok <file>`.
 
 ### Tree
-`~/repos/mcp-cli-starter-template` on `main`, level with origin after this commit. No other worktrees, no feature branches local or remote, no open PRs. Grok is idle.
+`~/repos/mcp-cli-starter-template` on `main`, level with origin after this commit. One other worktree, `scaffold-cli-default` (Grok's). No open PRs.
 
 ### Resume
 Landed on 2026-12-17, on George's board yes (`template-identity-push-ok`):
@@ -2792,7 +2792,11 @@ Waiting on others:
 - `skill-cross-machine`: asked fleet-stack on 2026-12-16 which hosts get repo-owned global skills.
 - fleet-ide's shared-tui-infra: answered. The palette comes here as `tui-palette-tokens` (later); the tmux test tool goes to fleet-stack.
 
-Next action: whatever arrives first. Otherwise pick from `itemlog summary --all`.
+CLI first (George, 2026-12-26, typed in browser-tab-mcp's session): `cli-first-scaffold`, plan `docs/plans/2026-12-cli-first.md`. The architect skill already gives the advice.
+- Running: Grok builds PR 1, `scaffold-cli-default`, in `~/worktrees/mcp-cli-starter-template/scaffold-cli-default` on `feat/scaffold-cli-default`. Done means the checks in `.fleet-local/shadow/scaffold-cli-default/BRIEF.md`. Then: review, rerun them, open the pull request. Merging it publishes nothing.
+- Asked eqstack where its plugin is (none found in its repo), and browser-tab-mcp for its text-output proposal (`cli-agent-text-output`).
+
+Next action: answer Grok's ACK or question on the bus, then review its PR 1.
 
 ## History
 
