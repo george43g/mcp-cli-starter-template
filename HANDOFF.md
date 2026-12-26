@@ -2787,7 +2787,7 @@ Landed on 2026-12-17, on George's board yes (`template-identity-push-ok`):
 
 Waiting on others:
 - `agent-scaffold`: done 2026-12-26; the executive switched onboarding-agent over and deleted its template (executive `5cf99e2`).
-- `mcp-remote-login`: when mcp-gateway sends the merge SHA of `docs/decisions/mcp-repo-boundaries.md`, reword this item and `MCP_STANDARDS_2026-12.md` row 7 to point at it.
+- Repo boundaries with mcp-gateway: settled in its `docs/decisions/mcp-repo-boundaries.md` @ `68a4306`. `mcp-remote-login` and report row 7 are reworded. `gateway-deploy-page` waits on mcp-gateway's content (after its nlm-oauth). `template-container-image` waits for the first template server it hosts.
 - `mcp-skills-uptake`: George lifted the EQStack pause for this upgrade (`eqstack-mcp-upgrade-pause`, allow). eqstack was sent the task (telephony, imsg, gmail to mcp-kit 3.4.0, done when skills show live). tapo is life-stack's, circle-back 2027-01-04, blocked on George's staged tapo files.
 - `skill-cross-machine`: asked fleet-stack on 2026-12-16 which hosts get repo-owned global skills.
 - fleet-ide's shared-tui-infra: answered. The palette comes here as `tui-palette-tokens` (later); the tmux test tool goes to fleet-stack.
