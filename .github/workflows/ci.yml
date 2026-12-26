@@ -176,9 +176,10 @@ jobs:
 
       - name: Check usage(1) artifacts are fresh vs .usage.kdl
         if: matrix.os == 'ubuntu-latest'
-        # Covers both the mcp-scaffold CLI and every MCP app (derived from the
+        # Covers the mcp-scaffold CLI, example-cli and every MCP app (derived from the
         # mcp-kit dependency, not a name-shaped filter — DEFERRED #52).
-        # Fix locally: `pnpm --filter @george43g/mcp-scaffold artifacts`
+        # Fix locally: `pnpm --filter @george43g/mcp-scaffold artifacts`,
+        # `pnpm --filter @george43g/example-cli artifacts`
         # and/or `node scripts/for-each-mcp-app.mjs artifacts`.
         run: pnpm check:usage
 
@@ -191,13 +192,36 @@ jobs:
         # dry-run, and a filter matching nothing exits 0 so nothing said a word
         # (DEFERRED #52). The publishable set now lives once, in
         # scripts/lib/publishable.mjs, and both scripts import it.
-        # The scaffolder is not an MCP app and is named explicitly.
+        # The scaffolder and example-cli are not MCP apps and are named explicitly.
         run: |
           node scripts/for-each-mcp-app.mjs exec npm pack --dry-run
-          pnpm --filter @george43g/mcp-scaffold exec npm pack --dry-run
+          pnpm --filter @george43g/mcp-scaffold --filter @george43g/example-cli exec npm pack --dry-run
           node scripts/pack-publishable.mjs
 
-      - name: Scaffolder E2E smoke (init → install → test)
+      - name: Scaffolder E2E smoke, CLI only (init → install → verify)
+        if: matrix.os == 'ubuntu-latest'
+        # What `init` makes with no flags. No server, so no stress step; the
+        # lockfile check is what proves nothing pulled the MCP SDK or a TUI in.
+        run: |
+          set -euo pipefail
+          SMOKE_DIR="$(mktemp -d)"
+          node apps/scaffolder/dist/cli.js init "$SMOKE_DIR" --name golden --no-banner
+          cd "$SMOKE_DIR"
+          pnpm install --no-frozen-lockfile
+          if grep -nE '@modelcontextprotocol|mcp-kit|"?(ink|react)"?@' pnpm-lock.yaml; then
+            echo "::error::the CLI-only output depends on an MCP or TUI package"
+            exit 1
+          fi
+          # check:skills reads the git index; harmless where the skill is absent.
+          git add -A
+          pnpm verify
+          pnpm check:usage
+          # Then its first server, the documented way to add one.
+          node "$GITHUB_WORKSPACE/apps/scaffolder/dist/cli.js" --no-banner add-mcp-app extra
+          git add -A
+          pnpm verify
+
+      - name: Scaffolder E2E smoke, with a server (init → install → verify → stress)
         if: matrix.os == 'ubuntu-latest'
         # Asserts the scaffolder's actual OUTPUT is buildable + testable,
         # not just that its own unit tests pass. Catches regressions where
@@ -210,7 +234,7 @@ jobs:
           SMOKE_DIR="$(mktemp -d)"
           echo "Scaffolding into $SMOKE_DIR"
           node apps/scaffolder/dist/cli.js init "$SMOKE_DIR" \
-            --name golden --no-banner --no-rust-accel
+            --name golden --mcp stdio --tui --no-banner --no-rust-accel
           cd "$SMOKE_DIR"
           # --no-frozen-lockfile because the scaffolded output has no
           # pnpm-lock.yaml yet; pnpm defaults to frozen in CI environments.
@@ -229,12 +253,12 @@ jobs:
       - name: Stress harness (18 assertions including HTTP)
         run: node scripts/for-each-mcp-app.mjs stress
 
-      - name: Example/ output stays in sync with scaffolder
+      - name: Example output stays in sync with scaffolder
         if: matrix.os == 'ubuntu-latest'
-        # Regenerate into a tempdir and diff against the committed example/.
+        # Regenerate into a tempdir and diff against the committed copies.
         # Catches scaffolder changes (or .usage.kdl changes) that weren't
         # accompanied by `pnpm regen:example`.
-        # Fix locally: `pnpm regen:example && git add example/ && git commit`.
+        # Fix locally: `pnpm regen:example && pnpm regen:example-cli`, then commit.
         #
         # This step used to re-implement `regen:example` inline, and its own
         # comment admitted the two hand-synced copies were how it drifted
@@ -247,12 +271,19 @@ jobs:
         run: |
           set -euo pipefail
           EXAMPLE_TMP="$(mktemp -d)"
-          node scripts/regen-example.mjs "$EXAMPLE_TMP"
+          node scripts/regen-example.mjs "$EXAMPLE_TMP" --mcp stdio --tui
           # The committed side is not regenerated, so strip its transient
           # artifacts too before comparing content.
           node scripts/regen-example.mjs --prune example
           if ! diff -r --no-dereference "$EXAMPLE_TMP" example; then
             echo "::error::example/ is stale vs scaffolder output. Run \`pnpm regen:example\` and commit."
+            exit 1
+          fi
+          CLI_TMP="$(mktemp -d)"
+          node scripts/regen-example.mjs "$CLI_TMP"
+          node scripts/regen-example.mjs --prune example-cli
+          if ! diff -r --no-dereference "$CLI_TMP" example-cli; then
+            echo "::error::example-cli/ is stale vs scaffolder output. Run \`pnpm regen:example-cli\` and commit."
             exit 1
           fi
           AGENT_TMP="$(mktemp -d)"
