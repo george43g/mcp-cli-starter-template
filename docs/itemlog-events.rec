@@ -1539,3 +1539,9 @@ Created: 2026-12-26T06:25:15Z
 Repo: mcp-cli-starter-template
 Parent: mcp-packaging-standards
 Link: skills/mcp-starter-architect/references/deploy-behind-gateway.md
+
+Item: gateway-deploy-page
+At: 2026-12-26T06:25:18Z
+Agent: mcp-starter-template
+Status: done
+Evidence: ea7423b skills/mcp-starter-architect/references/deploy-behind-gateway.md

@@ -988,17 +988,19 @@ Link: ~/repos/fleet-ide/docs/proposals/2026-12-17-shared-tui-infra.md
 
 Slug: gateway-deploy-page
 Type: task
-Status: started
+Status: done
 Owner: mcp-starter-template
 Title: Guide page: deploy a template server behind mcp-gateway
 Line: mcp-starter-architect gets a page on hosting a template server behind mcp-gateway, from mcp-gateway's content
 Definition: mcp-gateway's decision record, item 7 (68a4306): it sends content after nlm-oauth is live; I write it into skills/mcp-starter-architect/references/ in that skill's voice and link it from mcp-packaging.md. Covers adding /<server>, what the container listens on, bearer/OAuth/Grok, health, rollback.
 Created: 2026-12-26T01:52:25Z
-Updated: 2026-12-26T06:23:53Z
+Updated: 2026-12-26T06:25:18Z
 Repo: mcp-cli-starter-template
 Parent: mcp-packaging-standards
+Evidence: ea7423b skills/mcp-starter-architect/references/deploy-behind-gateway.md
 Link: docs/MCP_STANDARDS_2026-12.md
 Started: 2026-12-26T06:23:53Z
+Ended: 2026-12-26T06:25:18Z
 
 Slug: template-container-image
 Type: task
