@@ -18,16 +18,13 @@ import type { ResourcesProvider } from "@george43g/mcp-kit";
 import { getLogs, snapshotHealth } from "@george43g/robustness";
 import { getCounters } from "../counters.js";
 import { RESOURCE_SCHEME } from "../identity.js";
+import { devModeEnabled } from "../tools/registry.js";
 
 export const HEALTH_URI = `${RESOURCE_SCHEME}://server/health`;
 const HEALTH_LEGACY = "health://";
 export const LOGS_TEMPLATE = `${RESOURCE_SCHEME}://logs/recent/{n}`;
 const LOGS_PREFIX = `${RESOURCE_SCHEME}://logs/recent/`;
 const LOGS_LEGACY_PREFIX = "logs://recent/";
-
-function devModeEnabled(): boolean {
-  return process.env.MCP_DEV === "1" || process.env.NODE_ENV === "development";
-}
 
 export function makeResourcesProvider(): ResourcesProvider {
   return {

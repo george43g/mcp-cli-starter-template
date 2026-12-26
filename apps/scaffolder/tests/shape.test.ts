@@ -1,7 +1,9 @@
 /** `init`'s two shapes: a CLI and its skill (the default), or that plus a server. */
 
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, readlinkSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -156,4 +158,26 @@ describe("forCliOnly", () => {
     expect(forCliOnly(path, real, vars)).not.toContain("Rust");
     expect(() => forCliOnly(path, real.replace("Setup Rust", "Rust"), vars)).toThrow(/no longer/);
   });
+});
+
+// A template line that fits only at some name lengths breaks the generated
+// repo's own lint, which is the first step of its `verify`.
+describe("generated code is formatted whatever the name's length", () => {
+  const biome = createRequire(import.meta.url).resolve("@biomejs/biome/bin/biome");
+  const names = ["a", "foo", "my-tool", "a-really-quite-long-tool-name"];
+  const shapes = [
+    ["--mcp", "none"],
+    ["--mcp", "stdio", "--tui"],
+  ];
+  it.each(names.flatMap((name) => shapes.map((shape) => ({ name, shape }))))(
+    "$name $shape",
+    { timeout: 30_000 },
+    async ({ name, shape }) => {
+      const cwd = await target();
+      await scaffold("init", cwd, "--name", name, ...shape);
+      const run = () =>
+        execFileSync(process.execPath, [biome, "check", "."], { cwd, stdio: "pipe" });
+      expect(run).not.toThrow();
+    },
+  );
 });

@@ -6,6 +6,9 @@ import { APP_ICON, monogramIcon, resourceScheme } from "../src/identity.js";
 import { buildMcpServer } from "../src/index.js";
 import { APP_WEBSITE, websiteFrom } from "../src/meta.js";
 
+// Alone on its line, so formatting does not depend on the tool's name.
+const HEALTH = "example://server/health";
+
 const ODD_NAMES = ["a", "a1", "my-tool", "a-", "a--b", "tool-mcp"] as const;
 
 describe("resource scheme", () => {
@@ -87,9 +90,7 @@ describe("listing from a real client", { timeout: 30_000 }, () => {
       expect(listingGaps(wire)).toEqual(APP_WEBSITE ? [] : ["server: no website"]);
       expect(version?.title).toBe("example");
       expect(version?.icons?.[0]?.src).toBe(APP_ICON);
-      expect(resources.resources.map((resource) => resource.uri)).toContain(
-        "example://server/health",
-      );
+      expect(resources.resources.map((resource) => resource.uri)).toContain(HEALTH);
       // Not listed, still readable by a client that kept the old address.
       const old = await client.readResource({ uri: "health://" });
       expect(old.contents[0]?.mimeType).toBe("application/json");

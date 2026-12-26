@@ -10,7 +10,7 @@
  */
 
 import { buildResourcesHandler } from "@george43g/mcp-kit";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { _resetCounters } from "../src/counters.js";
 import { callMcpTool } from "../src/dispatcher.js";
 import { makeResourcesProvider } from "../src/resources/registry.js";
@@ -22,6 +22,7 @@ beforeEach(() => {
 
 afterEach(() => {
   delete process.env.MCP_DISABLE_NATIVE;
+  vi.unstubAllEnvs();
 });
 
 describe("registry", () => {
@@ -109,6 +110,11 @@ describe("error paths", () => {
 });
 
 describe("resources", () => {
+  // Alone on their lines, so formatting does not depend on the tool's name.
+  const health = "example-repo://server/health";
+  const logsTemplate = "example-repo://logs/recent/{n}";
+  const twoLogs = "example-repo://logs/recent/2";
+
   // Build the handler once per describe — same shape index.ts wires
   // into the MCP server.
   const { onList, onListTemplates, onRead } = buildResourcesHandler({
@@ -117,7 +123,7 @@ describe("resources", () => {
 
   it("onList advertises example-repo://server/health, not the old address", async () => {
     const result = await onList();
-    expect(result.resources.map((r) => r.uri)).toContain("example-repo://server/health");
+    expect(result.resources.map((r) => r.uri)).toContain(health);
     expect(result.resources.map((r) => r.uri)).not.toContain("health://");
     expect(result.resources[0]).toMatchObject({
       title: "Health",
@@ -127,18 +133,23 @@ describe("resources", () => {
 
   it("onListTemplates is empty unless dev-mode is on", async () => {
     delete process.env.MCP_DEV;
-    delete process.env.NODE_ENV;
     const result = await onListTemplates();
     expect(result.resourceTemplates).toHaveLength(0);
+  });
+
+  it("opens the logs on MCP_DEV only, like the dev tools, not on NODE_ENV", async () => {
+    vi.stubEnv("MCP_DEV", undefined);
+    vi.stubEnv("NODE_ENV", "development");
+    const result = await onListTemplates();
+    expect(result.resourceTemplates).toHaveLength(0);
+    await expect(onRead({ params: { uri: twoLogs } })).rejects.toThrowError(/MCP_DEV=1/);
   });
 
   it("onListTemplates exposes example-repo://logs/recent/{n} when MCP_DEV=1", async () => {
     process.env.MCP_DEV = "1";
     try {
       const result = await onListTemplates();
-      expect(result.resourceTemplates.map((t) => t.uriTemplate)).toContain(
-        "example-repo://logs/recent/{n}",
-      );
+      expect(result.resourceTemplates.map((t) => t.uriTemplate)).toContain(logsTemplate);
       expect(result.resourceTemplates[0]).toMatchObject({
         title: "Recent logs",
         mimeType: "application/x-ndjson",
@@ -149,7 +160,7 @@ describe("resources", () => {
   });
 
   it("onRead returns the health snapshot as application/json", async () => {
-    const listed = await onRead({ params: { uri: "example-repo://server/health" } });
+    const listed = await onRead({ params: { uri: health } });
     expect(JSON.parse(listed.contents[0]?.text ?? "{}").status).toMatch(
       /healthy|degraded|unhealthy/,
     );
@@ -163,7 +174,7 @@ describe("resources", () => {
   it("reads the new log address and the old one when MCP_DEV=1", async () => {
     process.env.MCP_DEV = "1";
     try {
-      const next = await onRead({ params: { uri: "example-repo://logs/recent/2" } });
+      const next = await onRead({ params: { uri: twoLogs } });
       expect(next.contents[0]?.mimeType).toBe("application/x-ndjson");
       const old = await onRead({ params: { uri: "logs://recent/2" } });
       expect(old.contents[0]?.mimeType).toBe("application/x-ndjson");
