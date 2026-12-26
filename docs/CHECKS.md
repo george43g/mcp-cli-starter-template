@@ -81,6 +81,12 @@ its OWN `build`, not just `^build`. This was caught twice in one hour:
 wherever an old build exists and fails in a fresh clone. That is how a release
 job failed after every PR check went green.
 
+**`pnpm lint:rust`** — `cargo fmt --check` and clippy with warnings as errors,
+on the root Cargo workspace (`apps/example-cli-rs`). `--locked`, so a stale
+`Cargo.lock` fails too. Rust is pinned in `mise.toml`: a newer clippy would
+fail code nobody touched. `apps/rust-accel` is outside the workspace; napi
+builds it.
+
 **`pnpm check:workflows`** — `actionlint` (pinned in `mise.toml`) over all
 the workflow surfaces: this repo, the `12-ci-release` and `08-cli-app` templates,
 `example/` and `example-cli/`. Requires `mise install` first.

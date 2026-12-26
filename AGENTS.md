@@ -14,7 +14,7 @@ evidence, retrofit safety invariants, dependency decisions, deferred work.
 
 ## What this repo is
 
-1. **The static "golden output"**: `apps/example-cli/`, `apps/example-repo-mcp/`, `apps/rust-accel/`, `packages/*`, `docs/`, etc., the literal files the scaffolder ships. CI rebuilds and tests it on every PR.
+1. **The static "golden output"**: `apps/example-cli/`, `apps/example-cli-rs/`, `apps/example-repo-mcp/`, `apps/rust-accel/`, `packages/*`, `docs/`, etc., the literal files the scaffolder ships. CI rebuilds and tests it on every PR.
 2. **The scaffolder/migrator** at `apps/scaffolder/` (bin `mcp-scaffold`): `init`, `apply`, `migrate`, `add-mcp-app`.
 
 **The golden rule**: `apps/scaffolder/src/phases/<NN>-<slug>/lib/` holds byte-identical
@@ -49,6 +49,7 @@ Zod ^4, optional `napi-rs` v3, `usage` (jdx/usage-cli) for CLI spec/completions/
 ```
 apps/
   example-cli/        what plain `init` makes: a CLI and its skill, no server
+  example-cli-rs/     the same CLI in Rust, what `init --lang rust` makes
   example-repo-mcp/   what `init --mcp stdio --tui` makes: the tool with a server
   rust-accel/         napi-rs v3 crate
   scaffolder/         the meta-tool `mcp-scaffold` (see its AGENTS.md)
@@ -77,6 +78,7 @@ Why each check exists: [`docs/CHECKS.md`](docs/CHECKS.md).
 | `pnpm test:no-native` | Force the TS fallback (`MCP_DISABLE_NATIVE=1`) |
 | `pnpm typecheck` | `tsc -b` over the root solution |
 | `pnpm lint` / `pnpm lint:fix` | Biome |
+| `pnpm lint:rust` | rustfmt, and clippy with warnings as errors, on `example-cli-rs` |
 | `pnpm test:scripts` | Node's test runner over `scripts/**/*.test.mjs` |
 | `pnpm check:docs` | Relative links, agent-file symlinks, docs index, AGENTS.md chain ≤ 28,000 B |
 | `pnpm check:skills` | `link-repo-skills --check` on `.` and the example repos; skips with one line where the skill is absent |
