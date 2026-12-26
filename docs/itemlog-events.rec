@@ -1634,3 +1634,50 @@ Agent: mcp-starter-template
 Title: The template's CLI prints compact text by default, JSON on --json
 Line: Agents get short text from our CLIs instead of large JSON; part of PR 1
 Definition: A piped list costs a fraction of its JSON, and --json is unchanged. No cli-kit release: resolveOutputMode already takes human.
+
+Item: scaffold-cli-default
+At: 2026-12-26T12:01:07Z
+Agent: mcp-starter-template
+Status: started
+
+Item: cli-first-scaffold
+At: 2026-12-26T12:01:07Z
+Agent: mcp-starter-template
+Status: paused
+
+Item: mcp-kit-light-entry
+At: 2026-12-26T12:01:10Z
+Agent: mcp-starter-template
+Type: task
+Status: later
+Owner: mcp-starter-template
+Title: mcp-kit entry points that don't load the MCP SDK
+Line: Importing mcp-kit costs a CLI about 95 ms at start; separate entry points would avoid it
+Definition: Done: a CLI can import the registry and dispatcher without loading the MCP SDK, and a test reads a built bundle to prove it. Measured here 2026-12-26: 94 to 98 ms warm. Asked by browser-tab-mcp. Needs an mcp-kit release, so George's yes; bundle it with http-auth-behind-gateway.
+Created: 2026-12-26T12:01:10Z
+Repo: mcp-cli-starter-template
+Parent: cli-first-scaffold
+
+Item: dev-log-gate-mismatch
+At: 2026-12-26T12:01:11Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Log resources open on NODE_ENV=development, not only MCP_DEV
+Line: The template's log resources open when NODE_ENV=development; the tools open only with MCP_DEV=1
+Definition: Done: apps/example-repo-mcp/src/resources/registry.ts uses the tools' gate, with a test, lib copy and example synced. Do it after scaffold-cli-default lands, since both touch those copies. Found by browser-tab-mcp, confirmed in the source 2026-12-26.
+Created: 2026-12-26T12:01:11Z
+Repo: mcp-cli-starter-template
+
+Item: kit-peer-majors
+At: 2026-12-26T12:01:12Z
+Agent: mcp-starter-template
+Type: task
+Status: later
+Owner: mcp-starter-template
+Title: Let cli-kit accept commander 15 and tui-kit accept ink 8
+Line: Our kits hold consumers on commander 14 and ink 7; commander 15 and ink 8 are out
+Definition: Done: peer ranges accept the new majors, tested on both. Needs kit releases, so George's yes. Raised by browser-tab-mcp 2026-12-26.
+Created: 2026-12-26T12:01:12Z
+Repo: mcp-cli-starter-template

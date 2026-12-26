@@ -62,6 +62,8 @@ George, 2026-12-26: *"sorry by plugin i meant the plugins that can be installed 
 - No documented command installs a plugin into the Claude app. That step stays a click.
 - Not tested: whether a skill in Cowork, or in a local ChatGPT thread, can run a CLI installed on the Mac. The trial must answer this first, because it decides whether a CLI-only tool is any use in these apps.
 
+- One marketplace repo for all of George's tools would mean adding one address per app, once (browser-tab-mcp's proposal, 2026-12-26). A plugin added in the Claude app also reaches Claude Code.
+
 Sources: `claude.com/docs/plugins/overview`, `claude.com/docs/plugins/platform-support`, `developers.openai.com/plugins/build/plugins`, `developers.openai.com/plugins/deploy/desktop-only`.
 
 ## Decisions
@@ -74,7 +76,7 @@ Sources: `claude.com/docs/plugins/overview`, `claude.com/docs/plugins/platform-s
 | Languages | TypeScript, Rust, or both. Python and Go when a real tool asks | We already ship both, and the usage(1) CLI spec works for either |
 | Agent output | The app asks cli-kit for text unless `--json` is given. cli-kit's own default stays | Tokens; and changing the kit's default would break existing scripts |
 | What to take from mcp-gateway | The image, health and logging pattern goes in the scaffolder. Routing, sign-in, deploy and rollback stay there | Its decision record, items 1, 3 and 8. One gateway already serves every hosted tool, so a second copy has no user. mcp-gateway agrees. A gateway of its own only for a server that must live outside this one |
-| Plugins | A plugin carries the skill, plus the server's address when hosted. Never a local server process | It would bring back a process per session |
+| Plugins | A plugin carries the skill, plus the server's address when hosted. No local server process unless asked for by name | It would bring back a process per session. The exception is a tool that only works on that Mac, used from Cowork or the ChatGPT desktop app, such as browser-tab |
 | Existing tools | Not converted by us. Their owners get the table above | Their repos |
 
 ## Steps

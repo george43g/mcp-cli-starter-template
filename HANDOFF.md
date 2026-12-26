@@ -2778,7 +2778,7 @@ Server and resource identity is half done: both halves shipped: mcp-kit 3.4.0 an
 - Brief Grok with `~/.agents/skills/shadow-agent/bin/pane-send grok <file>`.
 
 ### Tree
-`~/repos/mcp-cli-starter-template` on `main`, level with origin after this commit. One other worktree, `scaffold-cli-default` (Grok's). No open PRs.
+`~/repos/mcp-cli-starter-template` on `main`, level with origin after this commit. One other worktree, `scaffold-cli-default` (the subagent's). No open PRs.
 
 ### Resume
 Landed on 2026-12-17, on George's board yes (`template-identity-push-ok`):
@@ -2793,10 +2793,10 @@ Waiting on others:
 - fleet-ide's shared-tui-infra: answered. The palette comes here as `tui-palette-tokens` (later); the tmux test tool goes to fleet-stack.
 
 CLI first (George, 2026-12-26, typed in browser-tab-mcp's session): `cli-first-scaffold`, plan `docs/plans/2026-12-cli-first.md`. The architect skill already gives the advice.
-- Paused: Grok hit its usage limit on 2026-12-26 at 22:35 before writing any code; retry after 08:34 on 2026-12-27, else one local-implementer with the same brief. The task is PR 1, `scaffold-cli-default`, in `~/worktrees/mcp-cli-starter-template/scaffold-cli-default` on `feat/scaffold-cli-default`. Done means the checks in `.fleet-local/shadow/scaffold-cli-default/BRIEF.md`. Then: review, rerun them, open the pull request. Merging it publishes nothing.
+- Running: one local-implementer subagent (Claude) builds PR 1 from 2026-12-26 at 23:05. Grok is out: its sign-in expired and its free plan resets on 25 January. If the subagent is gone, launch another on the same brief, after reading what its branch already holds. The task is PR 1, `scaffold-cli-default`, in `~/worktrees/mcp-cli-starter-template/scaffold-cli-default` on `feat/scaffold-cli-default`. Done means the checks in `.fleet-local/shadow/scaffold-cli-default/BRIEF.md`. Then: review, rerun them, open the pull request. Merging it publishes nothing.
 - Settled on 2026-12-26: EQStack has no plugin; hosted servers sit behind mcp-gateway; text output needs no cli-kit release (`cli-agent-text-output` is part of PR 1).
 
-Next action: retry Grok after 08:34 on 2026-12-27, then review its PR 1.
+Next action: review the subagent's PR 1 against the brief, rerun its checks, open the pull request.
 
 ## History
 

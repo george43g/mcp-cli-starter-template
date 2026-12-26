@@ -1034,17 +1034,18 @@ Link: skills/mcp-starter-architect/references/deploy-behind-gateway.md
 
 Slug: scaffold-cli-default
 Type: task
-Status: next
+Status: started
 Owner: mcp-starter-template
 Title: PR 1: the small CLI app, --mcp none|stdio, --tui, and the new default
 Line: The scaffolder's default output becomes a CLI with no MCP code
 Definition: Default output has no MCP SDK or mcp-kit and passes verify; --mcp stdio --tui gives today's output.
 Created: 2026-12-26T11:28:49Z
-Updated: 2026-12-26T11:30:50Z
+Updated: 2026-12-26T12:01:07Z
 Repo: mcp-cli-starter-template
 Parent: cli-first-scaffold
 By: mcp-cli-starter-template-grok
 Link: docs/plans/2026-12-cli-first.md
+Started: 2026-12-26T12:01:07Z
 
 Slug: cli-agent-text-output
 Type: task
@@ -1074,17 +1075,52 @@ Link: docs/plans/2026-12-cli-first.md
 
 Slug: cli-first-scaffold
 Type: task
-Status: started
+Status: paused
 Owner: mcp-starter-template
 Title: CLI first: scaffold a CLI and skill by default, a hosted server on request
 Line: New tools start as a CLI and a skill; an MCP server becomes something you ask for
 Definition: Done when the plan's five acceptance points hold. Why: George, 2026-12-26, a local server costs memory in every session for nothing.
 Created: 2026-12-26T11:29:16Z
-Updated: 2026-12-26T11:29:17Z
+Updated: 2026-12-26T12:01:07Z
 Repo: mcp-cli-starter-template
 AskedBy: george
 Link: docs/plans/2026-12-cli-first.md
 Started: 2026-12-26T11:29:17Z
+Paused: 2026-12-26T12:01:07Z
+
+Slug: mcp-kit-light-entry
+Type: task
+Status: later
+Owner: mcp-starter-template
+Title: mcp-kit entry points that don't load the MCP SDK
+Line: Importing mcp-kit costs a CLI about 95 ms at start; separate entry points would avoid it
+Definition: Done: a CLI can import the registry and dispatcher without loading the MCP SDK, and a test reads a built bundle to prove it. Measured here 2026-12-26: 94 to 98 ms warm. Asked by browser-tab-mcp. Needs an mcp-kit release, so George's yes; bundle it with http-auth-behind-gateway.
+Created: 2026-12-26T12:01:10Z
+Updated: 2026-12-26T12:01:10Z
+Repo: mcp-cli-starter-template
+Parent: cli-first-scaffold
+
+Slug: dev-log-gate-mismatch
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: Log resources open on NODE_ENV=development, not only MCP_DEV
+Line: The template's log resources open when NODE_ENV=development; the tools open only with MCP_DEV=1
+Definition: Done: apps/example-repo-mcp/src/resources/registry.ts uses the tools' gate, with a test, lib copy and example synced. Do it after scaffold-cli-default lands, since both touch those copies. Found by browser-tab-mcp, confirmed in the source 2026-12-26.
+Created: 2026-12-26T12:01:11Z
+Updated: 2026-12-26T12:01:11Z
+Repo: mcp-cli-starter-template
+
+Slug: kit-peer-majors
+Type: task
+Status: later
+Owner: mcp-starter-template
+Title: Let cli-kit accept commander 15 and tui-kit accept ink 8
+Line: Our kits hold consumers on commander 14 and ink 7; commander 15 and ink 8 are out
+Definition: Done: peer ranges accept the new majors, tested on both. Needs kit releases, so George's yes. Raised by browser-tab-mcp 2026-12-26.
+Created: 2026-12-26T12:01:12Z
+Updated: 2026-12-26T12:01:12Z
+Repo: mcp-cli-starter-template
 
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
@@ -1532,3 +1568,13 @@ Item: mcp-plugin-files
 Author: mcp-starter-template
 At: 2026-12-26T11:59:59Z
 Text: 2026-12-26: George widened this, typed in browser-tab-mcp's session and checked there: "sorry by plugin i meant the plugins that can be installed into the GUI claude and gpt apps as well". Done now also means: one plugin folder installs in the Claude and ChatGPT desktop apps and its skill appears once in each. First test whether a skill in Cowork or a local ChatGPT thread can run a CLI installed on the Mac. How each app installs one is in docs/plans/2026-12-cli-first.md, from vendor docs, nothing installed yet.
+
+Item: cli-first-scaffold
+Author: mcp-starter-template
+At: 2026-12-26T12:01:07Z
+Text: paused: mcp-starter-template started scaffold-cli-default (one started item per owner)
+
+Item: scaffold-cli-default
+Author: mcp-starter-template
+At: 2026-12-26T12:01:09Z
+Text: 2026-12-26 23:05: moved from Grok to one local-implementer subagent (Claude), same brief and worktree, after a quota read (weekly 42% left). fleet-stack: Grok's xAI sign-in expired on 24 December and its free plan resets on 25 January, so waiting for the reset was pointless; the 08:43 retry is cancelled. Brief gained --json/--human on the app and a test that the skill's commands exist.
