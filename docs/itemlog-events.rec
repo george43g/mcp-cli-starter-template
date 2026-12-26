@@ -1487,3 +1487,36 @@ At: 2026-12-26T01:23:47Z
 Agent: mcp-starter-template
 Status: done
 Evidence: PRs #160 e056edb and #161 aa60070; executive switched onboarding-agent to mcp-scaffold and deleted its template (executive 5cf99e2), rebuild hint 3836da4
+
+Item: mcp-remote-login
+At: 2026-12-26T01:52:24Z
+Agent: mcp-starter-template
+Title: A kit login option, only if a server must face the internet without mcp-gateway
+Line: Internet logins live in the mcp-gateway Worker; a kit option only for a server that faces the internet on its own
+
+Item: gateway-deploy-page
+At: 2026-12-26T01:52:25Z
+Agent: mcp-starter-template
+Type: task
+Status: later
+Owner: mcp-starter-template
+Title: Guide page: deploy a template server behind mcp-gateway
+Line: mcp-starter-architect gets a page on hosting a template server behind mcp-gateway, from mcp-gateway's content
+Definition: mcp-gateway's decision record, item 7 (68a4306): it sends content after nlm-oauth is live; I write it into skills/mcp-starter-architect/references/ in that skill's voice and link it from mcp-packaging.md. Covers adding /<server>, what the container listens on, bearer/OAuth/Grok, health, rollback.
+Created: 2026-12-26T01:52:25Z
+Repo: mcp-cli-starter-template
+Parent: mcp-packaging-standards
+Link: docs/MCP_STANDARDS_2026-12.md
+
+Item: template-container-image
+At: 2026-12-26T01:52:26Z
+Agent: mcp-starter-template
+Type: task
+Status: later
+Owner: mcp-starter-template
+Title: Scaffolder option: a container image for hosting behind mcp-gateway
+Line: The scaffolder gains a Dockerfile option the first time a template-built server is hosted behind mcp-gateway
+Definition: mcp-gateway's decision record, item 8 (68a4306): the container seam belongs to the template. Trigger: the first template-built server mcp-gateway hosts. Until then the template ships no Dockerfile.
+Created: 2026-12-26T01:52:26Z
+Repo: mcp-cli-starter-template
+Parent: mcp-packaging-standards

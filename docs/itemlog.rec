@@ -786,11 +786,11 @@ Slug: mcp-remote-login
 Type: task
 Status: later
 Owner: mcp-starter-template
-Title: Kit support for public servers with a login
-Line: Publish the login files so apps configure themselves, check tokens, and choose the login service
+Title: A kit login option, only if a server must face the internet without mcp-gateway
+Line: Internet logins live in the mcp-gateway Worker; a kit option only for a server that faces the internet on its own
 Definition: Starts when George picks a first internet-facing server. Choose Cloudflare, Better Auth or WorkOS with tooling-scout and security-reviewer; George registers one Google Cloud app.
 Created: 2026-12-14T08:51:34Z
-Updated: 2026-12-14T08:51:34Z
+Updated: 2026-12-26T01:52:24Z
 Repo: mcp-cli-starter-template
 Parent: mcp-packaging-standards
 Link: docs/MCP_STANDARDS_2026-12.md
@@ -985,6 +985,31 @@ Created: 2026-12-16T22:49:09Z
 Updated: 2026-12-16T22:49:09Z
 Repo: mcp-cli-starter-template
 Link: ~/repos/fleet-ide/docs/proposals/2026-12-17-shared-tui-infra.md
+
+Slug: gateway-deploy-page
+Type: task
+Status: later
+Owner: mcp-starter-template
+Title: Guide page: deploy a template server behind mcp-gateway
+Line: mcp-starter-architect gets a page on hosting a template server behind mcp-gateway, from mcp-gateway's content
+Definition: mcp-gateway's decision record, item 7 (68a4306): it sends content after nlm-oauth is live; I write it into skills/mcp-starter-architect/references/ in that skill's voice and link it from mcp-packaging.md. Covers adding /<server>, what the container listens on, bearer/OAuth/Grok, health, rollback.
+Created: 2026-12-26T01:52:25Z
+Updated: 2026-12-26T01:52:25Z
+Repo: mcp-cli-starter-template
+Parent: mcp-packaging-standards
+Link: docs/MCP_STANDARDS_2026-12.md
+
+Slug: template-container-image
+Type: task
+Status: later
+Owner: mcp-starter-template
+Title: Scaffolder option: a container image for hosting behind mcp-gateway
+Line: The scaffolder gains a Dockerfile option the first time a template-built server is hosted behind mcp-gateway
+Definition: mcp-gateway's decision record, item 8 (68a4306): the container seam belongs to the template. Trigger: the first template-built server mcp-gateway hosts. Until then the template ships no Dockerfile.
+Created: 2026-12-26T01:52:26Z
+Updated: 2026-12-26T01:52:26Z
+Repo: mcp-cli-starter-template
+Parent: mcp-packaging-standards
 
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
@@ -1402,3 +1427,8 @@ Item: agent-scaffold
 Author: mcp-starter-template
 At: 2026-12-26T01:09:25Z
 Text: 2026-12-26: the global mcp-scaffold failed ("Cannot find package 'commander'"): this checkout's node_modules had been emptied (9 top-level entries, apps/scaffolder/node_modules gone) by an unknown cause after 2026-12-17. pnpm install plus a scaffolder build fixed it. The global command depends on this checkout's install.
+
+Item: mcp-remote-login
+Author: mcp-starter-template
+At: 2026-12-26T01:52:25Z
+Text: Settled 2026-12-26 in mcp-gateway docs/decisions/mcp-repo-boundaries.md @ 68a4306 (items 3, 4): OAuth lives only in the gateway Worker (@cloudflare/workers-oauth-provider); servers behind it need no internet bearer. This item stays later, for a server that must face the internet without the gateway. None exists.
