@@ -4,10 +4,11 @@
 > the root [`AGENTS.md`](../../AGENTS.md); read it first for orientation, the
 > golden-output rule, and root commands.
 
-The scaffolder is the meta-tool: 10 phases, 21 migrations, 123 generated
-template entries. It drives `init` (fresh scaffold), `apply`
+The scaffolder is the meta-tool: 10 phases, 23 migrations, 206 generated
+template entries. It drives `init` (fresh scaffold: a CLI and its skill, or
+with a server under `--mcp stdio --tui`), `apply`
 (target-profile-aware retrofit), `migrate <id>` (single migration), and
-`add-mcp-app` (append a second MCP app to an already-scaffolded monorepo —
+`add-mcp-app` (append an MCP app to an already-scaffolded monorepo —
 runs only the 08-app phase under `mode='add'` with a collision guard).
 
 Before retrofitting a real MCP server, read
@@ -30,6 +31,13 @@ numeric order via the static barrel `src/phases/index.ts` (vite-friendly).
 `configLeaf<T>` leaves. Reading `await ctx.config.global.repoName.get()` fires
 an inquirer prompt iff the value hasn't been pre-set via a commander flag.
 `.peek()` reads without prompting (for `skipIf` predicates).
+
+**Two shapes** (`src/core/shape.ts`): `isCliOnly(ctx)` answers whether the repo
+has no server. The CLI-only app and its own root files come from
+`phases/08-cli-app/lib/{app,repo}/`; `portPackage` drops or rewords every other
+template through `forCliOnly`. **A new template file that is about MCP, the TUI
+or Rust goes in `SERVER_ONLY`**; `tests/shape.test.ts` fails on a leftover.
+`--mcp stdio --tui` must keep matching `example/`.
 
 **Lib → templates codegen**: `scripts/build-templates.mjs` walks
 `phases/<NN>-<slug>/lib/**` and emits `src/generated/templates.ts` as
@@ -69,8 +77,8 @@ Patterns lifted from oclif (and explicitly skipped) are documented in
 | `pnpm build:templates` | Codegen: scan `lib/**` → `src/generated/templates.ts` |
 | `pnpm start -- <args>` | Run via tsx (dev) |
 | `pnpm dev` | `vite build --watch` |
-| `pnpm test` | 131 tests across 12 files (unit + integration + golden + migrations) |
-| `mise run smoke` | E2E: scaffold into /tmp + assert install + tests pass |
+| `pnpm test` | All scaffolder tests (unit + integration + golden + migrations) |
+| `mise run smoke` | E2E: scaffold both shapes into /tmp + assert install + tests pass |
 | `mise run docs` | Generate `docs/scaffolder-cli/*.md` |
 | `mise run completions` | bash + zsh + fish |
 | `mise run manpage` | `man/mcp-scaffold.1` |
@@ -111,9 +119,11 @@ repo's committed revision in an isolated clone (see
 sibling per `LIB_TO_CANONICAL`. When you edit a canonical file that has a
 `lib/` mirror (or vice versa), sync the other side in the same change, then
 re-run `pnpm test`. Intentional divergences require an `EXEMPT_LIB_PATHS`
-entry with a justifying comment. The tracked `example/` output is a third
-surface: regenerate it with `pnpm regen:example` from the repo root when
-generated output changes.
+entry with a justifying comment. The tracked `example/` (`--mcp stdio --tui`) and
+`example-cli/` (plain `init`) outputs are a third surface: regenerate them with
+`pnpm regen:example` and `pnpm regen:example-cli` from the repo root when
+generated output changes. `08-cli-app/lib/repo/` has no canonical file; the
+`example-cli/` diff in CI is what covers it.
 
 **`.tmpl` suffix.** A `lib/` file whose real name would make a tool treat
 the template as live config is stored as `<name>.tmpl`; `build-templates.mjs`

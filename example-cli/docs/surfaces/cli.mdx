@@ -1,0 +1,29 @@
+---
+title: CLI
+description: 'Commands, flags and environment variables.'
+---
+
+## Commands
+
+```
+example list [dir] [--limit N]          what is in a folder
+example noop --input <text> [--upper]   demo: echo a string
+example doctor                          can this machine run the tool?
+```
+
+## Flags on every command
+
+| Flag | Description |
+|------|-------------|
+| `--json` | The data as JSON. Wins over `--human`. |
+| `--human` | Compact text. This is the default, piped or not. |
+| `-q, --quiet` | Suppress non-error output on stderr. |
+| `-v, --verbose` | Also show warnings and errors from the log on stderr. |
+| `--no-color` | Disable colours. |
+
+## Environment
+
+| Variable | Purpose |
+|-----|---------|
+| `EXAMPLE_LOG_DIR` | Folder for the NDJSON log files |
+| `EXAMPLE_LOG_LEVEL` | `debug`, `info`, `warn`, `error` or `silent` |

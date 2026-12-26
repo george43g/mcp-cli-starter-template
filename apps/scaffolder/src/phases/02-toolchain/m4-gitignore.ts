@@ -12,6 +12,7 @@ import {
   type MigrationContext,
   type MigrationResult,
 } from "../../core/migration.js";
+import { isCliOnly, replacePhrases } from "../../core/shape.js";
 
 const GITIGNORE = `# Dependencies
 node_modules/
@@ -93,13 +94,35 @@ example/**/*.tsbuildinfo
 example/**/*.node
 `;
 
+/** What a server's build and stress runs leave behind; add-mcp-app appends it. */
+export const SERVER_IGNORES = [
+  "# MCP host overrides (each developer's own)\n.mcp.local.json\n\n",
+  "# Stress harness reports\nstress-mcp-report.json\nstress-tui-report.json\nwatchdog-state.json\n\n",
+  "# Screenshots regenerated on-demand\ndocs/screenshots/*.png\n!docs/screenshots/.gitkeep\n\n",
+  "# MCPB artifacts (regenerate with `pnpm pack:mcpb`)\n*.mcpb\n\n",
+] as const;
+
+/** About this template's own repo, not the generated one. */
+const TEMPLATE_REPO_IGNORES =
+  "\n# example/ output is committed (it's the scaffolder-output reference) but\n" +
+  "# its install/build artifacts are not. Regenerate with `pnpm regen:example`.\n" +
+  "example/**/node_modules\nexample/**/dist\nexample/**/.turbo\nexample/**/coverage\n" +
+  "example/**/*.tsbuildinfo\nexample/**/*.node\n";
+
 export default class GitignoreMigration extends Migration {
   readonly id = "02-toolchain/m4-gitignore";
   readonly title = "Write .gitignore";
   readonly appliesTo = "both" as const;
 
   async apply(ctx: MigrationContext): Promise<MigrationResult> {
-    const outcome = await ctx.fs.writeIfChanged(".gitignore", GITIGNORE);
+    const content = isCliOnly(ctx)
+      ? replacePhrases(
+          ".gitignore",
+          GITIGNORE,
+          [...SERVER_IGNORES, TEMPLATE_REPO_IGNORES].map((block) => [block, ""] as const),
+        )
+      : GITIGNORE;
+    const outcome = await ctx.fs.writeIfChanged(".gitignore", content);
     return outcome === "unchanged"
       ? { status: "noop" }
       : { status: appliedStatus(ctx.dryRun), filesChanged: [".gitignore"] };

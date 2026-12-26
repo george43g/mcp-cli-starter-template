@@ -19,7 +19,7 @@ Suppress the ascii banner
 .SH COMMANDS
 .TP
 \fBinit\fR
-Fresh scaffold into <target> (defaults to cwd)
+Fresh scaffold into <target> (defaults to cwd): a CLI by default
 .TP
 \fBapply\fR
 Apply migrations to an existing repo
@@ -36,12 +36,18 @@ Add a second app to apps/<name>/ (name used as given) inside an existing scaffol
 \fBlist\fR
 List discovered phases + migrations
 .SH "MCP-SCAFFOLD INIT"
-Fresh scaffold into <target> (defaults to cwd)
+Fresh scaffold into <target> (defaults to cwd): a CLI by default
 .PP
 \fBUsage:\fR mcp\-scaffold init [OPTIONS] [<target>]
 .PP
 \fBOptions:\fR
 .PP
+.TP
+\fB\-\-mcp\fR \fI<mode>\fR
+none (default): a CLI and its skill, no server. stdio: also an MCP server, HTTP mode and the Rust crate
+.TP
+\fB\-\-tui\fR
+Include the Ink/React TUI (needs \-\-mcp stdio)
 .TP
 \fB\-\-name\fR \fI<name>\fR
 Tool name (kebab\-case), used as given: \-\-name foo → apps/foo, bin foo
@@ -136,6 +142,12 @@ Dry\-run preview of which migrations would apply
 .PP
 \fBOptions:\fR
 .PP
+.TP
+\fB\-\-mcp\fR \fI<mode>\fR
+none (default): a CLI and its skill, no server. stdio: also an MCP server, HTTP mode and the Rust crate
+.TP
+\fB\-\-tui\fR
+Include the Ink/React TUI (needs \-\-mcp stdio)
 .TP
 \fB\-\-target\fR \fI<dir>\fR
 Path to target repo

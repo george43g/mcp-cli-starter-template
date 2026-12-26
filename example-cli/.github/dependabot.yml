@@ -1,0 +1,34 @@
+# Ask GitHub weekly whether the shared kits this repo installs from npm have a
+# newer release, and open ONE pull request when any of them does.
+#
+# Scoped to `@george43g/*` on purpose. Those are the packages this repo
+# shares with every other tool built from the same starter, so a fix published
+# there is a fix this repo is waiting for. No offline check can see that it is
+# behind: the tree agrees with itself, and every gate passes. Everything else
+# in the dependency tree is left alone; widen `allow` if you want more.
+#
+# The pull request runs this repo's CI. Merge it when CI is green. Read the
+# kit's CHANGELOG first when the version is a new major, or a new minor of a
+# 0.x kit: Dependabot raises the range in package.json for both, and a 0.x
+# minor may break.
+#
+# `cooldown.exclude` lifts Dependabot's default wait of 3 days after a
+# release, for the kits only. That wait guards against a hijacked third-party
+# package; these are packages you already trust, and without the exclusion a
+# fix published on a Saturday is skipped on Monday and arrives a week later.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    allow:
+      - dependency-name: "@george43g/*"
+    groups:
+      kits:
+        patterns:
+          - "@george43g/*"
+    cooldown:
+      exclude:
+        - "@george43g/*"

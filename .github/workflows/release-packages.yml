@@ -535,7 +535,7 @@ jobs:
   # on every push, the original bug wearing a different hat. mcpsync left on
   # 2026-08-22, so the list is now simply "every job above".
   resync-example:
-    name: Resync example/ whatever the release jobs did
+    name: Resync the examples whatever the release jobs did
     # All five publishing jobs. mcp-kit was absent while it was
     # `workflow_dispatch`-only — a job hung off a dispatch-only job is skipped
     # on every push, which is DEFERRED #38's original bug wearing a different
@@ -581,24 +581,25 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      - name: Resync example/ against the freshly bumped versions
+      - name: Resync example/ and example-cli/ against the freshly bumped versions
         run: |
           set -euo pipefail
           # --build is required, not an optimisation: the scaffolder must be
           # rebuilt AFTER semantic-release bumped the versions, or its dist
           # still embeds the old dependency ranges.
-          node scripts/regen-example.mjs example --build
+          node scripts/regen-example.mjs example --mcp stdio --tui --build
+          node scripts/regen-example.mjs example-cli
 
       - name: Commit the resync
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [[ -z $(git status --porcelain example/) ]]; then
-            echo "example/ already in sync — nothing to commit."
+          if [[ -z $(git status --porcelain example/ example-cli/) ]]; then
+            echo "The examples are already in sync — nothing to commit."
             exit 0
           fi
-          git add example/
+          git add example/ example-cli/
           git commit -m "chore(example): resync generated output after release [skip ci]"
           # semantic-release pushed its own bump commits to main during this
           # run, and main is unprotected, so a human merge can land between

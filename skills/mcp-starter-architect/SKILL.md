@@ -39,7 +39,7 @@ A stdio server runs once per session, for every session. A CLI uses no memory be
 
 **Keep CLI output short.** By default cli-kit prints JSON whenever stdout isn't a terminal, which is always for an agent, and one long list can cost 20,000 tokens. Call `resolveOutputMode({ json, human: !json })` so text is the default and `--json` still works. Give each list a compact text form, and name the exact command in the skill.
 
-The scaffolder hasn't caught up: `init` still makes the full MCP tool described below. The work is tracked in mcp-cli-starter-template, `docs/plans/2026-12-cli-first.md`. Until it lands, keep each command's logic in its own file, apart from the MCP code, so a server can be added or dropped later.
+The scaffolder follows this. `mcp-scaffold init` makes a CLI and its skill, with each command in its own file, apart from commander and stdout. `init --mcp stdio --tui` makes the full MCP tool described below, and `add-mcp-app <name>` adds a server to a CLI-only repo later. `--mcp hosted` isn't built yet and is refused. The rest of the work is tracked in mcp-cli-starter-template, `docs/plans/2026-12-cli-first.md`.
 
 ---
 

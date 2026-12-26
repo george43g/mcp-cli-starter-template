@@ -22,6 +22,7 @@
  * directly — no reverse-substitution needed.
  */
 
+import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
@@ -51,6 +52,7 @@ const LIB_TO_CANONICAL: ReadonlyArray<readonly [string, string]> = [
   ["03-configs/lib/build-config", "packages/build-config"],
   ["07-shared-types/lib", "packages/shared-types"],
   ["08-app/lib", "apps/example-repo-mcp"],
+  ["08-cli-app/lib/app", "apps/example-cli"],
   ["09-rust-accel/lib", "apps/rust-accel"],
   ["10-docs-readme/lib/docs", "docs"],
   // 10-docs-readme/lib/README.md is the CLONED-TOOL's README (with example-repo
@@ -151,6 +153,9 @@ const EXEMPT_LIB_PATHS: ReadonlySet<string> = new Set([
   "12-ci-release/lib/.github/workflows/readme-check.yml",
 ]);
 
+/** Whole folders of generated-repo text, checked by CI's example-cli sync step instead. */
+const EXEMPT_LIB_PREFIXES: readonly string[] = ["08-cli-app/lib/repo/"];
+
 /** `relative` with `/` on every OS — the table and exemptions are POSIX keys. */
 function posixRel(from: string, to: string): string {
   return relative(from, to).split(sep).join("/");
@@ -232,6 +237,7 @@ describe("golden-output drift", () => {
     for (const libAbs of libFiles) {
       const libRel = posixRel(PHASES_DIR, libAbs);
       if (EXEMPT_LIB_PATHS.has(libRel)) continue;
+      if (EXEMPT_LIB_PREFIXES.some((prefix) => libRel.startsWith(prefix))) continue;
       const canonicalAbs = libToCanonical(libAbs);
       if (!canonicalAbs) {
         mismatches.push({
@@ -269,5 +275,27 @@ describe("golden-output drift", () => {
           `Run \`pnpm --filter @george43g/mcp-scaffold build:templates\` after fixing.`,
       );
     }
+  });
+
+  // The walk above goes lib/ → canonical, so a file added to the app alone
+  // would never reach a generated repo, and nothing would say so.
+  it("every tracked file of apps/example-cli has a template", async () => {
+    const app = resolve(REPO_ROOT, "apps/example-cli");
+    const tracked = execFileSync(
+      "git",
+      ["ls-files", "--cached", "--others", "--exclude-standard"],
+      {
+        cwd: app,
+        encoding: "utf8",
+      },
+    );
+    const missing = tracked
+      .split("\n")
+      .filter((path) => path !== "" && existsSync(join(app, path)))
+      .filter((path) => {
+        const copy = resolve(PHASES_DIR, "08-cli-app/lib/app", path);
+        return !existsSync(copy) && !existsSync(`${copy}${TEMPLATE_SUFFIX}`);
+      });
+    expect(missing).toEqual([]);
   });
 });

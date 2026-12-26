@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Linux only: a new repo is private, and GitHub bills macOS minutes at ten
+  # times the Linux rate. Add macos-latest to a matrix if the tool does
+  # something that differs there.
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          # The build stamp counts commits; a shallow clone gives a wrong count.
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10.29.3
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify (lint, docs, typecheck, test, build)
+        run: pnpm verify
+
+      - name: Install usage(1) via mise
+        uses: jdx/mise-action@v4
+
+      - name: Completions, manpage and CLI docs match .usage.kdl
+        run: pnpm check:usage
+
+      - name: Every app packs
+        run: pnpm --filter "./apps/*" exec npm pack --dry-run

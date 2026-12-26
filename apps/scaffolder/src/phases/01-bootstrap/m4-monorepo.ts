@@ -18,6 +18,7 @@ import {
   type RetrofitIntent,
 } from "../../core/migration.js";
 import { isRepoAgent } from "../../core/scaffold-kind.js";
+import { isCliOnly } from "../../core/shape.js";
 import { requireRepoName } from "../../core/target-inspection.js";
 
 const PNPM_WORKSPACE_YAML = `packages:
@@ -70,6 +71,45 @@ const TURBO_JSON = JSON.stringify(
 export function rootPackageName(name: string): string {
   return `${name}-workspace`;
 }
+
+/**
+ * What the root package.json carries only for an MCP app. add-mcp-app adds it
+ * back when a CLI-only repo gains its first server (commands/first-server.ts).
+ */
+export const SERVER_SCRIPTS = {
+  stress: "node scripts/for-each-mcp-app.mjs stress",
+  "check:stdout-purity": "node scripts/check-stdout-purity.mjs",
+} as const;
+export const SERVER_OVERRIDES = { "@hono/node-server": "2.1.11", "fast-uri": "3.1.4" } as const;
+
+/** The CLI-only root: the same toolchain, none of the MCP app's checks or pins. */
+const CLI_ROOT_PACKAGE_JSON = (name: string) => {
+  const pkg = JSON.parse(ROOT_PACKAGE_JSON(name));
+  const {
+    "test:no-native": _noNative,
+    stress: _stress,
+    "check:stdout-purity": _purity,
+    ...scripts
+  } = pkg.scripts as Record<string, string>;
+  const verify = scripts.verify?.replace("pnpm check:stdout-purity && ", "");
+  return `${JSON.stringify(
+    {
+      ...pkg,
+      description: `${name}: a command-line tool and its agent skill, scaffolded from mcp-cli-starter-template.`,
+      scripts: {
+        ...scripts,
+        // `pnpm -r run` fails when no workspace has the script; a filter that
+        // matches nothing passes.
+        "check:usage": "pnpm -r run check:usage",
+        verify,
+      },
+      pnpm: { overrides: { postcss: pkg.pnpm.overrides.postcss } },
+      keywords: ["cli", "commander", "turborepo"],
+    },
+    null,
+    2,
+  )}\n`;
+};
 
 const ROOT_PACKAGE_JSON = (name: string) =>
   `${JSON.stringify(
@@ -176,7 +216,7 @@ export default class MonorepoMigration extends Migration {
     const files: Array<[string, string]> = [
       ["pnpm-workspace.yaml", PNPM_WORKSPACE_YAML],
       ["turbo.json", `${TURBO_JSON}\n`],
-      ["package.json", ROOT_PACKAGE_JSON(name)],
+      ["package.json", isCliOnly(ctx) ? CLI_ROOT_PACKAGE_JSON(name) : ROOT_PACKAGE_JSON(name)],
     ];
 
     for (const [path, content] of files) {

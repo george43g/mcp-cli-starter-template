@@ -8,6 +8,7 @@
 
 import { Migration, type MigrationContext, type MigrationResult } from "../../core/migration.js";
 import { portPackage } from "../../core/package-port.js";
+import { isCliOnly } from "../../core/shape.js";
 
 const PKG_JSON = (scope: string) => `{
   "name": "${scope}/shared-types",
@@ -98,10 +99,21 @@ export default mergeConfig(
 );
 `;
 
+export const SHARED_TYPES_REFERENCES = [
+  "./packages/shared-types",
+  "./packages/shared-types/tsconfig.test.json",
+];
+
 export default class SharedTypesMigration extends Migration {
   readonly id = "07-shared-types/m1-shared-types";
   readonly title = "Port packages/shared-types/ (Zod schemas + Rust drift-check)";
   readonly appliesTo = "both" as const;
+
+  // Zod mirrors of Rust structs. A CLI-only repo has neither side; asking for
+  // this migration by name still runs it, and so does add-mcp-app's preflight.
+  override async shouldRun(ctx: MigrationContext): Promise<boolean> {
+    return ctx.explicitMigration || !isCliOnly(ctx);
+  }
 
   async apply(ctx: MigrationContext): Promise<MigrationResult> {
     const scope = ctx.config.global.scope.peek() ?? "@george43g";
@@ -112,7 +124,7 @@ export default class SharedTypesMigration extends Migration {
       vitestConfig: VITEST_CONFIG,
       libPrefix: "07-shared-types/lib/",
       extraFiles: [["packages/shared-types/tsconfig.test.json", TSCONFIG_TEST(scope)]],
-      rootReferences: ["./packages/shared-types", "./packages/shared-types/tsconfig.test.json"],
+      rootReferences: SHARED_TYPES_REFERENCES,
     });
   }
 }

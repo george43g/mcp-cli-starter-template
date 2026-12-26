@@ -9,7 +9,7 @@
  * 4. Every root-to-leaf AGENTS.md chain fits Codex's combined budget with
  *    headroom (scripts/lib/agents-chain.mjs).
  *
- * Template surfaces (example/, apps/scaffolder/src/phases/[star]/lib/) are
+ * Template surfaces (example/, example-cli/, apps/scaffolder/src/phases/[star]/lib/) are
  * excluded: their links are written for the generated repo's layout.
  */
 
@@ -138,7 +138,9 @@ for (const fileAbs of [...new Set(markdownFiles)]) {
 }
 checkSymlinks();
 await checkIndexCoverage();
-const agentsChains = checkAgentsChains(root, { projectRoots: ["example", "example-agent"] });
+const agentsChains = checkAgentsChains(root, {
+  projectRoots: ["example", "example-cli", "example-agent"],
+});
 failures.push(...agentsChains.failures);
 
 if (failures.length > 0) {

@@ -1,0 +1,17 @@
+---
+title: Architecture
+description: 'How a command is built.'
+---
+
+`src/cli.ts` reads the flags, a file in `src/commands/` does the work and returns data, and `src/cli.ts` prints that data as text or JSON.
+
+```
+apps/
+  example/       the tool, one file per command
+packages/
+  tsconfig/       biome-config/   vitest-config/   build-config/
+skills/
+  example/       how agents learn the tool
+```
+
+The full walk-through is `docs/ARCHITECTURE.md` in the repo.

@@ -29,7 +29,7 @@ repo's root, and as the root of the generated repo it is. The implementation is
 scaffolder also stamps, so generated repos enforce the same budget.
 
 **`pnpm check:skills`** — `link-repo-skills --check` (from the
-`repo-scoped-skills` skill) over this repo and `example/`. A skill's source
+`repo-scoped-skills` skill) over this repo and the committed example repos. A skill's source
 lives in `skills/<name>/`. Codex, opencode and Cursor read
 `.agents/skills/<name>` and Claude Code reads `.claude/skills/<name>`; both are
 tracked relative symlinks to the source. Until 2026-09-26 this
@@ -82,8 +82,8 @@ wherever an old build exists and fails in a fresh clone. That is how a release
 job failed after every PR check went green.
 
 **`pnpm check:workflows`** — `actionlint` (pinned in `mise.toml`) over all
-three workflow surfaces: this repo, the `12-ci-release` lib mirror, and
-`example/`. Requires `mise install` first.
+the workflow surfaces: this repo, the `12-ci-release` and `08-cli-app` templates,
+`example/` and `example-cli/`. Requires `mise install` first.
 
 ## Not in `verify`
 

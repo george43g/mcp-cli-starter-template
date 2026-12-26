@@ -13,6 +13,7 @@ import {
   type MigrationContext,
   type MigrationResult,
 } from "../../core/migration.js";
+import { isCliOnly } from "../../core/shape.js";
 
 const TURBO_JSON = `{
   "$schema": "https://turbo.build/schema.json",
@@ -101,13 +102,66 @@ const TURBO_JSON = `{
 }
 `;
 
+/** CLI-only: no MCP_* variables, no native module, no stress or no-native task. */
+const CLI_TURBO_JSON = `{
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "tui",
+  "globalDependencies": [".env.example", "tsconfig.json", "biome.json"],
+  "globalEnv": ["CI", "NODE_ENV"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "!dist/**/*.test.*"],
+      "inputs": [
+        "src/**",
+        "scripts/**",
+        "vite.config.ts",
+        "tsconfig.json",
+        "package.json",
+        "$TURBO_ROOT$/skills/**"
+      ]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"],
+      "outputs": [],
+      "inputs": ["src/**", "tests/**", "tsconfig*.json"]
+    },
+    "lint": {
+      "outputs": [],
+      "inputs": ["src/**", "tests/**", "scripts/**", "biome.json"]
+    },
+    "test": {
+      "dependsOn": ["^build", "build"],
+      "inputs": [
+        "src/**",
+        "tests/**",
+        "scripts/**",
+        ".usage.kdl",
+        "vitest.config.ts",
+        "$TURBO_ROOT$/skills/**"
+      ]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "clean": {
+      "cache": false
+    }
+  }
+}
+`;
+
 export default class TurboFullMigration extends Migration {
   readonly id = "03-configs/m4-turbo-full";
   readonly title = "Upgrade turbo.json to full env + task set";
   readonly appliesTo = "both" as const;
 
   async apply(ctx: MigrationContext): Promise<MigrationResult> {
-    const outcome = await ctx.fs.writeIfChanged("turbo.json", TURBO_JSON);
+    const outcome = await ctx.fs.writeIfChanged(
+      "turbo.json",
+      isCliOnly(ctx) ? CLI_TURBO_JSON : TURBO_JSON,
+    );
     return outcome === "unchanged"
       ? { status: "noop" }
       : { status: appliedStatus(ctx.dryRun), filesChanged: ["turbo.json"] };

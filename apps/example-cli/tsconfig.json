@@ -1,0 +1,17 @@
+{
+  "extends": "@george43g/tsconfig/node.json",
+  "compilerOptions": {
+    "outDir": "./node_modules/.cache/tsc",
+    "rootDir": ".",
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "tsBuildInfoFile": "./node_modules/.cache/tsc/tsconfig.tsbuildinfo"
+  },
+  "include": ["src/**/*", "tests/**/*", "scripts/**/*"],
+  "exclude": ["node_modules", "dist", "coverage"],
+  "references": [
+    { "path": "../../packages/cli-kit" },
+    { "path": "../../packages/cli-usage" },
+    { "path": "../../packages/robustness" }
+  ]
+}

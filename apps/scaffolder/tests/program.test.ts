@@ -86,7 +86,17 @@ describe("migrate command safety defaults", () => {
     const cwd = await target();
     vi.spyOn(process.stdout, "write").mockImplementation(() => true);
     await buildProgram().parseAsync(
-      ["--no-banner", "init", cwd, "--name", "fresh-tool", "--no-install"],
+      [
+        "--no-banner",
+        "init",
+        cwd,
+        "--name",
+        "fresh-tool",
+        "--mcp",
+        "stdio",
+        "--tui",
+        "--no-install",
+      ],
       {
         from: "user",
       },
@@ -117,7 +127,17 @@ describe("migrate command safety defaults", () => {
     const cwd = await target();
     vi.spyOn(process.stdout, "write").mockImplementation(() => true);
     await buildProgram().parseAsync(
-      ["--no-banner", "init", cwd, "--name", "fresh-tool", "--no-install"],
+      [
+        "--no-banner",
+        "init",
+        cwd,
+        "--name",
+        "fresh-tool",
+        "--mcp",
+        "stdio",
+        "--tui",
+        "--no-install",
+      ],
       {
         from: "user",
       },
@@ -159,9 +179,12 @@ describe("init names the app verbatim", () => {
   it.each(["fresh-tool", "fresh-tool-mcp"])("--name %s", async (name) => {
     const cwd = await target();
     vi.spyOn(process.stdout, "write").mockImplementation(() => true);
-    await buildProgram().parseAsync(["--no-banner", "init", cwd, "--name", name, "--no-install"], {
-      from: "user",
-    });
+    await buildProgram().parseAsync(
+      ["--no-banner", "init", cwd, "--name", name, "--mcp", "stdio", "--tui", "--no-install"],
+      {
+        from: "user",
+      },
+    );
 
     const app = join(cwd, "apps", name);
     const pkg = JSON.parse(await readFile(join(app, "package.json"), "utf8"));
@@ -420,7 +443,18 @@ describe("generated docs describe the tree that was generated", () => {
     prepare?.(cwd);
     vi.spyOn(process.stdout, "write").mockImplementation(() => true);
     await buildProgram().parseAsync(
-      ["--no-banner", "init", cwd, "--name", "fresh-tool", "--no-install", ...extra],
+      [
+        "--no-banner",
+        "init",
+        cwd,
+        "--name",
+        "fresh-tool",
+        "--mcp",
+        "stdio",
+        "--tui",
+        "--no-install",
+        ...extra,
+      ],
       { from: "user" },
     );
     return cwd;

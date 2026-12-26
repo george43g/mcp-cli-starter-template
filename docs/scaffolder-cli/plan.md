@@ -7,6 +7,19 @@ Dry-run preview of which migrations would apply
 
 ## Flags
 
+### `--mcp <mode>`
+
+none (default): a CLI and its skill, no server. stdio: also an MCP server, HTTP mode and the Rust crate
+
+**Choices:**
+
+- `none`
+- `stdio`
+
+### `--tui`
+
+Include the Ink/React TUI (needs --mcp stdio)
+
 ### `--target <dir>`
 
 Path to target repo

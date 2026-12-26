@@ -1,0 +1,47 @@
+{
+  "name": "example-workspace",
+  "version": "0.0.0",
+  "private": true,
+  "description": "example: a command-line tool and its agent skill, scaffolded from mcp-cli-starter-template.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@10.29.3",
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "test": "turbo run test",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "typecheck": "tsc -b",
+    "check:docs": "node scripts/check-docs-links.mjs",
+    "check:skills": "node scripts/check-skills.mjs",
+    "check:test-projects": "node scripts/check-test-projects.mjs",
+    "verify": "pnpm lint && pnpm check:docs && pnpm check:skills && pnpm check:test-projects && pnpm typecheck && pnpm test && pnpm build",
+    "clean": "turbo run clean && rm -rf node_modules .turbo coverage",
+    "check:usage": "pnpm -r run check:usage"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.14",
+    "@george43g/tsconfig": "workspace:*",
+    "@types/node": "^24.13.3",
+    "tsx": "^4.23.1",
+    "turbo": "^2.10.7",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.7"
+  },
+  "pnpm": {
+    "overrides": {
+      "postcss": "8.5.18"
+    }
+  },
+  "keywords": [
+    "cli",
+    "commander",
+    "turborepo"
+  ],
+  "author": "",
+  "license": "MIT"
+}

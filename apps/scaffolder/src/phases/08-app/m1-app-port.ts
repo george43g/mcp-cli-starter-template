@@ -22,6 +22,7 @@ import {
   type RetrofitIntent,
 } from "../../core/migration.js";
 import { portPackage } from "../../core/package-port.js";
+import { isCliOnly } from "../../core/shape.js";
 import { requireRepoName } from "../../core/target-inspection.js";
 
 export default class AppPortMigration extends Migration {
@@ -39,6 +40,8 @@ export default class AppPortMigration extends Migration {
   // `--existing-strategy full` run on a tree with no package.json — there is
   // no src/ to overwrite, and the port runs create-only.
   override async shouldRun(ctx: MigrationContext): Promise<boolean> {
+    // Phase 08-cli-app writes the tool instead.
+    if (isCliOnly(ctx)) return false;
     return ctx.mode !== "existing" || bootstrapsBareTree(ctx);
   }
 
@@ -67,6 +70,7 @@ export default class AppPortMigration extends Migration {
   }
 
   override retrofitIntent(ctx: MigrationContext): RetrofitIntent | undefined {
+    if (isCliOnly(ctx)) return undefined;
     const name = requireRepoName(ctx.config);
     const scope = ctx.config.global.scope.peek() ?? "@your-scope";
     return {

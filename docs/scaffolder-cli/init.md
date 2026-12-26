@@ -3,7 +3,7 @@
 
 - **Usage**: `mcp-scaffold init [FLAGS] [target]`
 
-Fresh scaffold into <target> (defaults to cwd)
+Fresh scaffold into <target> (defaults to cwd): a CLI by default
 
 ## Arguments
 
@@ -12,6 +12,19 @@ Fresh scaffold into <target> (defaults to cwd)
 Target directory (defaults to cwd)
 
 ## Flags
+
+### `--mcp <mode>`
+
+none (default): a CLI and its skill, no server. stdio: also an MCP server, HTTP mode and the Rust crate
+
+**Choices:**
+
+- `none`
+- `stdio`
+
+### `--tui`
+
+Include the Ink/React TUI (needs --mcp stdio)
 
 ### `--name <name>`
 

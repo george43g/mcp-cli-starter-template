@@ -9,6 +9,7 @@
 import { TEMPLATES } from "../generated/templates.js";
 import { type MigrationContext, type MigrationResult, rustAccelGenerated } from "./migration.js";
 import { applyRegistryBoundary } from "./runtime-source.js";
+import { forCliOnly, isCliOnly } from "./shape.js";
 import { requireRepoName } from "./target-inspection.js";
 import { nameUpperOf, renderFeatureBlocks, substitute } from "./templating.js";
 import { addRootReferences } from "./tsconfig-refs.js";
@@ -84,6 +85,8 @@ export async function portPackage(
   };
 
   const flags = { ...templateFlags(ctx), ...opts.flags };
+  // The CLI-only templates are already written for this shape.
+  const reshape = isCliOnly(ctx) && !opts.libPrefix.startsWith("08-cli-app/");
   const prefix = opts.pkgDir === "" || opts.pkgDir === "." ? "" : `${opts.pkgDir}/`;
   for (const key of Object.keys(TEMPLATES)) {
     if (!key.startsWith(opts.libPrefix)) continue;
@@ -91,7 +94,9 @@ export async function portPackage(
     // Substitute placeholders in BOTH the path and the content. Paths can
     // legitimately contain `example-repo` markers (e.g. `skills/example-repo/SKILL.md`
     // → `skills/foo/SKILL.md`); content substitution is the standard case.
-    const targetPath = substitute(`${prefix}${rel}`, vars);
+    // The prefix is already the target's own: `my-example-cli` holds a
+    // placeholder, and substituting it again would double the name.
+    const targetPath = `${prefix}${substitute(rel, vars)}`;
     if (opts.skip?.(targetPath)) continue;
     // Published packages come from the registry, always. substitute() has
     // already shielded their names from scope rewriting, so this only has to
@@ -101,7 +106,9 @@ export async function portPackage(
       applyRegistryBoundary(targetPath, substitute(TEMPLATES[key] ?? "", vars)),
       flags,
     );
-    const content = opts.transform ? opts.transform(targetPath, rendered) : rendered;
+    const shaped = reshape ? forCliOnly(targetPath, rendered, vars) : rendered;
+    if (shaped === undefined) continue;
+    const content = opts.transform ? opts.transform(targetPath, shaped) : shaped;
     recordOutcome(targetPath, await ctx.fs.writeIfChanged(targetPath, content));
   }
 

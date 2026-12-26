@@ -1,15 +1,18 @@
 # @george43g/mcp-scaffold
 
-**Programmable scaffolder + migrator for MCP+CLI+TUI starter projects.**
+**Scaffolder and migrator for command-line tools that AI agents use, with an MCP server when you ask for one.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js >=24](https://img.shields.io/badge/node-%3E%3D24-brightgreen.svg)](https://nodejs.org)
 
-Generates fresh Node.js MCP servers — full Turborepo monorepo with single-bin CLI/TUI/REPL surfaces, optional Rust acceleration, robustness harness (watchdog + logger + shutdown registry), Mintlify-ready docs, and CI matrix — OR retrofits subsets of the rules to your existing MCP server.
+`init` makes a Turborepo monorepo with one CLI, the skill that teaches it, tests, CI and docs. `--mcp stdio --tui` makes the larger tool instead: an MCP server with CLI/TUI/REPL surfaces, optional Rust acceleration and a stress harness. `apply` retrofits subsets of the rules to an existing MCP server.
 
 ```bash
-# Fresh scaffold
+# Fresh scaffold: a CLI and its skill
 npx @george43g/mcp-scaffold init my-tool --name foo
+
+# Fresh scaffold with an MCP server and a TUI
+npx @george43g/mcp-scaffold init my-tool --name foo --mcp stdio --tui
 
 # Retrofit an existing repo (dry-run by default; --execute to write)
 npx @george43g/mcp-scaffold apply --target ~/repos/my-existing-mcp
@@ -20,7 +23,7 @@ npx @george43g/mcp-scaffold plan --target ~/repos/my-existing-mcp --existing-str
 # Emit a machine-readable companion to the recap
 npx @george43g/mcp-scaffold apply --target ~/repos/my-existing-mcp --report-json /tmp/report.json
 
-# List all 21 migrations across 10 phases
+# List all 23 migrations across 10 phases
 npx @george43g/mcp-scaffold list
 ```
 
@@ -60,7 +63,8 @@ of its `biome.json` files in step.
 ## Commands
 
 ```
-mcp-scaffold init [target]              fresh scaffold (defaults to cwd)
+mcp-scaffold init [target]              a CLI and its skill (defaults to cwd)
+mcp-scaffold init --mcp stdio --tui     the same plus an MCP server, HTTP mode, a TUI and the Rust crate
 mcp-scaffold init --kind repo-agent     a fleet agent home: no Node package, no tool
 mcp-scaffold init --kind role-agent --name <role> --repo <path>
                                         team/<role>/ inside an existing git repo
@@ -71,11 +75,24 @@ mcp-scaffold add-mcp-app <name>         add apps/<name>/ to an existing scaffold
 mcp-scaffold list                       list discovered phases + migrations
 ```
 
+What `init` makes (also `plan --mode new`):
+
+| Flags | Result |
+|---|---|
+| none, or `--mcp none` | A CLI and its skill. No MCP, TUI or Rust code, docs or dependencies |
+| `--mcp stdio --tui` | Also an MCP server, HTTP mode, a TUI and the Rust crate |
+| `--mcp stdio` | The same, TUI included, with a note: leaving it out is not built yet |
+| `--mcp hosted` | Refused. It waits on item `http-auth-behind-gateway` |
+| `--tui` without a server | Refused: only the app with a server has a TUI |
+
+`apply` on a CLI-only repo sees that no app depends on mcp-kit and keeps it that
+way. `migrate <id> --mode new` writes the version with a server.
+
 Feature opt-outs (init/apply/plan/migrate):
 
 ```
---no-tui                 skip Ink/React TUI
---no-http                skip Streamable HTTP transport
+--no-tui                 accepted; has no effect yet
+--no-http                accepted; has no effect yet
 --no-rust-accel          skip napi-rs crate
 --no-semantic-release    skip semantic-release workflow
 --no-install             skip the package-manager install
@@ -125,7 +142,8 @@ repo's root name is never changed.
 On an existing repo (`apply`, `migrate`), the name comes from `--name`; failing
 that, from the one `apps/*` workspace that depends on `@george43g/mcp-kit` (so
 a repo generated with root `foo` and app `apps/foo-mcp` keeps re-stamping
-`apps/foo-mcp`); failing that, from the root `package.json`. When several apps
+`apps/foo-mcp`); failing that, from the app of a CLI-only repo (root
+`foo-workspace`, app `apps/foo`); failing that, from the root `package.json`. When several apps
 depend on mcp-kit, the root name is used and the command prints which name it
 chose and why.
 
@@ -133,7 +151,16 @@ A monorepo with no MCP app at all is fine: the generated CI's MCP gates
 (`for-each-mcp-app.mjs`, `check-stdout-purity.mjs`) skip with a notice when no
 `apps/*` workspace depends on `@george43g/mcp-kit`.
 
-## Adding a second app
+## Adding an MCP app
+
+A CLI-only repo gets its first server this way. Because it has none of the
+server's checks yet, `add-mcp-app` also writes the MCP gate scripts, `.mcp.json`,
+the `stress` and `check:stdout-purity` root scripts, the MCP dependency pins and
+the `.gitignore` entries. Anything already there is kept. It does not edit
+`ci.yml` or `AGENTS.md`; the output says what to add.
+
+After writing, it runs the repo's own Biome over the new app and `.mcp.json`:
+where a line breaks depends on how long the name is.
 
 `add-mcp-app <name>` prints the resolved `--target` first (it defaults to the
 current directory), then checks the private workspace packages the new app
@@ -168,7 +195,7 @@ Existing-target policy:
 
 ## What gets generated
 
-9 phases applied in order, 21 migrations, 120 generated template entries. Phases 04-robustness, 05-utility-pkgs and 06-mcp-kit are gone, not renumbered — those packages are published, so generated repos take a registry dependency instead of a vendored copy:
+10 phases applied in order, 23 migrations. 07-shared-types, 08-app and 09-rust-accel run only with `--mcp stdio`, 08-cli-app only without it. Phases 04-robustness, 05-utility-pkgs and 06-mcp-kit are gone, not renumbered — those packages are published, so generated repos take a registry dependency instead of a vendored copy:
 
 | Phase | Scope |
 |-------|-------|
@@ -176,7 +203,8 @@ Existing-target policy:
 | 02-toolchain | mise, node, git, .gitignore (LFS anti-footgun), .gitattributes |
 | 03-configs | shared tsconfig + biome + vitest + full turbo.json |
 | 07-shared-types | Zod schemas + Rust drift-check |
-| 08-app | the user-facing tool — single bin, MCP/CLI/TUI/REPL, dev MCP proxy, stress harness |
+| 08-cli-app | the default tool: one bin, one file per command, its skill, and the CLI-only README, AGENTS.md, docs and `ci.yml` |
+| 08-app | the tool with a server — single bin, MCP/CLI/TUI/REPL, dev MCP proxy, stress harness |
 | 09-rust-accel | optional napi-rs v3 crate with hand-mirrored types |
 | 10-docs-readme | Mintlify scaffold + reference markdown + public-style README |
 | 11-agent-files | full starter agent config, or minimal package-manager-aware docs for non-starter repos |

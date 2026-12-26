@@ -19,6 +19,8 @@ import type { ApplyMode } from "./migration.js";
 
 export type { ApplyMode };
 export type PackageManager = "pnpm" | "npm" | "bun";
+/** `hosted` is planned; init refuses it until mcp-kit can run behind a gateway. */
+export type McpMode = "none" | "stdio";
 export type ScaffoldKind = "tool" | "repo-agent" | "role-agent";
 
 /**
@@ -84,6 +86,8 @@ export class Config {
    * in that phase.
    */
   features: {
+    /** The generated tool's server. Set by `init` only; never prompted. */
+    mcp: ConfigLeaf<McpMode>;
     /** Whether to include the Ink/React TUI in the generated scaffold. */
     tui: ConfigLeaf<boolean>;
     /** Whether to wire up the Streamable HTTP transport. */
@@ -179,6 +183,8 @@ export class Config {
     };
 
     this.features = {
+      mcp: configLeaf<McpMode>({ ask: async () => "none" })(this),
+
       tui: configLeaf<boolean>({
         ask: async () =>
           select({

@@ -14,11 +14,11 @@ evidence, retrofit safety invariants, dependency decisions, deferred work.
 
 ## What this repo is
 
-1. **The static "golden output"**: `apps/example-repo-mcp/`, `apps/rust-accel/`, `packages/*`, `docs/`, etc., the literal files the scaffolder ships. CI rebuilds and tests it on every PR.
+1. **The static "golden output"**: `apps/example-cli/`, `apps/example-repo-mcp/`, `apps/rust-accel/`, `packages/*`, `docs/`, etc., the literal files the scaffolder ships. CI rebuilds and tests it on every PR.
 2. **The scaffolder/migrator** at `apps/scaffolder/` (bin `mcp-scaffold`): `init`, `apply`, `migrate`, `add-mcp-app`.
 
 **The golden rule**: `apps/scaffolder/src/phases/<NN>-<slug>/lib/` holds byte-identical
-copies of the canonical sources, and `example/` is regenerated output. Editing one
+copies of the canonical sources; `example/` and `example-cli/` are regenerated output. Editing one
 surface usually means syncing the others; `apps/scaffolder/tests/golden.test.ts`
 fails CI when canonical and `lib/` diverge.
 
@@ -48,7 +48,8 @@ Zod ^4, optional `napi-rs` v3, `usage` (jdx/usage-cli) for CLI spec/completions/
 
 ```
 apps/
-  example-repo-mcp/   live "golden output": the cloned tool's source
+  example-cli/        what plain `init` makes: a CLI and its skill, no server
+  example-repo-mcp/   what `init --mcp stdio --tui` makes: the tool with a server
   rust-accel/         napi-rs v3 crate
   scaffolder/         the meta-tool `mcp-scaffold` (see its AGENTS.md)
 packages/
@@ -78,19 +79,19 @@ Why each check exists: [`docs/CHECKS.md`](docs/CHECKS.md).
 | `pnpm lint` / `pnpm lint:fix` | Biome |
 | `pnpm test:scripts` | Node's test runner over `scripts/**/*.test.mjs` |
 | `pnpm check:docs` | Relative links, agent-file symlinks, docs index, AGENTS.md chain ≤ 28,000 B |
-| `pnpm check:skills` | `link-repo-skills --check` on `.` and `example/`; skips with one line where the skill is absent |
+| `pnpm check:skills` | `link-repo-skills --check` on `.` and the example repos; skips with one line where the skill is absent |
 | `pnpm check:stdout-purity` | No `console.*` in an MCP app's `src/` |
 | `pnpm check:stale-plans` | ExecPlan status present, consistent, and not silently stale |
 | `pnpm check:stress-count` | Stress harness `EXPECTED_ASSERTIONS` vs every prose site quoting it |
 | `pnpm check:publishable-manifests` | Publish shape of the npm-published packages |
 | `pnpm check:registry-boundary` | Generated-app imports only use RELEASED kit APIs |
-| `pnpm check:workflows` | `actionlint` over all three workflow surfaces (`mise install` first) |
+| `pnpm check:workflows` | `actionlint` over every workflow surface (`mise install` first) |
 | `pnpm check:turbo-tasks` | Every test-running turbo task depends on its OWN `build` |
 | `pnpm check:test-projects` | Test tsconfig projects are wired into the solution |
 | `pnpm check:deps-stale` | Registry freshness of first-party deps. **Not in `verify`** (network); weekly workflow. Exit 2 = unreachable, not a pass |
 | `pnpm verify` | Everything above except `check:deps-stale` (the CI shape) |
 | `pnpm stress` | 18-assertion MCP stress harness against `apps/example-repo-mcp/` |
-| `pnpm regen:example` | Rebuild the tracked `example/` from the scaffolder |
+| `pnpm regen:example` / `regen:example-cli` | Rebuild the tracked `example/` / `example-cli/` from the scaffolder |
 
 Scaffolder-only commands are in [`apps/scaffolder/AGENTS.md`](apps/scaffolder/AGENTS.md).
 
@@ -121,7 +122,7 @@ Reasons and incidents: [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) and
 
 `.github/workflows/ci.yml`: ubuntu + macos, node 24, the `verify` steps plus
 `test:no-native`, usage(1) artifact freshness, npm pack dry-run, scaffolder E2E
-smoke, stress harness and the `example/` sync check; a lean `windows-latest`
+smoke, stress harness and the example sync checks; a lean `windows-latest`
 job runs the suites that spawn processes or print paths. Also
 `release-tokens.yml`, `release.yml` ([`docs/RELEASE.md`](docs/RELEASE.md)),
 `screenshots.yml`, `readme-check.yml` (bypass `[skip-readme]`); see

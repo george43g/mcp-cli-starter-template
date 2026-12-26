@@ -31,11 +31,14 @@ import { applyRegistryBoundary } from "../core/runtime-source.js";
 import type { ShellHelper } from "../core/shell.js";
 import { requireRepoName } from "../core/target-inspection.js";
 import { nameUpperOf, substitute } from "../core/templating.js";
+import { addRootReferences } from "../core/tsconfig-refs.js";
 import { TEMPLATES } from "../generated/templates.js";
 import M1TsconfigPkg from "../phases/03-configs/m1-tsconfig-pkg.js";
 import M3VitestPkg from "../phases/03-configs/m3-vitest-pkg.js";
 import M5BuildConfigPkg from "../phases/03-configs/m5-build-config-pkg.js";
-import M1SharedTypes from "../phases/07-shared-types/m1-shared-types.js";
+import M1SharedTypes, {
+  SHARED_TYPES_REFERENCES,
+} from "../phases/07-shared-types/m1-shared-types.js";
 
 const APP_LIB_PREFIX = "08-app/lib/";
 
@@ -45,6 +48,8 @@ interface Recipe {
   migration: Migration;
   /** How to bring an existing, older copy up to date. `scope` is the target's. */
   refresh: (scope: string) => string;
+  /** Projects the root tsconfig must reference; the create-only fs drops that edit. */
+  rootReferences?: readonly string[];
 }
 
 /**
@@ -80,6 +85,7 @@ const RECIPES: Record<string, Recipe> = {
   "shared-types": {
     pkgDir: "packages/shared-types",
     migration: new M1SharedTypes(),
+    rootReferences: SHARED_TYPES_REFERENCES,
     // Deliberately no --force command: shared-types is meant to be edited, so
     // regenerating it would delete the consumer's own schemas.
     refresh: () =>
@@ -386,6 +392,9 @@ export async function ensureAppWorkspaceDeps(
     const skipped: string[] = [];
     const started = Date.now();
     const result = await recipe.migration.apply({ ...ctx, fs: createOnlyFs(ctx.fs, skipped) });
+    const root = recipe.rootReferences ? await ctx.fs.read("tsconfig.json") : undefined;
+    const next = root && addRootReferences(root, recipe.rootReferences ?? []);
+    if (next) await ctx.fs.writeIfChanged("tsconfig.json", next);
     result.notes = [
       ...(result.notes ?? []),
       `created ${dep} (${recipe.pkgDir}/) — the new app depends on it`,
