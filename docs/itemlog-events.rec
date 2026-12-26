@@ -1627,3 +1627,10 @@ Item: scaffold-cli-default
 At: 2026-12-26T11:30:50Z
 Agent: mcp-starter-template
 By: mcp-cli-starter-template-grok
+
+Item: cli-agent-text-output
+At: 2026-12-26T11:31:44Z
+Agent: mcp-starter-template
+Title: The template's CLI prints compact text by default, JSON on --json
+Line: Agents get short text from our CLIs instead of large JSON; part of PR 1
+Definition: A piped list costs a fraction of its JSON, and --json is unchanged. No cli-kit release: resolveOutputMode already takes human.

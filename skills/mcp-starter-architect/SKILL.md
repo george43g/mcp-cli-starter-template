@@ -37,7 +37,7 @@ George's rule, 2026-12-26: **build a CLI and a skill. Add an MCP server only whe
 
 A stdio server runs once per session, for every session. A CLI uses no memory between calls. Don't build an HTTP server for localhost only.
 
-**Keep CLI output short.** cli-kit prints JSON whenever stdout isn't a terminal, which is always for an agent, and one long list can cost 20,000 tokens. Give each list a compact text form, and name the exact command in the skill.
+**Keep CLI output short.** By default cli-kit prints JSON whenever stdout isn't a terminal, which is always for an agent, and one long list can cost 20,000 tokens. Call `resolveOutputMode({ json, human: !json })` so text is the default and `--json` still works. Give each list a compact text form, and name the exact command in the skill.
 
 The scaffolder hasn't caught up: `init` still makes the full MCP tool described below. The work is tracked in mcp-cli-starter-template, `docs/plans/2026-12-cli-first.md`. Until it lands, keep each command's logic in its own file, apart from the MCP code, so a server can be added or dropped later.
 
