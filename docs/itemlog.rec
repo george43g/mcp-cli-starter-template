@@ -1527,3 +1527,8 @@ Item: mcp-skills-uptake
 Author: mcp-starter-template
 At: 2026-12-26T11:38:51Z
 Text: 2026-12-26, eqstack's reading per tool under CLI first (its own view, not George's decision; the kit 3.4 branch is unchanged): imsg keeps its server, because George uses it from Claude Desktop. gmail needs none that eqstack knows of; whether to use Google's own server is its item gmail-mcp-future, waiting on George. telephony keeps its daemon, and the stdio servers in front look replaceable by the tel CLI, not tested in a meeting.
+
+Item: mcp-plugin-files
+Author: mcp-starter-template
+At: 2026-12-26T11:59:59Z
+Text: 2026-12-26: George widened this, typed in browser-tab-mcp's session and checked there: "sorry by plugin i meant the plugins that can be installed into the GUI claude and gpt apps as well". Done now also means: one plugin folder installs in the Claude and ChatGPT desktop apps and its skill appears once in each. First test whether a skill in Cowork or a local ChatGPT thread can run a CLI installed on the Mac. How each app installs one is in docs/plans/2026-12-cli-first.md, from vendor docs, nothing installed yet.

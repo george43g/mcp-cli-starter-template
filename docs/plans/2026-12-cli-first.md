@@ -45,6 +45,25 @@ A server on localhost over HTTP isn't offered. It saves memory over stdio, but a
 - Claude Desktop has no shell, so a CLI doesn't replace a server there. George uses imsg's server that way (eqstack).
 - Official commands, read from each tool's `--help` on 2026-12-26: `claude plugin marketplace add` and `claude plugin install`; `codex plugin marketplace add` and `codex plugin add`; `grok plugin install`; and for a server address, `claude mcp add --transport http`, `codex mcp add --url`, `grok mcp add`, `opencode mcp add`. Cursor: not checked.
 
+### Plugins in the Claude and ChatGPT desktop apps
+
+George, 2026-12-26: *"sorry by plugin i meant the plugins that can be installed into the GUI claude and gpt apps as well"*. Read from the vendors' docs that day; nothing has been installed in either app yet.
+
+| | Claude app | ChatGPT desktop app |
+|---|---|---|
+| How a private plugin gets in | Plugins page: **Add marketplace** (a GitHub repo, private ones included) or **Upload plugin** (a zip) | `codex plugin marketplace add <owner/repo or folder>`, restart the app, then install it from the Plugins Directory |
+| Manifest | `.claude-plugin/plugin.json` | root `plugin.json`; the older `.codex-plugin/plugin.json` still works |
+| Where it then works | Chat, Cowork and Claude Code, through the account. A plugin installed with `claude plugin install` does not reach the app | ChatGPT and Codex |
+| Skill | Loads everywhere | Loads. One that runs local commands works only in threads that run locally, marked with `requires_local_executor` |
+| Hosted server | Loads; George connects it once on the plugin's page | Registered once in ChatGPT's form; the plugin then names the `plugin_asdk_app…` id it gets |
+| Local server | Ignored in chat; works in Cowork on this computer and in Claude Code | Allowed in a private plugin; public listing is for approved partners only |
+
+- A top-level `bin/` folder makes Claude's chat and Cowork refuse the whole plugin, so the CLI is installed separately and never bundled.
+- No documented command installs a plugin into the Claude app. That step stays a click.
+- Not tested: whether a skill in Cowork, or in a local ChatGPT thread, can run a CLI installed on the Mac. The trial must answer this first, because it decides whether a CLI-only tool is any use in these apps.
+
+Sources: `claude.com/docs/plugins/overview`, `claude.com/docs/plugins/platform-support`, `developers.openai.com/plugins/build/plugins`, `developers.openai.com/plugins/deploy/desktop-only`.
+
 ## Decisions
 
 | Question | Answer | Why |
@@ -67,7 +86,7 @@ A server on localhost over HTTP isn't offered. It saves memory over stdio, but a
 | 1 | `cli-agent-text-output` | Compact text by default in that app, and its skill names the command | No |
 | 3 | `scaffold-languages` | `--lang ts\|rust\|both` | No |
 | 4 | `http-auth-behind-gateway`, `template-container-image` | mcp-kit HTTP mode for the gateway, then `--mcp hosted` with a Dockerfile | mcp-kit, needs George's yes |
-| 5 | `mcp-plugin-files` | Plugin files and one install command that calls each client's own | No |
+| 5 | `mcp-plugin-files` | One plugin folder that installs in the Claude and ChatGPT desktop apps as well as the CLIs, and one install command that calls each client's own and prints the clicks the Claude app needs. Trial first: one plugin in both apps | No |
 
 `mcp-skills-uptake` gets no new tools while this lands: a tool that is about to lose its server doesn't need it upgraded. eqstack's upgrade is already built, so it finishes.
 
