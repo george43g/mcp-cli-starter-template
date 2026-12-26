@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildProgram } from "../src/core/program.js";
-import { sortLockPackages } from "../src/phases/08-cli-app/m3-rust-cli.js";
+import { lockFor } from "../src/phases/08-cli-app/m3-rust-cli.js";
 
 const cleanup: string[] = [];
 
@@ -164,9 +164,25 @@ describe("whatever the name", () => {
   );
 });
 
-it("sortLockPackages moves the entry and changes nothing else", () => {
-  const block = (name: string) => `[[package]]\nname = "${name}"\nversion = "1.0.0"\n`;
-  const lock = (...names: string[]) => `version = 4\n\n${names.map(block).join("\n")}`;
-  expect(sortLockPackages(lock("a", "zed", "m"))).toBe(lock("a", "m", "zed"));
-  expect(sortLockPackages(lock("a", "b"))).toBe(lock("a", "b"));
+describe("lockFor", () => {
+  const block = (name: string, version: string, ...uses: string[]) =>
+    `[[package]]\nname = "${name}"\nversion = "${version}"\n` +
+    (version === "0.0.0" ? "" : 'source = "registry"\n') +
+    (uses.length > 0 ? `dependencies = [\n${uses.map((use) => ` "${use}",\n`).join("")}]\n` : "");
+  const lock = (...blocks: string[]) => `version = 4\n\n${blocks.join("\n")}`;
+  const a = block("a", "1.0.0", "log");
+  const log = block("log", "0.4.2");
+
+  it("moves the tool's entry and changes nothing else", () => {
+    const tool = block("zed", "0.0.0", "a");
+    expect(lockFor("zed", lock(a, tool, log))).toBe(lock(a, log, tool));
+    expect(lockFor("zed", lock(a, log, tool))).toBe(lock(a, log, tool));
+  });
+
+  it("names the version of a dependency called the same as the tool", () => {
+    const tool = block("log", "0.0.0", "a");
+    expect(lockFor("log", lock(a, log, tool))).toBe(
+      lock(block("a", "1.0.0", "log 0.4.2"), tool, log),
+    );
+  });
 });
