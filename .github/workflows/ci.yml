@@ -160,7 +160,11 @@ jobs:
         # The thresholds are platform-independent, so the ubuntu leg owns them.
         # What this leg is for is the suites themselves: process spawns, signal
         # handling, `tmpdir()` layout and the Darwin `.node` built above.
-        run: pnpm test
+        # The Rust suite goes last and alone: cargo takes every core, and tests
+        # that start processes beside it ran past their time limit.
+        run: |
+          pnpm test --filter='!@george43g/example-cli-rs'
+          pnpm --filter @george43g/example-cli-rs test
 
       - name: Test (TS fallback path)
         if: matrix.os == 'ubuntu-latest'
