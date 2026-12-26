@@ -1390,3 +1390,13 @@ Item: agent-scaffold
 Author: mcp-starter-template
 At: 2026-12-16T23:25:02Z
 Text: both PRs merged; waiting on the executive to switch onboarding-agent and delete its template
+
+Item: mcp-remote-login
+Author: mcp-starter-template
+At: 2026-12-26T01:09:25Z
+Text: 2026-12-26, mcp-gateway's query mcp-repo-boundaries (George 2026-12-25: decide repo scope with mcp-gateway). Answered: internet OAuth lives only in the gateway Worker (@cloudflare/workers-oauth-provider); template servers deploy behind it. This item narrows to "a server that must face the internet without the gateway". Reword once mcp-gateway's docs/decisions/mcp-repo-boundaries.md says Settled.
+
+Item: agent-scaffold
+Author: mcp-starter-template
+At: 2026-12-26T01:09:25Z
+Text: 2026-12-26: the global mcp-scaffold failed ("Cannot find package 'commander'"): this checkout's node_modules had been emptied (9 top-level entries, apps/scaffolder/node_modules gone) by an unknown cause after 2026-12-17. pnpm install plus a scaffolder build fixed it. The global command depends on this checkout's install.
