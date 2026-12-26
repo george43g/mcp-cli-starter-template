@@ -2778,7 +2778,7 @@ Server and resource identity is half done: both halves shipped: mcp-kit 3.4.0 an
 - Brief Grok with `~/.agents/skills/shadow-agent/bin/pane-send grok <file>`.
 
 ### Tree
-`~/repos/mcp-cli-starter-template` on `main`, level with origin after this commit. One other worktree, `scaffold-cli-default` (PR 162, open).
+`~/repos/mcp-cli-starter-template` on `main`, level with origin after this commit. One other worktree, `template-small-fixes`.
 
 ### Resume
 Landed on 2026-12-17, on George's board yes (`template-identity-push-ok`):
@@ -2793,10 +2793,10 @@ Waiting on others:
 - fleet-ide's shared-tui-infra: answered. The palette comes here as `tui-palette-tokens` (later); the tmux test tool goes to fleet-stack.
 
 CLI first (George, 2026-12-26, typed in browser-tab-mcp's session): `cli-first-scaffold`, plan `docs/plans/2026-12-cli-first.md`. The architect skill already gives the advice.
-- PR 1, `scaffold-cli-default`, is pull request 162, reviewed and checked locally. Waiting on CI; merge when green, which publishes nothing. Then remove its worktree and start `dev-log-gate-mismatch`.
+- PR 1, `scaffold-cli-default`, is merged (PR 162, `8844cd9`). Two small fixes, `dev-log-gate-mismatch` and `scaffold-short-name-lint`, are in the pull request from `fix/template-small-fixes`; merge when CI is green, which publishes nothing. Then PR 3 of the plan, `scaffold-languages`.
 - Settled on 2026-12-26: EQStack has no plugin; hosted servers sit behind mcp-gateway; text output needs no cli-kit release (`cli-agent-text-output` is part of PR 1).
 
-Next action: merge pull request 162 when CI is green.
+Next action: merge the pull request from `fix/template-small-fixes` when CI is green, then plan `scaffold-languages`.
 
 ## History
 

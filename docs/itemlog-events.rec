@@ -1693,3 +1693,20 @@ Line: init --name foo --mcp stdio --tui fails biome on two test files; a longer 
 Definition: Done: init runs the generated repo's own Biome format after install, or the templates format the same at any name length, and CI scaffolds one short name. Reported by the scaffold-cli-default subagent, present on main before PR 162. add-mcp-app already formats what it writes (commands/first-server.ts formatNewFiles).
 Created: 2026-12-26T12:25:00Z
 Repo: mcp-cli-starter-template
+
+Item: scaffold-cli-default
+At: 2026-12-26T12:34:02Z
+Agent: mcp-starter-template
+Status: done
+Evidence: PR 162, squash 8844cd9; CI green on macOS, Linux and Windows
+
+Item: cli-agent-text-output
+At: 2026-12-26T12:34:03Z
+Agent: mcp-starter-template
+Status: done
+Evidence: 8844cd9: apps/example-cli prints text when piped; same list 439 bytes, 7433 as --json
+
+Item: scaffold-short-name-lint
+At: 2026-12-26T12:34:04Z
+Agent: mcp-starter-template
+Status: started
