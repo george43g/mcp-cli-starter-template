@@ -24,6 +24,25 @@ For an automated version of the same work, run `mcp-scaffold init <dir>` or `mcp
 
 ---
 
+## First: does it need a server?
+
+George's rule, 2026-12-26: **build a CLI and a skill. Add an MCP server only when something can't use the CLI.**
+
+| The tool | Build |
+|---|---|
+| Works on the machine it is run on, keeps nothing between calls | CLI and skill |
+| Same, but holds real state (a browser connection, an index) | CLI and skill, talking to one small daemon |
+| Used from several machines, or by a client with no shell (phone, claude.ai, ChatGPT) | A hosted server behind mcp-gateway, beside the CLI: [references/deploy-behind-gateway.md](references/deploy-behind-gateway.md) |
+| A client needs MCP on the same machine and can't run a command | A stdio server |
+
+A stdio server runs once per session, for every session. A CLI uses no memory between calls. Don't build an HTTP server for localhost only.
+
+**Keep CLI output short.** cli-kit prints JSON whenever stdout isn't a terminal, which is always for an agent, and one long list can cost 20,000 tokens. Give each list a compact text form, and name the exact command in the skill.
+
+The scaffolder hasn't caught up: `init` still makes the full MCP tool described below. The work is tracked in mcp-cli-starter-template, `docs/plans/2026-12-cli-first.md`. Until it lands, keep each command's logic in its own file, apart from the MCP code, so a server can be added or dropped later.
+
+---
+
 ## TL;DR — the architecture in one screen
 
 ```

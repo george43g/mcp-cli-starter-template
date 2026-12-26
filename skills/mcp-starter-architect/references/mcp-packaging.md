@@ -1,5 +1,7 @@
 # Skills over MCP
 
+**Check first that the server should exist.** A tool that works on the user's own machine and keeps nothing between calls should be a CLI and a skill: see "First: does it need a server?" in [SKILL.md](../SKILL.md). Don't move a server you are about to drop.
+
 For an agent that already owns an MCP server and wants the server's own skill to show up in a client. The kit does the protocol. This page is the move.
 
 Official SDK detail, not copied here:

@@ -1,8 +1,7 @@
-# itemlog-events: the append-only event log beside itemlog.rec. Folding it
-# reproduces every Item there (`itemlog check`). Write only through `itemlog`.
+# itemlog-events: the append-only event log beside itemlog.rec. Folding it# reproduces every Item there (`itemlog check`). Write only through `itemlog`.
 
 %rec: Change
-%doc:
+%doc: 
 + One append-only history record per write to one item. Fields carry their
 + new values. Repeated values replace the whole list. Cleared names a field
 + to remove and may repeat. Folding sets Updated from At and derives Started,
@@ -1604,3 +1603,22 @@ Item: mcp-plugin-files
 At: 2026-12-26T11:28:54Z
 Agent: mcp-starter-template
 Parent: cli-first-scaffold
+
+Item: cli-first-scaffold
+At: 2026-12-26T11:29:16Z
+Agent: mcp-starter-template
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: CLI first: scaffold a CLI and skill by default, a hosted server on request
+Line: New tools start as a CLI and a skill; an MCP server becomes something you ask for
+Definition: Done when the plan's five acceptance points hold. Why: George, 2026-12-26, a local server costs memory in every session for nothing.
+Created: 2026-12-26T11:29:16Z
+Repo: mcp-cli-starter-template
+AskedBy: george
+Link: docs/plans/2026-12-cli-first.md
+
+Item: cli-first-scaffold
+At: 2026-12-26T11:29:17Z
+Agent: mcp-starter-template
+Status: started

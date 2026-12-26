@@ -1,0 +1,76 @@
+# CLI first: a server only when something needs one
+
+## Status
+
+`active`
+
+- 2026-12-26: George asked for this in browser-tab-mcp's session (11:24Z). Plan written, guidance changed the same day. PR 1 goes to Grok next.
+
+His words, the part for this repo: *"i see almost no point in an MCP server running loopback - if there's no state, why have it use memory? it can simply be a cli tool at that point plus a skill to trigger it and show its most efficient use. and if the mcp can run elsewhere (like on a container), then a https endpoint and mcp makes sense, because mutliple machines and agent sessions can access it at all times - a lot of this wisdom should go back to @mcp-starter-template so that it updates its reccomendations in skills and adjusts its priorities and focus in the repo, ie, maybe the default mcp scaffolding should just be an online https server (generalise code from @mcp-gateway since it learned how to ppublish a real mcp container) and furthermore, it sholdnt even be on as a default option - just a CLI in a monorepo with best practices, a choice of languages (or a mix), the extra OIDC and other metadata that we see in the chatgpt.com add custom connector page - teach it how to ship plugins like EQStack did, and learn how to auto-configure them for tools using other provided official commands"*
+
+## Goal
+
+`mcp-scaffold init --name foo` gives a CLI and its skill in a monorepo, with no MCP code. A server is something you ask for, and then it is a hosted one.
+
+**Accepted when:**
+
+1. The default output has no `@modelcontextprotocol/*` and no `@george43g/mcp-kit` in its lockfile, and passes its own `verify`.
+2. `--mcp stdio --tui` gives what `init` gives today.
+3. A tool made with `--mcp hosted` runs behind mcp-gateway, and claude.ai or ChatGPT fills in its connect form from the address alone.
+4. `--lang rust` and a TypeScript and Rust mix both build and pass in CI.
+5. One command per client installs the tool's skill, and its server when it has one, using that client's own command.
+
+## Which shape a tool gets
+
+| The tool | Shape |
+|---|---|
+| Works on the machine it is run on, keeps nothing between calls | CLI and skill |
+| Same, but holds real state (a browser connection, an index) | CLI and skill, talking to one small daemon |
+| Used from several machines, or by a client with no shell (phone, claude.ai, ChatGPT) | Hosted server behind mcp-gateway, beside the CLI |
+| A client needs MCP on the same machine and can't run a command | stdio server, asked for by name |
+
+A server on localhost over HTTP isn't offered. It saves memory over stdio, but a CLI uses none between calls.
+
+## Discoveries
+
+- Measured by browser-tab-mcp, 2026-12-26, not re-run here: one Claude session holds about 6 processes and 70 MB for one stdio dev server. A CLI call takes about 170 ms to start. Our template's `health` took 174 ms here.
+- **A CLI can cost more tokens than a server.** `browser-tab list` is 73 KB for 88 tabs, about 20k tokens, because it prints JSON whenever stdout is not a terminal, which is always for an agent. cli-kit does the same (`packages/cli-kit/src/output.ts`, `resolveOutputMode`). tmux-control's text form of a similar list is 4 KB.
+- Today's CLI needs mcp-kit even for `health`: every command goes through its dispatcher (`apps/example-repo-mcp/src/dispatcher.ts`). Dropping files from today's app can't meet acceptance 1.
+- A template server can't run behind the gateway yet: `http-auth-behind-gateway`, `template-container-image`.
+- mcp-gateway already serves the two public files a connect form reads (OAuth protected resource and authorization server). It has no OpenID file. That one is optional: Porkbun's form, the one George showed us, has none either.
+- **EQStack has no plugin**, on any branch. It ships npm packages and MCPB bundles. up-bank-mcp has the only plugin we wrote, and it starts a local server. Claude's directory no longer takes MCPB.
+- Official commands, read from each tool's `--help` on 2026-12-26: `claude plugin marketplace add` and `claude plugin install`; `codex plugin marketplace add` and `codex plugin add`; `grok plugin install`; and for a server address, `claude mcp add --transport http`, `codex mcp add --url`, `grok mcp add`, `opencode mcp add`. Cursor: not checked.
+
+## Decisions
+
+| Question | Answer | Why |
+|---|---|---|
+| Flags | `--mcp none\|stdio\|hosted` (default `none`) and `--tui` (default off). `--no-tui` and `--no-http` still work | George: "just a CLI" |
+| CLI app source | A second, small canonical app, not a filtered copy of today's | Acceptance 1; a filter would leave mcp-kit in |
+| Sharing code between CLI and server | Each command is one file: a Zod input, a `run(input, { signal })`, a text form. CLI and MCP tool both wrap it | Adding a server later must not mean rewriting commands |
+| Languages | TypeScript, Rust, or both. Python and Go when a real tool asks | We already ship both, and the usage(1) CLI spec works for either |
+| Agent output | Short text by default for lists, `--json` when asked. Exact cli-kit change waits for browser-tab-mcp's proposal | Tokens; and changing the default affects existing scripts |
+| What to take from mcp-gateway | The image, health and logging pattern goes in the scaffolder. Routing, sign-in, deploy and rollback stay there | Its decision record, items 1, 3 and 8. One gateway already serves every hosted tool, so a second copy has no user |
+| Plugins | A plugin carries the skill, plus the server's address when hosted. Never a local server process | It would bring back a process per session |
+| Existing tools | Not converted by us. Their owners get the table above | Their repos |
+
+## Steps
+
+| PR | Item | What | Publishes? |
+|---|---|---|---|
+| 0 | `cli-first-scaffold` | This plan and the skill's advice | No |
+| 1 | `scaffold-cli-default` | The small CLI app, `--mcp none\|stdio`, `--tui`, the new default, a committed `example-cli/` beside `example/`, CI covering both outputs | No |
+| 2 | `cli-agent-text-output` | cli-kit: compact text for agents, and the skill names it | cli-kit, needs George's yes |
+| 3 | `scaffold-languages` | `--lang ts\|rust\|both` | No |
+| 4 | `http-auth-behind-gateway`, `template-container-image` | mcp-kit HTTP mode for the gateway, then `--mcp hosted` with a Dockerfile | mcp-kit, needs George's yes |
+| 5 | `mcp-plugin-files` | Plugin files and one install command that calls each client's own | No |
+
+`mcp-skills-uptake` gets no new tools while this lands: a tool that is about to lose its server doesn't need it upgraded. eqstack's upgrade is already built, so it finishes.
+
+## Validation
+
+PR 0: `pnpm check:docs`, `pnpm check:skills`, `pnpm check:stale-plans`.
+
+## Recovery
+
+Each PR stands alone. Until PR 1 merges, `init` still gives the full MCP tool, and the skill says so. Nothing published changes before PR 2.

@@ -110,6 +110,7 @@ Reasons and incidents: [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) and
 - **NEVER spell a release-control token in commit prose.** The breaking-change footer token counts anywhere in a body. To write about it, use lowercase prose and do not spell the literal. Enforced by `release-tokens` in PRs and before every release.
 - **Rendered output is not covered by semver.** When changing what a kit prints, say so in its README.
 - **A generated monorepo is not an MCP monorepo.** George, 2026-09-23: *"the mcp naming is a vestigial leftover, and many of the tools i build happen to have an mcp api surface … by no means are we LIMITED to that … we can include all kinds of apps that do all kinds of things."* Gate MCP-specific checks on the mcp-kit dependency (DEFERRED #52, #53).
+- **CLI first; a server only when something can't use the CLI** (George, 2026-12-26). Plan: [`docs/plans/2026-12-cli-first.md`](docs/plans/2026-12-cli-first.md).
 - **You work FOR the consuming agents.** A consumer's kit request is a work order. Decline only when it would concretely break another consumer, and say what would have to change. Verify their premise against the source; prefer additive, optional shapes. **Publishing still needs the user's own approval**; a relayed "George says" is not approval.
 - **Never hand-carry a version number to a consumer; cite `npm view`.**
 - **Shared-tool-config packages (`tsconfig`, `vitest-config`, `biome-config`) are NEVER published.** They stay `private: true`; `scripts/check-publishable-manifests.mjs` enforces it.

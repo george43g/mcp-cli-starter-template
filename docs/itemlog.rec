@@ -1,7 +1,7 @@
 # itemlog: this repo's items and their comments. Write only through `itemlog`# (skills/itemlog in g-agent-skills); never recins or recset by hand.# The descriptors below are copied verbatim from the canonical# skills/itemlog/itemlog.descriptor.rec; `itemlog check` fails on drift.
 
 %rec: Item
-%doc:
+%doc: 
 + One fleet item. Slug is unique fleet-wide (itemlog check --fleet), so
 + DependsOn, Parent and a done(<slug>) Trigger may name an item in another
 + repo. needs-you is derived, never stored: BlockedOn = george and Status not
@@ -1070,6 +1070,20 @@ Updated: 2026-12-26T11:28:51Z
 Repo: mcp-cli-starter-template
 Parent: cli-first-scaffold
 Link: docs/plans/2026-12-cli-first.md
+
+Slug: cli-first-scaffold
+Type: task
+Status: started
+Owner: mcp-starter-template
+Title: CLI first: scaffold a CLI and skill by default, a hosted server on request
+Line: New tools start as a CLI and a skill; an MCP server becomes something you ask for
+Definition: Done when the plan's five acceptance points hold. Why: George, 2026-12-26, a local server costs memory in every session for nothing.
+Created: 2026-12-26T11:29:16Z
+Updated: 2026-12-26T11:29:17Z
+Repo: mcp-cli-starter-template
+AskedBy: george
+Link: docs/plans/2026-12-cli-first.md
+Started: 2026-12-26T11:29:17Z
 
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
