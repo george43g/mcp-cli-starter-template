@@ -764,9 +764,9 @@ Title: Write plugin files from one source, proven on browser-tab-mcp
 Line: Script and CI check that write Claude and portable plugin files; trial on one public, local, no-login tool
 Definition: Plan stage 3. Done: one install command works in Claude Code and Codex, and the skill appears once.
 Created: 2026-12-14T08:51:32Z
-Updated: 2026-12-14T08:51:32Z
+Updated: 2026-12-26T11:28:54Z
 Repo: mcp-cli-starter-template
-Parent: mcp-packaging-standards
+Parent: cli-first-scaffold
 Link: docs/MCP_STANDARDS_2026-12.md
 
 Slug: mcpb-keep-or-drop
@@ -1010,9 +1010,9 @@ Title: Scaffolder option: a container image for hosting behind mcp-gateway
 Line: The scaffolder gains a Dockerfile option the first time a template-built server is hosted behind mcp-gateway
 Definition: mcp-gateway's decision record, item 8 (68a4306): the container seam belongs to the template. Trigger: the first template-built server mcp-gateway hosts. Until then the template ships no Dockerfile.
 Created: 2026-12-26T01:52:26Z
-Updated: 2026-12-26T01:52:26Z
+Updated: 2026-12-26T11:28:53Z
 Repo: mcp-cli-starter-template
-Parent: mcp-packaging-standards
+Parent: cli-first-scaffold
 
 Slug: http-auth-behind-gateway
 Type: task
@@ -1022,10 +1022,49 @@ Title: HTTP mode that can run behind mcp-gateway: own auth off, NDJSON on stderr
 Line: The kit's HTTP mode insists on its own token, so a kit server can't be hosted behind mcp-gateway yet.
 Definition: Done when a template server answers calls without Authorization (explicit opt-in, off by default) and logs NDJSON to stderr over HTTP.
 Created: 2026-12-26T06:25:15Z
-Updated: 2026-12-26T06:25:15Z
+Updated: 2026-12-26T11:28:52Z
 Repo: mcp-cli-starter-template
-Parent: mcp-packaging-standards
+Parent: cli-first-scaffold
 Link: skills/mcp-starter-architect/references/deploy-behind-gateway.md
+
+Slug: scaffold-cli-default
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: PR 1: the small CLI app, --mcp none|stdio, --tui, and the new default
+Line: The scaffolder's default output becomes a CLI with no MCP code
+Definition: Default output has no MCP SDK or mcp-kit and passes verify; --mcp stdio --tui gives today's output.
+Created: 2026-12-26T11:28:49Z
+Updated: 2026-12-26T11:28:49Z
+Repo: mcp-cli-starter-template
+Parent: cli-first-scaffold
+Link: docs/plans/2026-12-cli-first.md
+
+Slug: cli-agent-text-output
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: cli-kit: compact text output for agents instead of JSON when piped
+Line: Agents get short text from our CLIs instead of large JSON; waits for browser-tab-mcp's proposal
+Definition: A piped list costs a fraction of its JSON, --json is unchanged. A cli-kit release, so George's yes.
+Created: 2026-12-26T11:28:50Z
+Updated: 2026-12-26T11:28:50Z
+Repo: mcp-cli-starter-template
+Parent: cli-first-scaffold
+Link: docs/plans/2026-12-cli-first.md
+
+Slug: scaffold-languages
+Type: task
+Status: later
+Owner: mcp-starter-template
+Title: Scaffolder --lang ts|rust|both
+Line: Choose TypeScript, Rust or a mix when scaffolding
+Definition: Each choice builds and passes in CI.
+Created: 2026-12-26T11:28:51Z
+Updated: 2026-12-26T11:28:51Z
+Repo: mcp-cli-starter-template
+Parent: cli-first-scaffold
+Link: docs/plans/2026-12-cli-first.md
 
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
