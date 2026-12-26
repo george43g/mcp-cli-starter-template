@@ -2796,7 +2796,7 @@ CLI first (George, 2026-12-26, typed in browser-tab-mcp's session): `cli-first-s
 - PR 1, `scaffold-cli-default`, and the small fixes are merged (`8844cd9`, `fc2ec4d`). PR 3, `scaffold-languages`, is merged (PR 164, `d8e071d`): `init --lang ts|rust|both`. Nothing is running. Next is PR 5 of the plan, `mcp-plugin-files`, before PR 4: PR 4 (`http-auth-behind-gateway`, `template-container-image`) needs an mcp-kit release and so George's yes. `mcp-plugin-files` starts with the trial: one plugin in both desktop apps.
 - Settled on 2026-12-26: EQStack has no plugin; hosted servers sit behind mcp-gateway; text output needs no cli-kit release (`cli-agent-text-output` is part of PR 1).
 
-Next action: prepare the desktop-app plugin trial for `mcp-plugin-files`.
+Next action: when George answers `app-plugin-trial-run`, record both apps' results in the plan, remove the trial plugin (commands in the comment on `mcp-plugin-files`), then build the plugin files. Until then, `template-container-image` can be prepared without a release.
 
 ## History
 

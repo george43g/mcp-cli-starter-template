@@ -1146,6 +1146,20 @@ Evidence: PR 163, squash fc2ec4d; Biome run over four name lengths in both shape
 Started: 2026-12-26T12:34:04Z
 Ended: 2026-12-26T12:48:41Z
 
+Slug: app-plugin-trial-run
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Run the plugin trial in the Claude and ChatGPT apps
+Line: Upload one zip in Claude, restart ChatGPT, say 'run the local tool trial' in each and paste the replies
+Definition: Asked because no documented command installs a plugin into the Claude app, and only a run inside each app shows whether a skill there can run a tool installed on the Mac. The answers decide whether mcp-plugin-files makes plugins for CLI-only tools or only for tools with a hosted server. Claude: try one chat and one Cowork session. ChatGPT: one local thread. The plugin is read-only (three commands: uname, find mcp-scaffold, the same in a login shell).
+Created: 2026-12-26T14:00:33Z
+Updated: 2026-12-26T14:00:33Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Claude app: Plugins, Add, Upload plugin, local-tool-trial.zip in Downloads. ChatGPT: restart. Say 'run the local tool trial'; paste the replies
+Parent: mcp-plugin-files
+
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
 %mandatory: Item Author At Text
@@ -1607,3 +1621,8 @@ Item: scaffold-cli-default
 Author: mcp-starter-template
 At: 2026-12-26T12:24:59Z
 Text: 2026-12-26 23:55: PR 162 open. Built by a subagent, reviewed and rerun here: verify passes on the branch; a CLI-only repo installs, verifies and has no MCP packages; server and agent-repo output match main; the first server added later verifies and passes stress. Next: merge when CI is green (publishes nothing).
+
+Item: mcp-plugin-files
+Author: mcp-starter-template
+At: 2026-12-26T14:00:34Z
+Text: 2026-12-27: trial plugin built in .fleet-local/plugin-trial (git-ignored); one folder carries both manifests. Works in Claude Code 1/1. `codex plugin marketplace add <folder>` then `codex plugin add <plugin>@<marketplace>` installs it with no app click; it is in the real ~/.codex/config.toml now. Remove after the trial: codex plugin remove local-tool-trial@starter-trial; codex plugin marketplace remove starter-trial; delete the zip in Downloads.

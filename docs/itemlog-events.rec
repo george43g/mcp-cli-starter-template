@@ -1738,3 +1738,18 @@ Item: mcp-plugin-files
 At: 2026-12-26T13:52:37Z
 Agent: mcp-starter-template
 Status: started
+
+Item: app-plugin-trial-run
+At: 2026-12-26T14:00:33Z
+Agent: mcp-starter-template
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Run the plugin trial in the Claude and ChatGPT apps
+Line: Upload one zip in Claude, restart ChatGPT, say 'run the local tool trial' in each and paste the replies
+Definition: Asked because no documented command installs a plugin into the Claude app, and only a run inside each app shows whether a skill there can run a tool installed on the Mac. The answers decide whether mcp-plugin-files makes plugins for CLI-only tools or only for tools with a hosted server. Claude: try one chat and one Cowork session. ChatGPT: one local thread. The plugin is read-only (three commands: uname, find mcp-scaffold, the same in a login shell).
+Created: 2026-12-26T14:00:33Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Claude app: Plugins, Add, Upload plugin, local-tool-trial.zip in Downloads. ChatGPT: restart. Say 'run the local tool trial'; paste the replies
+Parent: mcp-plugin-files
