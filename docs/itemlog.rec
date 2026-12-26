@@ -1122,6 +1122,17 @@ Created: 2026-12-26T12:01:12Z
 Updated: 2026-12-26T12:01:12Z
 Repo: mcp-cli-starter-template
 
+Slug: scaffold-short-name-lint
+Type: task
+Status: next
+Owner: mcp-starter-template
+Title: A server scaffold with a short name fails its own lint
+Line: init --name foo --mcp stdio --tui fails biome on two test files; a longer name passes
+Definition: Done: init runs the generated repo's own Biome format after install, or the templates format the same at any name length, and CI scaffolds one short name. Reported by the scaffold-cli-default subagent, present on main before PR 162. add-mcp-app already formats what it writes (commands/first-server.ts formatNewFiles).
+Created: 2026-12-26T12:25:00Z
+Updated: 2026-12-26T12:25:00Z
+Repo: mcp-cli-starter-template
+
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
 %mandatory: Item Author At Text
@@ -1578,3 +1589,8 @@ Item: scaffold-cli-default
 Author: mcp-starter-template
 At: 2026-12-26T12:01:09Z
 Text: 2026-12-26 23:05: moved from Grok to one local-implementer subagent (Claude), same brief and worktree, after a quota read (weekly 42% left). fleet-stack: Grok's xAI sign-in expired on 24 December and its free plan resets on 25 January, so waiting for the reset was pointless; the 08:43 retry is cancelled. Brief gained --json/--human on the app and a test that the skill's commands exist.
+
+Item: scaffold-cli-default
+Author: mcp-starter-template
+At: 2026-12-26T12:24:59Z
+Text: 2026-12-26 23:55: PR 162 open. Built by a subagent, reviewed and rerun here: verify passes on the branch; a CLI-only repo installs, verifies and has no MCP packages; server and agent-repo output match main; the first server added later verifies and passes stress. Next: merge when CI is green (publishes nothing).
