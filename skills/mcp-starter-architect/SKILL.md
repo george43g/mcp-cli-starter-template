@@ -20,7 +20,7 @@ For an automated version of the same work, run `mcp-scaffold init <dir>` or `mcp
 - Greenfield: user says "scaffold a new MCP tool" / "set up an MCP server from scratch" / asks for a Turborepo + Node MCP starter
 - Retrofit: user says "make my MCP server production-grade" / "add watchdog/logger/sanitization to my tool" / "apply these patterns to existing repo"
 - Audit: user wants to know which production-grade patterns their MCP server is missing
-- Skip if: user is just adding a single tool to an existing MCP server (read only [references/adding-a-tool.md](references/adding-a-tool.md)), reviewing a pull request (read only [references/pr-security-checklist.md](references/pr-security-checklist.md)), moving a server onto skills over MCP (read only [references/mcp-packaging.md](references/mcp-packaging.md)), or doing routine debugging
+- Skip if: user is just adding a single tool to an existing MCP server (read only [references/adding-a-tool.md](references/adding-a-tool.md)), reviewing a pull request (read only [references/pr-security-checklist.md](references/pr-security-checklist.md)), moving a server onto skills over MCP (read only [references/mcp-packaging.md](references/mcp-packaging.md)), putting a server on the internet (read only [references/deploy-behind-gateway.md](references/deploy-behind-gateway.md)), or doing routine debugging
 
 ---
 

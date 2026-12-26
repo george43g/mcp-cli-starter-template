@@ -7,6 +7,8 @@ Official SDK detail, not copied here:
 - [mcp-typescript-sdk-skills](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/skills/mcp-typescript-sdk-skills)
 - [mcp-typescript-sdk-upgrade-to-v2](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/skills/mcp-typescript-sdk-upgrade-to-v2)
 
+To host a server on the internet, read [deploy-behind-gateway.md](deploy-behind-gateway.md).
+
 Kit versions: `npm view @george43g/mcp-kit version`. Do not write a version number into a consumer.
 
 ## Skills over MCP, or a plugin

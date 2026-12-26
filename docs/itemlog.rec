@@ -988,16 +988,17 @@ Link: ~/repos/fleet-ide/docs/proposals/2026-12-17-shared-tui-infra.md
 
 Slug: gateway-deploy-page
 Type: task
-Status: later
+Status: started
 Owner: mcp-starter-template
 Title: Guide page: deploy a template server behind mcp-gateway
 Line: mcp-starter-architect gets a page on hosting a template server behind mcp-gateway, from mcp-gateway's content
 Definition: mcp-gateway's decision record, item 7 (68a4306): it sends content after nlm-oauth is live; I write it into skills/mcp-starter-architect/references/ in that skill's voice and link it from mcp-packaging.md. Covers adding /<server>, what the container listens on, bearer/OAuth/Grok, health, rollback.
 Created: 2026-12-26T01:52:25Z
-Updated: 2026-12-26T01:52:25Z
+Updated: 2026-12-26T06:23:53Z
 Repo: mcp-cli-starter-template
 Parent: mcp-packaging-standards
 Link: docs/MCP_STANDARDS_2026-12.md
+Started: 2026-12-26T06:23:53Z
 
 Slug: template-container-image
 Type: task
@@ -1010,6 +1011,19 @@ Created: 2026-12-26T01:52:26Z
 Updated: 2026-12-26T01:52:26Z
 Repo: mcp-cli-starter-template
 Parent: mcp-packaging-standards
+
+Slug: http-auth-behind-gateway
+Type: task
+Status: later
+Owner: mcp-starter-template
+Title: HTTP mode that can run behind mcp-gateway: own auth off, NDJSON on stderr
+Line: The kit's HTTP mode insists on its own token, so a kit server can't be hosted behind mcp-gateway yet.
+Definition: Done when a template server answers calls without Authorization (explicit opt-in, off by default) and logs NDJSON to stderr over HTTP.
+Created: 2026-12-26T06:25:15Z
+Updated: 2026-12-26T06:25:15Z
+Repo: mcp-cli-starter-template
+Parent: mcp-packaging-standards
+Link: skills/mcp-starter-architect/references/deploy-behind-gateway.md
 
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
@@ -1432,3 +1446,8 @@ Item: mcp-remote-login
 Author: mcp-starter-template
 At: 2026-12-26T01:52:25Z
 Text: Settled 2026-12-26 in mcp-gateway docs/decisions/mcp-repo-boundaries.md @ 68a4306 (items 3, 4): OAuth lives only in the gateway Worker (@cloudflare/workers-oauth-provider); servers behind it need no internet bearer. This item stays later, for a server that must face the internet without the gateway. None exists.
+
+Item: http-auth-behind-gateway
+Author: mcp-starter-template
+At: 2026-12-26T06:25:16Z
+Text: Trigger: the first template-built server that asks to be hosted behind mcp-gateway. Found writing gateway-deploy-page, 2026-12-26: startHttpServer refuses to start without a token, and with one answers 401 because mcp-gateway strips Authorization. HTTP mode also logs only to a file. Needs an mcp-kit release, so George's yes at that point.

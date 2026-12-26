@@ -1520,3 +1520,22 @@ Definition: mcp-gateway's decision record, item 8 (68a4306): the container seam 
 Created: 2026-12-26T01:52:26Z
 Repo: mcp-cli-starter-template
 Parent: mcp-packaging-standards
+
+Item: gateway-deploy-page
+At: 2026-12-26T06:23:53Z
+Agent: mcp-starter-template
+Status: started
+
+Item: http-auth-behind-gateway
+At: 2026-12-26T06:25:15Z
+Agent: mcp-starter-template
+Type: task
+Status: later
+Owner: mcp-starter-template
+Title: HTTP mode that can run behind mcp-gateway: own auth off, NDJSON on stderr
+Line: The kit's HTTP mode insists on its own token, so a kit server can't be hosted behind mcp-gateway yet.
+Definition: Done when a template server answers calls without Authorization (explicit opt-in, off by default) and logs NDJSON to stderr over HTTP.
+Created: 2026-12-26T06:25:15Z
+Repo: mcp-cli-starter-template
+Parent: mcp-packaging-standards
+Link: skills/mcp-starter-architect/references/deploy-behind-gateway.md
