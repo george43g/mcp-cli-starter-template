@@ -1,0 +1,25 @@
+---
+title: Quickstart
+description: 'Run example-cli, and let your agent run it.'
+---
+
+```bash
+example-cli list . --limit 10
+example-cli noop --input "hello world" --upper
+```
+
+Add `--json` when a program reads the output:
+
+```bash
+example-cli list . --json | jq -r '.entries[].path'
+```
+
+## With an agent
+
+Link the skill into the folder your agent reads, for example:
+
+```bash
+ln -s "$(pwd)/skills/example-cli" ~/.claude/skills/example-cli
+```
+
+The agent then picks the command from the skill and reads its text.

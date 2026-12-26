@@ -31,19 +31,22 @@ export interface TemplateVars {
 // brace-expansion, tera template engines (mise), and usage(1) identifier
 // generation (which stripped `{` to produce broken `_name()` functions).
 //
-// APP_NAME_RE is the app's full name. The canonical app is called
+// NAME_RE tries the app's full name first. The canonical app is called
 // `example-repo-mcp`, and before this placeholder existed the `-mcp` after
 // `example-repo` was literal template text, so every generated app was forced
-// to `<name>-mcp` and a name already ending in `-mcp` had to be banned. It runs
-// BEFORE NAME_RE, which would otherwise eat its prefix and leave the suffix.
+// to `<name>-mcp` and a name already ending in `-mcp` had to be banned. The
+// shorter one would otherwise eat its prefix and leave the suffix.
 // `-mcp` NOT preceded by the placeholder (stress-mcp.ts, mcp-dev-proxy.ts,
 // mcp-kit) is about MCP itself and stays literal.
-const APP_NAME_RE = /example-repo-mcp/g;
-const NAME_RE = /example-repo/g;
-const NAME_SNAKE_RE = /example_repo/g;
-const NAME_UPPER_KEBAB_RE = /EXAMPLE-REPO/g;
-const NAME_ROFF_RE = /example\\-repo/g;
-const UPPER_RE = /EXAMPLE_REPO/g;
+//
+// `example-cli` is the CLI-only app's placeholder (apps/example-cli). Both
+// spellings of the name are one pattern, so a name that contains a placeholder
+// (`--name my-example-cli`) is never substituted twice.
+const NAME_RE = /example-repo-mcp|example-repo|example-cli/g;
+const NAME_SNAKE_RE = /example_(?:repo|cli)/g;
+const NAME_UPPER_KEBAB_RE = /EXAMPLE-(?:REPO|CLI)/g;
+const NAME_ROFF_RE = /example\\-(?:repo|cli)/g;
+const UPPER_RE = /EXAMPLE_(?:REPO|CLI)/g;
 const SCOPE_RE = /@george43g/g;
 
 export function nameUpperOf(name: string): string {
@@ -79,7 +82,6 @@ export function substitute(content: string, vars: TemplateVars): string {
   out = out.replace(NAME_UPPER_KEBAB_RE, vars.name.toUpperCase());
   out = out.replace(NAME_SNAKE_RE, nameSnakeOf(vars.name));
   out = out.replace(NAME_ROFF_RE, nameRoffOf(vars.name));
-  out = out.replace(APP_NAME_RE, vars.name);
   out = out.replace(NAME_RE, vars.name);
   if (vars.scope && vars.scope !== PUBLIC_SCOPE) {
     out = out.replace(SCOPE_RE, vars.scope);

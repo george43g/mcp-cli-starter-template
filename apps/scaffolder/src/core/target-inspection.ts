@@ -12,12 +12,14 @@ export interface TargetInspection {
   packageName?: string;
   packageScripts: Readonly<Record<string, string>>;
   repoName: string;
-  repoNameSource: "explicit" | "mcp-app" | "package.json" | "fallback";
+  repoNameSource: "explicit" | "mcp-app" | "cli-app" | "package.json" | "fallback";
   /** Which name was chosen and why, when the choice was not obvious. Printed. */
   repoNameNote?: string;
   packageManager: PackageManager;
   packageManagerSource: "explicit" | "package.json" | "lockfile" | "default";
   starterLayout: boolean;
+  /** An existing repo generated without a server that has not gained one. */
+  cliOnly?: boolean;
   profile: TargetProfile;
   fallbackWarning?: string;
 }
@@ -48,11 +50,10 @@ const STARTER_MARKERS = ["apps", "packages", "turbo.json", "pnpm-workspace.yaml"
 
 export async function inspectTarget(options: InspectTargetOptions): Promise<TargetInspection> {
   const pkg = await readPackageJson(options.cwd);
-  const resolvedName = resolveRepoName(
-    options.explicitName,
-    pkg,
-    options.mode === "existing" ? mcpAppNames(options.cwd) : [],
-  );
+  const mcpApps = options.mode === "existing" ? mcpAppNames(options.cwd) : [];
+  const cliApp =
+    options.mode === "existing" && mcpApps.length === 0 ? cliAppName(options.cwd, pkg) : undefined;
+  const resolvedName = resolveRepoName(options.explicitName, pkg, mcpApps, cliApp);
   const resolvedPackageManager = resolvePackageManager(options, pkg);
   const starterLayout = STARTER_MARKERS.every((marker) => existsSync(join(options.cwd, marker)));
 
@@ -68,6 +69,7 @@ export async function inspectTarget(options: InspectTargetOptions): Promise<Targ
     profile:
       options.mode === "new" ? "fresh" : starterLayout ? "starter-existing" : "generic-existing",
   };
+  if (cliApp !== undefined) inspection.cliOnly = true;
   if (pkg.name) inspection.packageName = pkg.name;
   if (resolvedName.warning) inspection.fallbackWarning = resolvedName.warning;
   if (resolvedName.note) inspection.repoNameNote = resolvedName.note;
@@ -98,15 +100,33 @@ function mcpAppNames(cwd: string): Array<{ dir: string; name: string }> {
   return found.sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/**
+ * The app of a repo generated CLI-only: root `<name>-workspace`, and an
+ * apps/<name> that uses cli-kit. Only asked when no app depends on mcp-kit.
+ */
+function cliAppName(cwd: string, pkg: ParsedPackageJson): string | undefined {
+  const name = pkg.name?.match(/^(.+)-workspace$/)?.[1];
+  if (name === undefined) return undefined;
+  try {
+    const app = JSON.parse(readFileSync(join(cwd, "apps", name, "package.json"), "utf8"));
+    return "@george43g/cli-kit" in (app.dependencies ?? {}) ? name : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function resolveRepoName(
   explicitName: string | undefined,
   pkg: ParsedPackageJson,
   mcpApps: Array<{ dir: string; name: string }>,
+  cliApp: string | undefined,
 ): { name: string; source: TargetInspection["repoNameSource"]; warning?: string; note?: string } {
   if (explicitName !== undefined) {
     assertValidRepoName(explicitName);
     return { name: explicitName, source: "explicit" };
   }
+
+  if (cliApp !== undefined) return { name: cliApp, source: "cli-app" };
 
   // EXISTING MODE, ONE MCP APP: that app is the tool the templates describe.
   // A repo generated before names went verbatim has root `foo` and its app at

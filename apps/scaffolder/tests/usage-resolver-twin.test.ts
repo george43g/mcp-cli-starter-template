@@ -29,4 +29,10 @@ describe("usage(1) resolver twins", () => {
       region("apps/example-repo-mcp/scripts/check-usage-freshness.mjs"),
     );
   });
+
+  it("is byte-identical in both canonical apps", () => {
+    expect(region("apps/example-cli/scripts/check-usage-freshness.mjs")).toBe(
+      region("apps/example-repo-mcp/scripts/check-usage-freshness.mjs"),
+    );
+  });
 });

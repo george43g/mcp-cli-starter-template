@@ -1,0 +1,62 @@
+.TH EXAMPLE-CLI 1
+.SH NAME
+example\-cli \- example\-cli — a command\-line tool and its agent skill. Ready to extend with your own commands.
+.SH SYNOPSIS
+\fBexample\-cli\fR [OPTIONS] [COMMAND]
+.SH DESCRIPTION
+Prints compact text by default, piped or not. Add \-\-json when a program reads the output.
+.PP
+.SH OPTIONS
+.TP
+\fB\-\-json\fR
+Emit machine\-readable JSON (where supported by the subcommand)
+.TP
+\fB\-q, \-\-quiet\fR
+Suppress non\-error output to stderr
+.TP
+\fB\-v, \-\-verbose\fR
+Log debug\-level information to stderr
+.TP
+\fB\-\-no\-color\fR
+Disable color output
+.TP
+\fB\-\-human\fR
+Compact text (the default, piped or not); \-\-json wins over it
+.SH COMMANDS
+.TP
+\fBdoctor\fR
+Check that this machine can run the tool
+.TP
+\fBlist\fR
+List a folder: one entry per line, name and size
+.TP
+\fBnoop\fR
+Demo: echo a string
+.SH "EXAMPLE-CLI LIST"
+List a folder: one entry per line, name and size
+.PP
+\fBUsage:\fR example\-cli list [OPTIONS] [<dir>]
+.PP
+\fBOptions:\fR
+.PP
+.TP
+\fB\-\-limit\fR \fI<n>\fR
+Most entries to show; 0 for all (default: 50)
+\fBArguments:\fR
+.PP
+.TP
+\fB<dir>\fR
+Folder to list (default: the current one)
+.SH "EXAMPLE-CLI NOOP"
+Demo: echo a string
+.PP
+\fBUsage:\fR example\-cli noop [OPTIONS]
+.PP
+\fBOptions:\fR
+.PP
+.TP
+\fB\-\-input\fR \fI<text>\fR
+Text to echo
+.TP
+\fB\-\-upper\fR
+Return it upper\-cased

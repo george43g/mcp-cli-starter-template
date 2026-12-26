@@ -15,6 +15,7 @@ export const REPO_AGENT_SKIP_PHASES: ReadonlySet<string> = new Set([
   "03-configs",
   "07-shared-types",
   "08-app",
+  "08-cli-app",
   "09-rust-accel",
   "10-docs-readme",
   "12-ci-release",

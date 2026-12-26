@@ -22,6 +22,7 @@ import {
   type RetrofitIntent,
 } from "../../core/migration.js";
 import { portPackage } from "../../core/package-port.js";
+import { isCliOnly } from "../../core/shape.js";
 
 export default class RustAccelMigration extends Migration {
   readonly id = "09-rust-accel/m1-rust-accel";
@@ -32,6 +33,8 @@ export default class RustAccelMigration extends Migration {
 
   override async shouldRun(ctx: MigrationContext): Promise<boolean> {
     if (ctx.mode !== "new" && !bootstrapsBareTree(ctx)) return false;
+    // Only the MCP app loads the crate.
+    if (isCliOnly(ctx)) return false;
     // Default to including rust-accel unless explicitly disabled.
     return ctx.config.features.rustAccel.peek() !== false;
   }

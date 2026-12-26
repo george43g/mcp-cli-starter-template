@@ -42,7 +42,7 @@ export const GITHUB_SLUG_TOKEN = "__GITHUB_SLUG__";
  * committed example/ inside this repo, a scratch dir inside a monorepo) would
  * otherwise inherit the parent's remote and badge the wrong project's CI.
  */
-async function targetGithubSlug(ctx: MigrationContext): Promise<string | undefined> {
+export async function targetGithubSlug(ctx: MigrationContext): Promise<string | undefined> {
   const root = await ctx.git.root();
   if (!root) return undefined;
   try {

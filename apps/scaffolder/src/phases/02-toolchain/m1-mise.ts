@@ -13,6 +13,7 @@ import {
   type MigrationResult,
 } from "../../core/migration.js";
 import { isRepoAgent } from "../../core/scaffold-kind.js";
+import { isCliOnly, replacePhrases } from "../../core/shape.js";
 import { requireRepoName } from "../../core/target-inspection.js";
 import { nameUpperOf, substitute } from "../../core/templating.js";
 
@@ -76,6 +77,14 @@ description = "Regenerate TUI/CLI screenshots via VHS"
 run = "pnpm --filter @george43g/example-repo-mcp screenshots"
 `;
 
+/** Tasks and variables that exist only for the server and its TUI. */
+const SERVER_TASKS = [
+  '[env]\n# Default to non-dev mode unless overridden. Test runs flip it via .env.test.\nMCP_DEV = "0"\n\n',
+  '\n[tasks.stress]\ndescription = "Run the 18-assertion MCP stress harness"\ndepends = ["build"]\nrun = "pnpm stress"\n',
+  '\n[tasks.screenshots]\ndescription = "Regenerate TUI/CLI screenshots via VHS"\nrun = "pnpm --filter @george43g/example-repo-mcp screenshots"\n',
+  " (TS + optional native)",
+] as const;
+
 export default class MiseMigration extends Migration {
   readonly id = "02-toolchain/m1-mise";
   readonly title = "Write mise.toml (toolchain pin + tasks)";
@@ -88,7 +97,14 @@ export default class MiseMigration extends Migration {
 
   async apply(ctx: MigrationContext): Promise<MigrationResult> {
     const name = requireRepoName(ctx.config);
-    const content = substitute(MISE_TOML, { name, nameUpper: nameUpperOf(name) });
+    const template = isCliOnly(ctx)
+      ? replacePhrases(
+          "mise.toml",
+          MISE_TOML,
+          SERVER_TASKS.map((block) => [block, ""] as const),
+        )
+      : MISE_TOML;
+    const content = substitute(template, { name, nameUpper: nameUpperOf(name) });
     const outcome = await ctx.fs.writeIfChanged("mise.toml", content);
     return outcome === "unchanged"
       ? { status: "noop", notes: ["mise.toml already up-to-date"] }

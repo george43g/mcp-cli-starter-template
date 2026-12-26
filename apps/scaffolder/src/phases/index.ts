@@ -14,6 +14,7 @@ import { phase as p02Toolchain } from "./02-toolchain/index.js";
 import { phase as p03Configs } from "./03-configs/index.js";
 import { phase as p07SharedTypes } from "./07-shared-types/index.js";
 import { phase as p08App } from "./08-app/index.js";
+import { phase as p08CliApp } from "./08-cli-app/index.js";
 import { phase as p09RustAccel } from "./09-rust-accel/index.js";
 import { phase as p10DocsReadme } from "./10-docs-readme/index.js";
 import { phase as p11AgentFiles } from "./11-agent-files/index.js";
@@ -48,6 +49,7 @@ export const PHASES: readonly Phase[] = [
   p03Configs,
   p07SharedTypes,
   p08App,
+  p08CliApp,
   p09RustAccel,
   p10DocsReadme,
   p11AgentFiles,

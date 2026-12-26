@@ -10,6 +10,8 @@
  *
  * Feature flags (attached to init/apply/plan):
  *   --no-tui, --no-http, --no-rust-accel, --no-semantic-release
+ * Shape flags (init, and plan --mode new):
+ *   --mcp none|stdio, --tui
  *
  * Reverse-mapping the commander flags onto the IoC config happens in
  * `applyCmdOptsToConfig()` — extending it for new flags is the right place.
@@ -21,10 +23,12 @@ import { Command } from "commander";
 import {
   assertInsideScaffoldedRepo,
   detectScope,
+  hasMcpApp,
   staleCiFilterWarning,
   writePerAppAgentFiles,
 } from "../commands/add-mcp-app.js";
 import { ensureAppWorkspaceDeps, pnpmWorkspaceLister } from "../commands/add-mcp-app-deps.js";
+import { addFirstServerFiles } from "../commands/first-server.js";
 import { drawBanner } from "../ui/banner.js";
 import { drawRecap } from "../ui/recap.js";
 import { Config } from "./config.js";
@@ -44,8 +48,29 @@ import {
   isRoleAgent,
   tildeMemoryDir,
 } from "./scaffold-kind.js";
+import { resolveShape } from "./shape.js";
 import { makeShell } from "./shell.js";
 import { inspectTarget } from "./target-inspection.js";
+
+/**
+ * What a new repo contains. Declared before `--no-tui`: commander gives a lone
+ * `--no-x` a default of true, and `init` has to tell "not said" from "yes".
+ */
+function addShapeFlags(cmd: Command): Command {
+  return cmd
+    .option(
+      "--mcp <mode>",
+      "none (default): a CLI and its skill, no server. stdio: also an MCP server, HTTP mode and the Rust crate",
+    )
+    .option("--tui", "Include the Ink/React TUI (needs --mcp stdio)");
+}
+
+/** Settle the shape before anything is written; `init` always ends up with a mode. */
+function applyShape(opts: Record<string, unknown>): void {
+  const { mcp, notes } = resolveShape(opts);
+  opts.mcp = mcp;
+  for (const note of notes) process.stderr.write(`${note}\n`);
+}
 
 /** Common flags shared between init/apply/plan. */
 function addCommonFlags(cmd: Command): Command {
@@ -90,8 +115,13 @@ export function buildProgram(): Command {
     .option("--no-banner", "Suppress the ascii banner");
 
   addCommonFlags(
-    program.command("init [target]").description("Fresh scaffold into <target> (defaults to cwd)"),
+    addShapeFlags(
+      program
+        .command("init [target]")
+        .description("Fresh scaffold into <target> (defaults to cwd): a CLI by default"),
+    ),
   ).action(async (target: string | undefined, opts) => {
+    applyShape(opts);
     const globalOpts = program.opts<{ verbose?: boolean; banner?: boolean }>();
     if (globalOpts.banner !== false) drawBanner();
     if (opts.kind === "role-agent") {
@@ -136,8 +166,7 @@ export function buildProgram(): Command {
   });
 
   addCommonFlags(
-    program
-      .command("plan")
+    addShapeFlags(program.command("plan"))
       .description("Dry-run preview of which migrations would apply")
       .option("--target <dir>", "Path to target repo", process.cwd())
       .option("--mode <mode>", "'new' or 'existing' (default: existing)", "existing")
@@ -151,6 +180,10 @@ export function buildProgram(): Command {
     const globalOpts = program.opts<{ verbose?: boolean; banner?: boolean }>();
     if (globalOpts.banner !== false) drawBanner();
     const mode = (opts.mode === "new" ? "new" : "existing") as ApplyMode;
+    if (mode === "new") applyShape(opts);
+    else if (opts.mcp !== undefined || opts.tui === true) {
+      throw new Error("--mcp and --tui describe a new repo; pass --mode new to preview one.");
+    }
     if (opts.kind === "role-agent") {
       const repo = roleRepoFromOpts(opts);
       await runScaffolder(mode, repo, globalOpts, opts, true, undefined, false);
@@ -207,6 +240,7 @@ export function buildProgram(): Command {
       assertInsideScaffoldedRepo(cwd);
       // Auto-detect scope from existing apps unless the user passed --scope.
       const scope = typeof opts.scope === "string" ? opts.scope : detectScope(cwd);
+      const firstServer = !hasMcpApp(cwd);
       // Funnel both into cmdOpts so applyCmdOptsToConfig populates the IoC config.
       opts.name = name;
       opts.scope = scope;
@@ -214,13 +248,19 @@ export function buildProgram(): Command {
       // collision guard in m1-app-port prevents clobbering existing apps).
       // The preflight makes the app's private workspace deps resolvable first,
       // or throws before anything is written.
-      await runScaffolder("add", cwd, globalOpts, opts, false, "08-app", true, (ctx) =>
-        ensureAppWorkspaceDeps(ctx, { listWorkspace: pnpmWorkspaceLister(ctx.shell) }),
-      );
+      let serverNotes: string[] = [];
+      await runScaffolder("add", cwd, globalOpts, opts, false, "08-app", true, async (ctx) => {
+        const created = await ensureAppWorkspaceDeps(ctx, {
+          listWorkspace: pnpmWorkspaceLister(ctx.shell),
+        });
+        // Here, not after the run: the pins it adds must precede the install.
+        if (firstServer) serverNotes = await addFirstServerFiles(ctx.fs);
+        return created;
+      });
       const fs = makeFs({ cwd, dryRun: false, force: true });
       const log = makeLogger({ verbose: globalOpts.verbose === true });
       const perApp = await writePerAppAgentFiles({ fs, cwd, name, scope, log });
-      for (const note of perApp.notes) process.stdout.write(`  ${note}\n`);
+      for (const note of [...serverNotes, ...perApp.notes]) process.stdout.write(`  ${note}\n`);
       const ciWarning = staleCiFilterWarning(cwd, name, scope);
       if (ciWarning) log.warn(ciWarning);
     });
@@ -282,6 +322,8 @@ function applyCmdOptsToConfig(cmdOpts: Record<string, unknown>, config: Config):
 
   // commander's `.option("--no-X", ...)` yields opts.X === false when the
   // user passed --no-X and opts.X === true (or undefined) otherwise.
+  // Set by applyShape, so only init and plan --mode new carry it.
+  if (cmdOpts.mcp === "none" || cmdOpts.mcp === "stdio") config.features.mcp.set(cmdOpts.mcp);
   if (cmdOpts.tui === false) config.features.tui.set(false);
   if (cmdOpts.http === false) config.features.http.set(false);
   if (cmdOpts.rustAccel === false) config.features.rustAccel.set(false);

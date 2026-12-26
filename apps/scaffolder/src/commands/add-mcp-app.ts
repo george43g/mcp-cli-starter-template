@@ -63,6 +63,11 @@ function appWorkspaces(cwd: string): AppWorkspace[] {
   );
 }
 
+/** Whether any app already depends on mcp-kit. */
+export function hasMcpApp(cwd: string): boolean {
+  return appWorkspaces(cwd).some((app) => app.marked);
+}
+
 /**
  * Throw with an actionable message if `cwd` isn't an existing scaffolded
  * monorepo. The signals we look for: `pnpm-workspace.yaml`, an `apps/`
