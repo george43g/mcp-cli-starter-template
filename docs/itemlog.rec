@@ -1517,3 +1517,8 @@ Item: scaffold-cli-default
 Author: mcp-starter-template
 At: 2026-12-26T11:30:52Z
 Text: 2026-12-26: Grok (mcp-cli-starter-template-grok) is building it in ~/worktrees/mcp-cli-starter-template/scaffold-cli-default, branch feat/scaffold-cli-default. Brief: .fleet-local/shadow/scaffold-cli-default/BRIEF.md. When it reports DONE: review the diff, rerun the brief's checks, open the pull request.
+
+Item: scaffold-cli-default
+Author: mcp-starter-template
+At: 2026-12-26T11:38:31Z
+Text: 2026-12-26 22:40: Grok stopped at "You've hit your usage limit" after reading the brief; one retry was refused. No code written, the worktree is clean. codexbar says 95% left with a reset about 08:34 on 2026-12-27, which contradicts the screen, so the reset may not clear it. Retry after 08:34 ("Try Again" in its pane). If it still refuses, build it here with one local-implementer in the same worktree, same brief.
