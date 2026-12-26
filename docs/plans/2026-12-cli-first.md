@@ -27,7 +27,7 @@ His words, the part for this repo: *"i see almost no point in an MCP server runn
 | Works on the machine it is run on, keeps nothing between calls | CLI and skill |
 | Same, but holds real state (a browser connection, an index) | CLI and skill, talking to one small daemon |
 | Used from several machines, or by a client with no shell (phone, claude.ai, ChatGPT) | Hosted server behind mcp-gateway, beside the CLI |
-| A client needs MCP on the same machine and can't run a command | stdio server, asked for by name |
+| A client needs MCP on the same machine and can't run a command, such as Claude Desktop | stdio server, asked for by name |
 
 A server on localhost over HTTP isn't offered. It saves memory over stdio, but a CLI uses none between calls.
 
@@ -38,7 +38,10 @@ A server on localhost over HTTP isn't offered. It saves memory over stdio, but a
 - Today's CLI needs mcp-kit even for `health`: every command goes through its dispatcher (`apps/example-repo-mcp/src/dispatcher.ts`). Dropping files from today's app can't meet acceptance 1.
 - A template server can't run behind the gateway yet: `http-auth-behind-gateway`, `template-container-image`.
 - mcp-gateway already serves the two public files a connect form reads (OAuth protected resource and authorization server). It has no OpenID file. That one is optional: Porkbun's form, the one George showed us, has none either.
-- **EQStack has no plugin**, on any branch. It ships npm packages and MCPB bundles. up-bank-mcp has the only plugin we wrote, and it starts a local server. Claude's directory no longer takes MCPB.
+- **EQStack has no plugin** (eqstack confirmed, 2026-12-26). It ships an npm package with its skills inside, an MCPB bundle on each release, and `imsg setup --write claude|cursor`. up-bank-mcp has the only plugin we wrote, and it starts a local server.
+  - Copy: skills in the npm package, and versions synced before packing, in the release job.
+  - Don't copy: its setup command edits client config files by hand, and starts from an empty file when one doesn't parse, which drops every other server. Its MCPB bundle crashed in Claude Desktop, and Claude's directory no longer takes MCPB.
+- Claude Desktop has no shell, so a CLI doesn't replace a server there. George uses imsg's server that way (eqstack).
 - Official commands, read from each tool's `--help` on 2026-12-26: `claude plugin marketplace add` and `claude plugin install`; `codex plugin marketplace add` and `codex plugin add`; `grok plugin install`; and for a server address, `claude mcp add --transport http`, `codex mcp add --url`, `grok mcp add`, `opencode mcp add`. Cursor: not checked.
 
 ## Decisions

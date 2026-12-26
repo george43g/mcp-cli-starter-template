@@ -33,7 +33,7 @@ George's rule, 2026-12-26: **build a CLI and a skill. Add an MCP server only whe
 | Works on the machine it is run on, keeps nothing between calls | CLI and skill |
 | Same, but holds real state (a browser connection, an index) | CLI and skill, talking to one small daemon |
 | Used from several machines, or by a client with no shell (phone, claude.ai, ChatGPT) | A hosted server behind mcp-gateway, beside the CLI: [references/deploy-behind-gateway.md](references/deploy-behind-gateway.md) |
-| A client needs MCP on the same machine and can't run a command | A stdio server |
+| A client needs MCP on the same machine and can't run a command, such as Claude Desktop | A stdio server |
 
 A stdio server runs once per session, for every session. A CLI uses no memory between calls. Don't build an HTTP server for localhost only.
 
