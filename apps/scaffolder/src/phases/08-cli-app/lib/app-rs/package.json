@@ -1,0 +1,16 @@
+{
+  "name": "@george43g/example-cli-rs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Runs cargo for example-cli-rs, so Turborepo builds and tests it with the rest of the repo.",
+  "license": "MIT",
+  "scripts": {
+    "build": "cargo build --release",
+    "test": "cargo test",
+    "typecheck": "cargo check --all-targets",
+    "lint": "cargo fmt --check && cargo clippy --all-targets -- -D warnings",
+    "artifacts": "mise run artifacts",
+    "check:usage": "node scripts/check-usage-freshness.mjs",
+    "clean": "cargo clean -p example-cli-rs"
+  }
+}

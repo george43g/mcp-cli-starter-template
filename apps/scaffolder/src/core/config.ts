@@ -21,6 +21,8 @@ export type { ApplyMode };
 export type PackageManager = "pnpm" | "npm" | "bun";
 /** `hosted` is planned; init refuses it until mcp-kit can run behind a gateway. */
 export type McpMode = "none" | "stdio";
+/** What the tool is written in. `both` is two tools: `<name>` and `<name>-rs`. */
+export type ToolLanguage = "ts" | "rust" | "both";
 export type ScaffoldKind = "tool" | "repo-agent" | "role-agent";
 
 /**
@@ -88,6 +90,8 @@ export class Config {
   features: {
     /** The generated tool's server. Set by `init` only; never prompted. */
     mcp: ConfigLeaf<McpMode>;
+    /** What the tool is written in. Set by `init` only; never prompted. */
+    lang: ConfigLeaf<ToolLanguage>;
     /** Whether to include the Ink/React TUI in the generated scaffold. */
     tui: ConfigLeaf<boolean>;
     /** Whether to wire up the Streamable HTTP transport. */
@@ -184,6 +188,8 @@ export class Config {
 
     this.features = {
       mcp: configLeaf<McpMode>({ ask: async () => "none" })(this),
+
+      lang: configLeaf<ToolLanguage>({ ask: async () => "ts" })(this),
 
       tui: configLeaf<boolean>({
         ask: async () =>

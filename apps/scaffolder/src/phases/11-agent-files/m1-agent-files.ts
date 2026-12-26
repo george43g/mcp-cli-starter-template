@@ -34,6 +34,7 @@ import {
 import { portPackage } from "../../core/package-port.js";
 import { applyRegistryBoundary } from "../../core/runtime-source.js";
 import { isRepoAgent, isRoleAgent } from "../../core/scaffold-kind.js";
+import { languageOf } from "../../core/shape.js";
 import { requireRepoName } from "../../core/target-inspection.js";
 import { nameUpperOf, substitute } from "../../core/templating.js";
 import { TEMPLATES } from "../../generated/templates.js";
@@ -69,6 +70,7 @@ export default class AgentFilesMigration extends Migration {
       ctx.mode !== "existing" || ctx.target.starterLayout || bootstrapsBareTree(ctx);
     const name = requireRepoName(ctx.config);
     const skillNames = fullTemplate ? templateSkillNames(name) : [name];
+    if (languageOf(ctx) === "both") skillNames.push(`${name}-rs`);
     const legacy: LegacySkill[] = [];
     for (const skill of skillNames) {
       const found = await findLegacySkill(ctx, skill);

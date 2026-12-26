@@ -1,0 +1,12 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  // Cargo knows what is stale. A turbo cache hit would skip the build and leave
+  // no binary, because target/ is outside this package.
+  "tasks": {
+    "build": { "cache": false },
+    "test": { "cache": false, "dependsOn": [] },
+    "typecheck": { "cache": false },
+    "lint": { "cache": false }
+  }
+}

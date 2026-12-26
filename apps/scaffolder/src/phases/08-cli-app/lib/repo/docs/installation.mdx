@@ -1,22 +1,44 @@
 ---
 title: Installation
+<!-- if:ts -->
 description: 'Install example-cli from npm or from a clone.'
+<!-- endif:ts -->
+<!-- if:!ts -->
+description: 'Install example-cli from a clone.'
+<!-- endif:!ts -->
 ---
 
+<!-- if:ts -->
 ## From npm
 
 ```bash
 npm install -g @george43g/example-cli
 ```
 
+<!-- endif:ts -->
 ## From a clone
 
 ```bash
+<!-- if:ts -->
 mise trust . && mise install   # node and pnpm at the pinned versions
 pnpm install
 pnpm build
 cd apps/example-cli && pnpm link --global
 ```
+<!-- endif:ts -->
+<!-- if:!ts -->
+mise trust . && mise install   # Rust at the pinned version
+cargo install --locked --path apps/example-cli
+```
+<!-- endif:!ts -->
+<!-- if:both -->
+
+The Rust twin, from the repo root:
+
+```bash
+cargo install --locked --path apps/example-cli-rs
+```
+<!-- endif:both -->
 
 ## Check it
 
@@ -24,4 +46,9 @@ cd apps/example-cli && pnpm link --global
 example-cli doctor
 ```
 
+<!-- if:ts -->
 `doctor` checks the Node version and that the log folder can be written, and exits 1 if either fails.
+<!-- endif:ts -->
+<!-- if:!ts -->
+`doctor` checks that the log folder can be written, and exits 1 if it cannot.
+<!-- endif:!ts -->

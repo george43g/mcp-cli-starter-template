@@ -12,7 +12,7 @@ import {
   type MigrationContext,
   type MigrationResult,
 } from "../../core/migration.js";
-import { isCliOnly, replacePhrases } from "../../core/shape.js";
+import { isCliOnly, languageOf, replacePhrases } from "../../core/shape.js";
 
 const GITIGNORE = `# Dependencies
 node_modules/
@@ -109,18 +109,21 @@ const TEMPLATE_REPO_IGNORES =
   "example/**/node_modules\nexample/**/dist\nexample/**/.turbo\nexample/**/coverage\n" +
   "example/**/*.tsbuildinfo\nexample/**/*.node\n";
 
+const NATIVE_IGNORES =
+  "# Native artifacts (built per-platform, not checked in)\n*.node\napps/rust-accel/target/\n";
+
 export default class GitignoreMigration extends Migration {
   readonly id = "02-toolchain/m4-gitignore";
   readonly title = "Write .gitignore";
   readonly appliesTo = "both" as const;
 
   async apply(ctx: MigrationContext): Promise<MigrationResult> {
+    const rust = languageOf(ctx) !== "ts";
     const content = isCliOnly(ctx)
-      ? replacePhrases(
-          ".gitignore",
-          GITIGNORE,
-          [...SERVER_IGNORES, TEMPLATE_REPO_IGNORES].map((block) => [block, ""] as const),
-        )
+      ? replacePhrases(".gitignore", GITIGNORE, [
+          ...[...SERVER_IGNORES, TEMPLATE_REPO_IGNORES].map((block) => [block, ""] as const),
+          [NATIVE_IGNORES, rust ? `# Cargo output\n/target/\n\n${NATIVE_IGNORES}` : NATIVE_IGNORES],
+        ])
       : GITIGNORE;
     const outcome = await ctx.fs.writeIfChanged(".gitignore", content);
     return outcome === "unchanged"

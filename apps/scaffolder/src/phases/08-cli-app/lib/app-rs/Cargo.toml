@@ -1,0 +1,16 @@
+[package]
+name = "example-cli-rs"
+version = "0.0.0"
+edition = "2021"
+description = "example-cli-rs — a command-line tool and its agent skill. Ready to extend with your own commands."
+license = "MIT"
+publish = false
+
+[dependencies]
+clap = { version = "4.6", features = ["derive"] }
+jiff = { version = "0.2", default-features = false, features = ["std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+clap_usage = "5"

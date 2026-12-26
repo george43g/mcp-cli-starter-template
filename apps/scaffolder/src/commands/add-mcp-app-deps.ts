@@ -388,6 +388,9 @@ export async function ensureAppWorkspaceDeps(
     );
   }
 
+  // tsconfig first: it writes the root tsconfig.json the others register in.
+  const isTsconfig = ([dep]: [string, Recipe]) => dep === `${scope}/tsconfig`;
+  toCreate.sort((a, b) => Number(isTsconfig(b)) - Number(isTsconfig(a)));
   for (const [dep, recipe] of toCreate) {
     const skipped: string[] = [];
     const started = Date.now();

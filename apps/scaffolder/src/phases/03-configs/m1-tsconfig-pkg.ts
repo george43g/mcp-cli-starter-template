@@ -16,6 +16,7 @@ import {
   type MigrationContext,
   type MigrationResult,
 } from "../../core/migration.js";
+import { languageOf } from "../../core/shape.js";
 import { requireRepoName } from "../../core/target-inspection.js";
 import { nameUpperOf, substitute } from "../../core/templating.js";
 
@@ -102,6 +103,11 @@ export default class TsconfigPkgMigration extends Migration {
   readonly id = "03-configs/m1-tsconfig-pkg";
   readonly title = "Create packages/tsconfig/ workspace package";
   readonly appliesTo = "both" as const;
+
+  override async shouldRun(ctx: MigrationContext): Promise<boolean> {
+    // No TypeScript to configure; add-mcp-app creates this package when needed.
+    return ctx.explicitMigration || languageOf(ctx) !== "rust";
+  }
 
   async apply(ctx: MigrationContext): Promise<MigrationResult> {
     const name = requireRepoName(ctx.config);

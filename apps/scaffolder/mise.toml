@@ -22,15 +22,17 @@ description = "Run vitest"
 run = "pnpm test"
 
 [tasks.smoke]
-description = "End-to-end smoke: scaffold both shapes into /tmp + assert tests pass"
+description = "End-to-end smoke: scaffold every shape into /tmp + assert tests pass"
 run = """
   set -eu  # mise runs tasks via /bin/sh — dash on Ubuntu rejects `pipefail`; tasks here don't pipe
   rm -rf /tmp/scaffold-smoke
   mkdir /tmp/scaffold-smoke
   node dist/cli.js init /tmp/scaffold-smoke/cli --name smoke --no-banner
+  node dist/cli.js init /tmp/scaffold-smoke/rust --name smoke --lang rust --no-banner
+  node dist/cli.js init /tmp/scaffold-smoke/both --name smoke --lang both --no-banner
   node dist/cli.js init /tmp/scaffold-smoke/mcp --name smoke --mcp stdio --tui --no-banner
   export MISE_TRUSTED_CONFIG_PATHS=/tmp/scaffold-smoke
-  for repo in cli mcp; do
+  for repo in cli rust both mcp; do
     (cd /tmp/scaffold-smoke/$repo && pnpm install --silent --no-frozen-lockfile && pnpm test)
   done
 """

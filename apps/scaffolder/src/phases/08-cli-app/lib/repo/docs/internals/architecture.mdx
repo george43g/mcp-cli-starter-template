@@ -3,13 +3,26 @@ title: Architecture
 description: 'How a command is built.'
 ---
 
+<!-- if:ts -->
 `src/cli.ts` reads the flags, a file in `src/commands/` does the work and returns data, and `src/cli.ts` prints that data as text or JSON.
+<!-- endif:ts -->
+<!-- if:!ts -->
+`src/main.rs` reads the flags, a file in `src/commands/` does the work and returns data, and `src/main.rs` prints that data as text or JSON.
+<!-- endif:!ts -->
 
 ```
 apps/
   example-cli/       the tool, one file per command
+<!-- if:both -->
+  example-cli-rs/    the same tool in Rust
+<!-- endif:both -->
 packages/
+<!-- if:ts -->
   tsconfig/       biome-config/   vitest-config/   build-config/
+<!-- endif:ts -->
+<!-- if:!ts -->
+  biome-config/
+<!-- endif:!ts -->
 skills/
   example-cli/       how agents learn the tool
 ```

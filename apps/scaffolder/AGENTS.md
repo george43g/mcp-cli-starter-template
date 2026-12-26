@@ -4,7 +4,7 @@
 > the root [`AGENTS.md`](../../AGENTS.md); read it first for orientation, the
 > golden-output rule, and root commands.
 
-The scaffolder is the meta-tool: 10 phases, 23 migrations, 206 generated
+The scaffolder is the meta-tool: 10 phases, 24 migrations, 233 generated
 template entries. It drives `init` (fresh scaffold: a CLI and its skill, or
 with a server under `--mcp stdio --tui`), `apply`
 (target-profile-aware retrofit), `migrate <id>` (single migration), and
@@ -38,6 +38,13 @@ has no server. The CLI-only app and its own root files come from
 template through `forCliOnly`. **A new template file that is about MCP, the TUI
 or Rust goes in `SERVER_ONLY`**; `tests/shape.test.ts` fails on a leftover.
 `--mcp stdio --tui` must keep matching `example/`.
+
+**Three languages** (`languageOf(ctx)`: `ts`, `rust`, `both`), for a CLI-only repo.
+`08-cli-app/lib/app-rs/` mirrors `apps/example-cli-rs/`; `lib/cargo/Cargo.lock`
+mirrors the root one. `lib/repo/` is written for TypeScript, with `<!-- if:rust -->`
+(also `ts`, `both`, `!ts`) blocks for the rest; `forLanguage` rewords `ci.yml` and
+`docs.json`. **Keep the tool's name out of `.rs` files** (use `CARGO_PKG_NAME`), or
+rustfmt fails at some name lengths. `tests/rust-cli.test.ts` covers all of it.
 
 **Lib → templates codegen**: `scripts/build-templates.mjs` walks
 `phases/<NN>-<slug>/lib/**` and emits `src/generated/templates.ts` as
@@ -78,7 +85,7 @@ Patterns lifted from oclif (and explicitly skipped) are documented in
 | `pnpm start -- <args>` | Run via tsx (dev) |
 | `pnpm dev` | `vite build --watch` |
 | `pnpm test` | All scaffolder tests (unit + integration + golden + migrations) |
-| `mise run smoke` | E2E: scaffold both shapes into /tmp + assert install + tests pass |
+| `mise run smoke` | E2E: scaffold every shape into /tmp + assert install + tests pass |
 | `mise run docs` | Generate `docs/scaffolder-cli/*.md` |
 | `mise run completions` | bash + zsh + fish |
 | `mise run manpage` | `man/mcp-scaffold.1` |

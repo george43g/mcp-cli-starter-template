@@ -13,7 +13,7 @@ import {
   type MigrationResult,
 } from "../../core/migration.js";
 import { isRepoAgent } from "../../core/scaffold-kind.js";
-import { isCliOnly, replacePhrases } from "../../core/shape.js";
+import { isCliOnly, languageOf, replacePhrases } from "../../core/shape.js";
 import { requireRepoName } from "../../core/target-inspection.js";
 import { nameUpperOf, substitute } from "../../core/templating.js";
 
@@ -85,6 +85,34 @@ const SERVER_TASKS = [
   " (TS + optional native)",
 ] as const;
 
+/**
+ * The one Rust pin of a generated repo; this repo's own mise.toml has the same
+ * line (tests/rust-cli.test.ts). `cargo` in a script is whichever the shell or
+ * CI took from mise.
+ */
+const RUST_PIN = `# A newer clippy can fail old code: bump this and fix what it finds together.
+rust = { version = "1.99.0", components = "clippy,rustfmt", profile = "minimal" }
+`;
+const TYPECHECK_TASK =
+  '\n[tasks.typecheck]\ndescription = "Typecheck every package"\nrun = "pnpm typecheck"\n';
+
+function withRust(content: string, only: boolean): string {
+  return replacePhrases("mise.toml", content, [
+    ['pnpm = "10.29.3"\n', `pnpm = "10.29.3"\n${RUST_PIN}`],
+    ["(installs the pinned node + pnpm)", "(installs the pinned node, pnpm and Rust)"],
+    [
+      'description = "Biome check"\nrun = "pnpm lint"',
+      'description = "Biome, rustfmt and clippy"\nrun = "pnpm lint && pnpm lint:rust"',
+    ],
+    ...(only
+      ? ([
+          [TYPECHECK_TASK, ""],
+          ["lint + typecheck + test", "lint + test"],
+        ] as const)
+      : []),
+  ]);
+}
+
 export default class MiseMigration extends Migration {
   readonly id = "02-toolchain/m1-mise";
   readonly title = "Write mise.toml (toolchain pin + tasks)";
@@ -97,13 +125,15 @@ export default class MiseMigration extends Migration {
 
   async apply(ctx: MigrationContext): Promise<MigrationResult> {
     const name = requireRepoName(ctx.config);
-    const template = isCliOnly(ctx)
+    const language = languageOf(ctx);
+    const shaped = isCliOnly(ctx)
       ? replacePhrases(
           "mise.toml",
           MISE_TOML,
           SERVER_TASKS.map((block) => [block, ""] as const),
         )
       : MISE_TOML;
+    const template = language === "ts" ? shaped : withRust(shaped, language === "rust");
     const content = substitute(template, { name, nameUpper: nameUpperOf(name) });
     const outcome = await ctx.fs.writeIfChanged("mise.toml", content);
     return outcome === "unchanged"

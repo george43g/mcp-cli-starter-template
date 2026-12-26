@@ -30,8 +30,8 @@ describe("usage(1) resolver twins", () => {
     );
   });
 
-  it("is byte-identical in both canonical apps", () => {
-    expect(region("apps/example-cli/scripts/check-usage-freshness.mjs")).toBe(
+  it.each(["example-cli", "example-cli-rs"])("is byte-identical in apps/%s", (app) => {
+    expect(region(`apps/${app}/scripts/check-usage-freshness.mjs`)).toBe(
       region("apps/example-repo-mcp/scripts/check-usage-freshness.mjs"),
     );
   });
