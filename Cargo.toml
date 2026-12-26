@@ -1,0 +1,9 @@
+[workspace]
+resolver = "2"
+members = ["apps/example-cli-rs"]
+# rust-accel is built by napi on its own; the examples are scaffolder output.
+exclude = ["apps/rust-accel", "example", "example-cli", "example-agent"]
+
+[profile.release]
+lto = "thin"
+strip = true

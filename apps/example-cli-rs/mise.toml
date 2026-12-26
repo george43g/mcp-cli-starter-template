@@ -1,0 +1,54 @@
+# App-local mise tasks for example-cli-rs.
+#
+# Run from inside this directory with `mise run <task>`, or from the repo
+# root with `mise run --cd apps/example-cli-rs <task>`.
+#
+# .usage.kdl is generated from the clap program in src/main.rs, and the
+# completions, manpage and docs/cli/ are generated from .usage.kdl.
+# `mise run artifacts` does both, in that order.
+#
+# Docs: https://mise.jdx.dev · https://usage.jdx.dev
+
+# Rust is pinned in the repo root's mise.toml.
+[tools]
+# Pinned: usage(1) emits slightly different completion shells between
+# minor versions; a floating "latest" makes check:usage drift gates flap.
+usage = "3.3.0"
+
+[tasks.spec]
+description = "Write .usage.kdl from the clap program"
+run = "WRITE_USAGE_SPEC=1 cargo test --quiet usage_spec"
+
+[tasks.docs]
+description = "Generate markdown docs for each subcommand"
+run = """
+  set -eu  # mise runs tasks via /bin/sh — dash on Ubuntu rejects `pipefail`; this task doesn't pipe
+  mkdir -p docs/cli
+  usage g markdown -f .usage.kdl -m --out-dir docs/cli/
+"""
+
+[tasks."completions:bash"]
+description = "Generate bash completion script"
+run = "mkdir -p completions && usage g completion bash example-cli-rs -f .usage.kdl > completions/example-cli-rs.bash"
+
+[tasks."completions:zsh"]
+description = "Generate zsh completion script"
+run = "mkdir -p completions && usage g completion zsh example-cli-rs -f .usage.kdl > completions/_example-cli-rs"
+
+[tasks."completions:fish"]
+description = "Generate fish completion script"
+run = "mkdir -p completions && usage g completion fish example-cli-rs -f .usage.kdl > completions/example-cli-rs.fish"
+
+[tasks.completions]
+description = "Generate completions for bash, zsh, and fish"
+depends = ["completions:bash", "completions:zsh", "completions:fish"]
+run = "echo 'completions generated in completions/ — run ./scripts/install-completions.sh to install for your shell'"
+
+[tasks.manpage]
+description = "Generate man page"
+run = "mkdir -p man && usage g manpage -f .usage.kdl -o man/example-cli-rs.1"
+
+[tasks.artifacts]
+description = "Regenerate the spec, then every usage(1) artifact built from it"
+# An ordered list, not `depends`: the spec must exist before the rest reads it.
+run = ["mise run spec", "mise run docs", "mise run completions", "mise run manpage"]
