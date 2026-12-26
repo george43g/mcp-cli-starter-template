@@ -130,13 +130,20 @@ describe("add-mcp-app in a repo with no server", () => {
   }, 30_000);
 });
 
-describe("--mcp and --tui", () => {
+describe("--mcp, --tui and --lang", () => {
   it.each([
     [["--mcp", "hosted"], /http-auth-behind-gateway/],
     [["--mcp", "sometimes"], /Invalid --mcp/],
     [["--tui"], /--tui needs --mcp stdio/],
     [["--mcp", "none", "--tui"], /--tui needs --mcp stdio/],
     [["--kind", "repo-agent", "--mcp", "stdio"], /--kind tool/],
+    [["--lang", "python"], /Invalid --lang/],
+    [["--lang", "rust", "--mcp", "stdio"], /add-mcp-app/],
+    [["--lang", "both", "--mcp", "stdio", "--tui"], /add-mcp-app/],
+    [["--lang", "rust", "--tui"], /add-mcp-app/],
+    [["--lang", "rust", "--kind", "repo-agent"], /--kind tool/],
+    [["--lang", "both", "--kind", "role-agent"], /--kind tool/],
+    [["--lang", "rust", "--name", "build"], /Cargo refuses/],
   ])("%j is refused before anything is written", async (flags, message) => {
     const cwd = await target();
     await expect(scaffold("init", cwd, "--name", "fresh-tool", ...flags)).rejects.toThrow(message);
@@ -144,9 +151,13 @@ describe("--mcp and --tui", () => {
   });
 
   it("--no-tui is accepted, and stdio without --tui says the TUI stays", () => {
-    expect(resolveShape({ tui: false })).toEqual({ mcp: "none", notes: [] });
+    expect(resolveShape({ tui: false })).toEqual({ mcp: "none", lang: "ts", notes: [] });
     expect(resolveShape({ mcp: "stdio" }).notes).toHaveLength(1);
-    expect(resolveShape({ mcp: "stdio", tui: true })).toEqual({ mcp: "stdio", notes: [] });
+    expect(resolveShape({ mcp: "stdio", tui: true })).toEqual({
+      mcp: "stdio",
+      lang: "ts",
+      notes: [],
+    });
   });
 });
 
@@ -168,6 +179,8 @@ describe("generated code is formatted whatever the name's length", () => {
   const shapes = [
     ["--mcp", "none"],
     ["--mcp", "stdio", "--tui"],
+    ["--lang", "rust"],
+    ["--lang", "both"],
   ];
   it.each(names.flatMap((name) => shapes.map((shape) => ({ name, shape }))))(
     "$name $shape",

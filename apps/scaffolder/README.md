@@ -23,7 +23,7 @@ npx @george43g/mcp-scaffold plan --target ~/repos/my-existing-mcp --existing-str
 # Emit a machine-readable companion to the recap
 npx @george43g/mcp-scaffold apply --target ~/repos/my-existing-mcp --report-json /tmp/report.json
 
-# List all 23 migrations across 10 phases
+# List all 24 migrations across 10 phases
 npx @george43g/mcp-scaffold list
 ```
 
@@ -64,7 +64,8 @@ of its `biome.json` files in step.
 
 ```
 mcp-scaffold init [target]              a CLI and its skill (defaults to cwd)
-mcp-scaffold init --mcp stdio --tui     the same plus an MCP server, HTTP mode, a TUI and the Rust crate
+mcp-scaffold init --lang rust           that CLI in Rust; --lang both makes one in each language
+mcp-scaffold init --mcp stdio --tui     the TypeScript CLI plus an MCP server, HTTP mode, a TUI and the Rust crate
 mcp-scaffold init --kind repo-agent     a fleet agent home: no Node package, no tool
 mcp-scaffold init --kind role-agent --name <role> --repo <path>
                                         team/<role>/ inside an existing git repo
@@ -80,13 +81,21 @@ What `init` makes (also `plan --mode new`):
 | Flags | Result |
 |---|---|
 | none, or `--mcp none` | A CLI and its skill. No MCP, TUI or Rust code, docs or dependencies |
+| `--lang rust` | The same CLI in Rust, at `apps/<name>/`, in a Cargo workspace. pnpm and Turborepo still run the checks. No TypeScript app |
+| `--lang both` | The TypeScript CLI at `apps/<name>/` and the Rust one at `apps/<name>-rs/`, bin `<name>-rs`, each with its skill |
+| `--lang rust` or `both` with `--mcp stdio` or `--tui` | Refused: the server kit is TypeScript. Run `add-mcp-app` in the new repo instead |
 | `--mcp stdio --tui` | Also an MCP server, HTTP mode, a TUI and the Rust crate |
 | `--mcp stdio` | The same, TUI included, with a note: leaving it out is not built yet |
 | `--mcp hosted` | Refused. It waits on item `http-auth-behind-gateway` |
 | `--tui` without a server | Refused: only the app with a server has a TUI |
 
-`apply` on a CLI-only repo sees that no app depends on mcp-kit and keeps it that
-way. `migrate <id> --mode new` writes the version with a server.
+The Rust and TypeScript CLIs have the same commands, text, `--json` and exit
+codes. Rust starts in a few milliseconds and ships as one file; there is no
+release workflow for it yet. A `--lang rust` repo needs `mise install` for the
+Rust version it pins.
+
+`apply` on a CLI-only repo sees that no app depends on mcp-kit, and which
+languages the CLI is in, and keeps it that way. `migrate <id> --mode new` writes the version with a server.
 
 Feature opt-outs (init/apply/plan/migrate):
 
@@ -195,7 +204,7 @@ Existing-target policy:
 
 ## What gets generated
 
-10 phases applied in order, 23 migrations. 07-shared-types, 08-app and 09-rust-accel run only with `--mcp stdio`, 08-cli-app only without it. Phases 04-robustness, 05-utility-pkgs and 06-mcp-kit are gone, not renumbered — those packages are published, so generated repos take a registry dependency instead of a vendored copy:
+10 phases applied in order, 24 migrations. 07-shared-types, 08-app and 09-rust-accel run only with `--mcp stdio`, 08-cli-app only without it. Phases 04-robustness, 05-utility-pkgs and 06-mcp-kit are gone, not renumbered — those packages are published, so generated repos take a registry dependency instead of a vendored copy:
 
 | Phase | Scope |
 |-------|-------|
@@ -203,7 +212,7 @@ Existing-target policy:
 | 02-toolchain | mise, node, git, .gitignore (LFS anti-footgun), .gitattributes |
 | 03-configs | shared tsconfig + biome + vitest + full turbo.json |
 | 07-shared-types | Zod schemas + Rust drift-check |
-| 08-cli-app | the default tool: one bin, one file per command, its skill, and the CLI-only README, AGENTS.md, docs and `ci.yml` |
+| 08-cli-app | the default tool: one bin, one file per command, its skill, and the CLI-only README, AGENTS.md, docs and `ci.yml`; in TypeScript, Rust or both |
 | 08-app | the tool with a server — single bin, MCP/CLI/TUI/REPL, dev MCP proxy, stress harness |
 | 09-rust-accel | optional napi-rs v3 crate with hand-mirrored types |
 | 10-docs-readme | Mintlify scaffold + reference markdown + public-style README |

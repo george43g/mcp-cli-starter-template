@@ -7,6 +7,9 @@ tracked relative symlinks to it. After adding a skill, run
 `pnpm check:skills` fails on a missing or wrong link.
 
 This repo's own skill: [`skills/example-cli/SKILL.md`](skills/example-cli/SKILL.md).
+<!-- if:both -->
+And its Rust twin's: [`skills/example-cli-rs/SKILL.md`](skills/example-cli-rs/SKILL.md).
+<!-- endif:both -->
 
 Guidance shared by every repo built from this template is not copied here. Each
 piece installs on its own:

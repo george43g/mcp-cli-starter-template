@@ -49,6 +49,17 @@ const NAME_ROFF_RE = /example\\-(?:repo|cli)/g;
 const UPPER_RE = /EXAMPLE_(?:REPO|CLI)/g;
 const SCOPE_RE = /@george43g/g;
 
+/**
+ * `example-cli-rs` is the Rust CLI's name (apps/example-cli-rs). Beside a
+ * TypeScript CLI it becomes `<name>-rs` with no extra rule. Alone it is the
+ * tool, so this turns every spelling of it into `example-cli` first.
+ */
+const RUST_NAME_RE = /(example)(-|_|\\-)(cli)\2rs/gi;
+
+export function withoutRustSuffix(content: string): string {
+  return content.replace(RUST_NAME_RE, "$1$2$3");
+}
+
 export function nameUpperOf(name: string): string {
   return name.toUpperCase().replace(/-/g, "_");
 }

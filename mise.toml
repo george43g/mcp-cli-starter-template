@@ -17,6 +17,9 @@ pnpm = "10.29.3"
 # Pinned: usage(1) emits slightly different completion shells between
 # minor versions; a floating "latest" makes the drift gates flap.
 usage = "3.3.0"
+# The scaffolder stamps this same line into a repo with a Rust tool
+# (02-toolchain/m1-mise). A newer clippy can fail old code: bump both, then fix.
+rust = { version = "1.99.0", components = "clippy,rustfmt", profile = "minimal" }
 # `actionlint` parses workflow YAML, checks expression syntax and shell
 # snippets, and catches typo'd `runs-on`/`uses` values. Nothing else in this
 # repo parses these files, so before this a malformed workflow was only

@@ -27,6 +27,7 @@ import {
   type MigrationContext,
   type MigrationResult,
 } from "../../core/migration.js";
+import { languageOf } from "../../core/shape.js";
 import { TEMPLATES } from "../../generated/templates.js";
 
 const PKG_JSON = (scope: string) => `{
@@ -69,6 +70,11 @@ export default class BuildConfigPkgMigration extends Migration {
   readonly id = "03-configs/m5-build-config-pkg";
   readonly title = "Create packages/build-config/ workspace package";
   readonly appliesTo = "both" as const;
+
+  override async shouldRun(ctx: MigrationContext): Promise<boolean> {
+    // No TypeScript to configure; add-mcp-app creates this package when needed.
+    return ctx.explicitMigration || languageOf(ctx) !== "rust";
+  }
 
   async apply(ctx: MigrationContext): Promise<MigrationResult> {
     const scope = ctx.config.global.scope.peek() ?? "@george43g";

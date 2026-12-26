@@ -3,7 +3,8 @@
  *
  * A CLI-only repo has no `.mcp.json`, no stdout check, no stress script and
  * none of the MCP dependency pins. `add-mcp-app` stamps an app that relies on
- * all of them, so they arrive with it. Create-only: a file, script or pin that
+ * all of them, so they arrive with it. A repo whose only app is in Rust also
+ * lacks the TypeScript checks and the weekly kit updates. Create-only: a file, script or pin that
  * is already there is kept.
  */
 
@@ -12,8 +13,14 @@ import { join } from "node:path";
 import type { FsHelper } from "../core/fs.js";
 import type { ShellHelper } from "../core/shell.js";
 import { TEMPLATES } from "../generated/templates.js";
-import { SERVER_OVERRIDES, SERVER_SCRIPTS } from "../phases/01-bootstrap/m4-monorepo.js";
+import {
+  SERVER_OVERRIDES,
+  SERVER_SCRIPTS,
+  TYPESCRIPT_CHECKS,
+  typescriptRoot,
+} from "../phases/01-bootstrap/m4-monorepo.js";
 import { SERVER_IGNORES } from "../phases/02-toolchain/m4-gitignore.js";
+import { DEPENDABOT_PATH, DEPENDABOT_YML } from "../phases/12-ci-release/m2-dependabot.js";
 
 const DOCS_PREFIX = "10-docs-readme/lib/";
 const SCRIPTS = [
@@ -26,6 +33,7 @@ const DOCS_URL = "https://github.com/george43g/mcp-cli-starter-template/blob/mai
 
 interface RootManifest {
   scripts?: Record<string, string>;
+  devDependencies?: Record<string, string>;
   pnpm?: { overrides?: Record<string, string> } & Record<string, unknown>;
 }
 
@@ -40,15 +48,45 @@ function withMissing(
   };
 }
 
-export async function addFirstServerFiles(fs: FsHelper): Promise<string[]> {
+async function addScripts(fs: FsHelper, paths: readonly string[]): Promise<string[]> {
   const notes: string[] = [];
-  for (const path of SCRIPTS) {
+  for (const path of paths) {
     const content = TEMPLATES[`${DOCS_PREFIX}${path}`];
     if (content === undefined) throw new Error(`Missing template ${path}; run build:templates.`);
     if (fs.exists(path)) continue;
     await fs.writeIfChanged(path, content);
     notes.push(`wrote ${path}`);
   }
+  return notes;
+}
+
+/** A repo made with `--lang rust` has no TypeScript tooling at its root. */
+async function addTypeScriptRoot(fs: FsHelper, scope: string): Promise<string[]> {
+  const raw = await fs.read("package.json");
+  if (raw === undefined) return [];
+  const pkg = JSON.parse(raw) as RootManifest;
+  if ("typescript" in (pkg.devDependencies ?? {}) || !fs.exists("Cargo.toml")) return [];
+
+  const root = typescriptRoot(scope);
+  pkg.scripts = withMissing(pkg.scripts, root.scripts);
+  if (pkg.scripts.verify !== undefined && !pkg.scripts.verify.includes("pnpm typecheck")) {
+    pkg.scripts.verify = pkg.scripts.verify.replace("pnpm test ", `${TYPESCRIPT_CHECKS}pnpm test `);
+  }
+  pkg.devDependencies = withMissing(pkg.devDependencies, root.devDependencies);
+  pkg.pnpm = { ...pkg.pnpm, overrides: withMissing(pkg.pnpm?.overrides, root.overrides) };
+  await fs.writeIfChanged("package.json", `${JSON.stringify(pkg, null, 2)}\n`);
+  const notes = ["package.json: added the TypeScript checks and their dependencies"];
+
+  notes.push(...(await addScripts(fs, ["scripts/check-test-projects.mjs"])));
+  if (!fs.exists(DEPENDABOT_PATH)) {
+    await fs.writeIfChanged(DEPENDABOT_PATH, DEPENDABOT_YML);
+    notes.push(`wrote ${DEPENDABOT_PATH}`);
+  }
+  return notes;
+}
+
+export async function addFirstServerFiles(fs: FsHelper, scope: string): Promise<string[]> {
+  const notes = [...(await addTypeScriptRoot(fs, scope)), ...(await addScripts(fs, SCRIPTS))];
 
   if (!fs.exists(".mcp.json")) {
     await fs.writeIfChanged(".mcp.json", `${JSON.stringify({ mcpServers: {} }, null, 2)}\n`);

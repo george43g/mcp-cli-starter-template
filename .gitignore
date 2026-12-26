@@ -11,6 +11,9 @@ build/
 *.node
 apps/rust-accel/target/
 
+# Cargo output
+/target/
+
 # Env files (lock to repo: .env.example only)
 .env
 .env.local

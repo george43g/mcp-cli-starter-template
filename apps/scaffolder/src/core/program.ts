@@ -11,7 +11,7 @@
  * Feature flags (attached to init/apply/plan):
  *   --no-tui, --no-http, --no-rust-accel, --no-semantic-release
  * Shape flags (init, and plan --mode new):
- *   --mcp none|stdio, --tui
+ *   --mcp none|stdio, --tui, --lang ts|rust|both
  *
  * Reverse-mapping the commander flags onto the IoC config happens in
  * `applyCmdOptsToConfig()` — extending it for new flags is the right place.
@@ -62,13 +62,18 @@ function addShapeFlags(cmd: Command): Command {
       "--mcp <mode>",
       "none (default): a CLI and its skill, no server. stdio: also an MCP server, HTTP mode and the Rust crate",
     )
-    .option("--tui", "Include the Ink/React TUI (needs --mcp stdio)");
+    .option("--tui", "Include the Ink/React TUI (needs --mcp stdio)")
+    .option(
+      "--lang <language>",
+      "ts (default), rust, or both: a TypeScript CLI <name> and a Rust CLI <name>-rs",
+    );
 }
 
 /** Settle the shape before anything is written; `init` always ends up with a mode. */
 function applyShape(opts: Record<string, unknown>): void {
-  const { mcp, notes } = resolveShape(opts);
+  const { mcp, lang, notes } = resolveShape(opts);
   opts.mcp = mcp;
+  opts.lang = lang;
   for (const note of notes) process.stderr.write(`${note}\n`);
 }
 
@@ -181,8 +186,10 @@ export function buildProgram(): Command {
     if (globalOpts.banner !== false) drawBanner();
     const mode = (opts.mode === "new" ? "new" : "existing") as ApplyMode;
     if (mode === "new") applyShape(opts);
-    else if (opts.mcp !== undefined || opts.tui === true) {
-      throw new Error("--mcp and --tui describe a new repo; pass --mode new to preview one.");
+    else if (opts.mcp !== undefined || opts.tui === true || opts.lang !== undefined) {
+      throw new Error(
+        "--mcp, --tui and --lang describe a new repo; pass --mode new to preview one.",
+      );
     }
     if (opts.kind === "role-agent") {
       const repo = roleRepoFromOpts(opts);
@@ -254,7 +261,7 @@ export function buildProgram(): Command {
           listWorkspace: pnpmWorkspaceLister(ctx.shell),
         });
         // Here, not after the run: the pins it adds must precede the install.
-        if (firstServer) serverNotes = await addFirstServerFiles(ctx.fs);
+        if (firstServer) serverNotes = await addFirstServerFiles(ctx.fs, scope);
         return created;
       });
       const fs = makeFs({ cwd, dryRun: false, force: true });
@@ -326,6 +333,9 @@ function applyCmdOptsToConfig(cmdOpts: Record<string, unknown>, config: Config):
   // user passed --no-X and opts.X === true (or undefined) otherwise.
   // Set by applyShape, so only init and plan --mode new carry it.
   if (cmdOpts.mcp === "none" || cmdOpts.mcp === "stdio") config.features.mcp.set(cmdOpts.mcp);
+  if (cmdOpts.lang === "ts" || cmdOpts.lang === "rust" || cmdOpts.lang === "both") {
+    config.features.lang.set(cmdOpts.lang);
+  }
   if (cmdOpts.tui === false) config.features.tui.set(false);
   if (cmdOpts.http === false) config.features.http.set(false);
   if (cmdOpts.rustAccel === false) config.features.rustAccel.set(false);

@@ -26,6 +26,16 @@ none (default): a CLI and its skill, no server. stdio: also an MCP server, HTTP 
 
 Include the Ink/React TUI (needs --mcp stdio)
 
+### `--lang <language>`
+
+ts (default), rust, or both: a TypeScript CLI <name> and a Rust CLI <name>-rs
+
+**Choices:**
+
+- `ts`
+- `rust`
+- `both`
+
 ### `--name <name>`
 
 Tool name (kebab-case), used as given: --name foo → apps/foo, bin foo

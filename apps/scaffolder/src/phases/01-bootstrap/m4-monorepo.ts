@@ -9,6 +9,7 @@
  */
 
 import { BIOME_VERSION } from "../../core/biome-version.js";
+import type { ToolLanguage } from "../../core/config.js";
 import {
   bootstrapsBareTree,
   createOnlyOnBareTree,
@@ -18,7 +19,7 @@ import {
   type RetrofitIntent,
 } from "../../core/migration.js";
 import { isRepoAgent } from "../../core/scaffold-kind.js";
-import { isCliOnly } from "../../core/shape.js";
+import { isCliOnly, languageOf } from "../../core/shape.js";
 import { requireRepoName } from "../../core/target-inspection.js";
 
 const PNPM_WORKSPACE_YAML = `packages:
@@ -82,8 +83,60 @@ export const SERVER_SCRIPTS = {
 } as const;
 export const SERVER_OVERRIDES = { "@hono/node-server": "2.1.11", "fast-uri": "3.1.4" } as const;
 
+/** What the root needs only for a TypeScript app. add-mcp-app adds it to a Rust repo. */
+export function typescriptRoot(scope: string): {
+  scripts: Record<string, string>;
+  devDependencies: Record<string, string>;
+  overrides: Record<string, string>;
+} {
+  const { scripts, devDependencies, pnpm } = JSON.parse(ROOT_PACKAGE_JSON("any")) as {
+    scripts: Record<string, string>;
+    devDependencies: Record<string, string>;
+    pnpm: { overrides: Record<string, string> };
+  };
+  const pick = (from: Record<string, string>, keys: readonly string[]) =>
+    Object.fromEntries(keys.map((key) => [key, from[key] as string]));
+  return {
+    scripts: pick(scripts, ["typecheck", "check:test-projects"]),
+    devDependencies: {
+      [`${scope}/tsconfig`]: "workspace:*",
+      ...pick(devDependencies, ["@types/node", "tsx", "typescript", "vitest"]),
+    },
+    overrides: pick(pnpm.overrides, ["postcss"]),
+  };
+}
+export const TYPESCRIPT_CHECKS = "pnpm check:test-projects && pnpm typecheck && ";
+
+/** Rust's half of the root: Biome does not read it, so it has a lint of its own. */
+function withRust(
+  pkg: { scripts: Record<string, string>; devDependencies: Record<string, string> } & Record<
+    string,
+    unknown
+  >,
+  language: ToolLanguage,
+) {
+  const scripts: Record<string, string> = {};
+  for (const [key, value] of Object.entries(pkg.scripts)) {
+    scripts[key] = value;
+    if (key === "lint") {
+      scripts["lint:rust"] =
+        "cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings";
+    }
+  }
+  scripts["lint:fix"] += " && cargo fmt --all";
+  scripts.format += " && cargo fmt --all";
+  scripts.verify = `${scripts.verify}`.replace("pnpm lint && ", "pnpm lint && pnpm lint:rust && ");
+  if (language === "both") return { ...pkg, scripts };
+
+  scripts.verify = scripts.verify.replace(TYPESCRIPT_CHECKS, "");
+  const { typecheck: _typecheck, "check:test-projects": _projects, ...rustScripts } = scripts;
+  const { "@biomejs/biome": biome, turbo } = pkg.devDependencies;
+  const { pnpm: _overrides, ...shared } = pkg;
+  return { ...shared, scripts: rustScripts, devDependencies: { "@biomejs/biome": biome, turbo } };
+}
+
 /** The CLI-only root: the same toolchain, none of the MCP app's checks or pins. */
-const CLI_ROOT_PACKAGE_JSON = (name: string) => {
+const CLI_ROOT_PACKAGE_JSON = (name: string, language: ToolLanguage) => {
   const pkg = JSON.parse(ROOT_PACKAGE_JSON(name));
   const {
     "test:no-native": _noNative,
@@ -92,23 +145,20 @@ const CLI_ROOT_PACKAGE_JSON = (name: string) => {
     ...scripts
   } = pkg.scripts as Record<string, string>;
   const verify = scripts.verify?.replace("pnpm check:stdout-purity && ", "");
-  return `${JSON.stringify(
-    {
-      ...pkg,
-      description: `${name}: a command-line tool and its agent skill, scaffolded from mcp-cli-starter-template.`,
-      scripts: {
-        ...scripts,
-        // `pnpm -r run` fails when no workspace has the script; a filter that
-        // matches nothing passes.
-        "check:usage": "pnpm -r run check:usage",
-        verify,
-      },
-      pnpm: { overrides: { postcss: pkg.pnpm.overrides.postcss } },
-      keywords: ["cli", "commander", "turborepo"],
+  const root = {
+    ...pkg,
+    description: `${name}: a command-line tool and its agent skill, scaffolded from mcp-cli-starter-template.`,
+    scripts: {
+      ...scripts,
+      // `pnpm -r run` fails when no workspace has the script; a filter that
+      // matches nothing passes.
+      "check:usage": "pnpm -r run check:usage",
+      verify,
     },
-    null,
-    2,
-  )}\n`;
+    pnpm: { overrides: { postcss: pkg.pnpm.overrides.postcss } },
+    keywords: ["cli", ...(language === "rust" ? ["rust", "clap"] : ["commander"]), "turborepo"],
+  };
+  return `${JSON.stringify(language === "ts" ? root : withRust(root, language), null, 2)}\n`;
 };
 
 const ROOT_PACKAGE_JSON = (name: string) =>
@@ -216,7 +266,10 @@ export default class MonorepoMigration extends Migration {
     const files: Array<[string, string]> = [
       ["pnpm-workspace.yaml", PNPM_WORKSPACE_YAML],
       ["turbo.json", `${TURBO_JSON}\n`],
-      ["package.json", isCliOnly(ctx) ? CLI_ROOT_PACKAGE_JSON(name) : ROOT_PACKAGE_JSON(name)],
+      [
+        "package.json",
+        isCliOnly(ctx) ? CLI_ROOT_PACKAGE_JSON(name, languageOf(ctx)) : ROOT_PACKAGE_JSON(name),
+      ],
     ];
 
     for (const [path, content] of files) {

@@ -38,6 +38,7 @@ import {
   type MigrationResult,
 } from "../../core/migration.js";
 import { PUBLIC_SCOPE } from "../../core/runtime-source.js";
+import { languageOf } from "../../core/shape.js";
 
 export const DEPENDABOT_PATH = ".github/dependabot.yml";
 
@@ -81,6 +82,11 @@ export default class DependabotMigration extends Migration {
   readonly id = "12-ci-release/m2-dependabot";
   readonly title = "Write .github/dependabot.yml (weekly kit updates)";
   readonly appliesTo = "both" as const;
+
+  override async shouldRun(ctx: MigrationContext): Promise<boolean> {
+    // A Rust CLI uses no kit. add-mcp-app writes this file with the first server.
+    return languageOf(ctx) !== "rust";
+  }
 
   async apply(ctx: MigrationContext): Promise<MigrationResult> {
     const outcome = await ctx.fs.writeIfChanged(DEPENDABOT_PATH, DEPENDABOT_YML);

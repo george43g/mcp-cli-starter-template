@@ -24,6 +24,11 @@ cmd init help="Fresh scaffold into <target> (defaults to cwd): a CLI by default"
         }
     }
     flag --tui help="Include the Ink/React TUI (needs --mcp stdio)"
+    flag --lang help="ts (default), rust, or both: a TypeScript CLI <name> and a Rust CLI <name>-rs" {
+        arg <language> {
+            choices ts rust both
+        }
+    }
     flag --name help="Tool name (kebab-case), used as given: --name foo → apps/foo, bin foo" {
         arg <name>
     }
@@ -92,6 +97,11 @@ cmd plan help="Dry-run preview of which migrations would apply" {
         }
     }
     flag --tui help="Include the Ink/React TUI (needs --mcp stdio)"
+    flag --lang help="ts (default), rust, or both: a TypeScript CLI <name> and a Rust CLI <name>-rs" {
+        arg <language> {
+            choices ts rust both
+        }
+    }
     flag --target help="Path to target repo" {
         arg <dir>
     }

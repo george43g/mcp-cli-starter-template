@@ -4,8 +4,11 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { CLI_NAME } from "../src/meta.js";
+
+// Each test starts the bin a few times, which is slow while another app compiles.
+vi.setConfig({ testTimeout: 30_000 });
 
 const app = resolve(import.meta.dirname, "..");
 const logs = mkdtempSync(join(tmpdir(), "cli-logs-"));

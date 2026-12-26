@@ -9,7 +9,12 @@ One command, `example-cli`, for people and for AI agents. It prints compact text
 
 <CardGroup cols={2}>
   <Card title="Install" icon="download" href="/installation">
+<!-- if:ts -->
     From npm or from a clone.
+<!-- endif:ts -->
+<!-- if:!ts -->
+    From a clone, with cargo.
+<!-- endif:!ts -->
   </Card>
   <Card title="CLI" icon="terminal" href="/surfaces/cli">
     Commands, flags and environment variables.
@@ -17,3 +22,7 @@ One command, `example-cli`, for people and for AI agents. It prints compact text
 </CardGroup>
 
 An agent learns the tool from its skill, which names the cheapest command for each job. Nothing runs between calls.
+<!-- if:both -->
+
+`example-cli-rs` is the same tool written in Rust.
+<!-- endif:both -->

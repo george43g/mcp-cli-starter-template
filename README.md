@@ -12,9 +12,9 @@
 
 This repo is two things at once:
 
-1. **Two working apps**: [`apps/example-cli/`](apps/example-cli), a CLI and its agent skill, and [`apps/example-repo-mcp/`](apps/example-repo-mcp), an MCP server with single-bin CLI/TUI/REPL surfaces and optional Rust acceleration. CI builds and tests both.
+1. **Three working apps**: [`apps/example-cli/`](apps/example-cli), a CLI and its agent skill; [`apps/example-cli-rs/`](apps/example-cli-rs), the same tool in Rust; and [`apps/example-repo-mcp/`](apps/example-repo-mcp), an MCP server with single-bin CLI/TUI/REPL surfaces and optional Rust acceleration. CI builds and tests all three.
 
-2. **A programmable scaffolder/migrator** (`apps/scaffolder/`, bin `mcp-scaffold`) — stamps either app into a new monorepo with CI, docs and release wiring, as 23 ordered migrations across 10 phases. It can also retrofit subsets of the rules to existing MCP servers.
+2. **A programmable scaffolder/migrator** (`apps/scaffolder/`, bin `mcp-scaffold`) — stamps any of them into a new monorepo with CI, docs and release wiring, as 24 ordered migrations across 10 phases. It can also retrofit subsets of the rules to existing MCP servers.
 
 What it generates is committed: [`example-cli/`](example-cli) is a plain `init`, and [`example/`](example) is `init --mcp stdio --tui`. The scaffolder exists because copy-and-rename works once; selective retrofit against existing MCP servers (like `EQStack` or `Gmail-MCP-Server`) needs something programmable.
 
@@ -50,9 +50,13 @@ server only when something can't.
 | You want | Run |
 |---|---|
 | A CLI and its skill | `mcp-scaffold init <dir> --name foo` |
-| The same plus a stdio MCP server, HTTP mode, a TUI and the Rust crate | `mcp-scaffold init <dir> --name foo --mcp stdio --tui` |
+| That CLI in Rust, or in both languages (`foo` and `foo-rs`) | `mcp-scaffold init <dir> --name foo --lang rust`, or `--lang both` |
+| The TypeScript CLI plus a stdio MCP server, HTTP mode, a TUI and the Rust crate | `mcp-scaffold init <dir> --name foo --mcp stdio --tui` |
 | A server added to a CLI-only repo later | `mcp-scaffold add-mcp-app <name>` |
 | A hosted server | Not built yet: `--mcp hosted` is refused until the server can run behind a gateway |
+
+Pick Rust when the tool needs a fast start, must ship as a single file, or makes
+system calls. Otherwise stay with TypeScript, which the shared kits are written for.
 
 ### Coverage gates
 
@@ -77,7 +81,7 @@ Ten phases applied in order. Each phase has 1–5 migrations. 07-shared-types, 0
 | 02-toolchain | mise, node version, git, .gitignore (with LFS anti-footgun), .gitattributes |
 | 03-configs | Shared tsconfig + biome + vitest packages + full turbo.json (30+ env vars) |
 | 07-shared-types | Zod schemas + Rust drift-check |
-| 08-cli-app | The default tool: one bin, one file per command, compact text output, usage(1) artifacts, a skill, and the CLI-only README, AGENTS.md, docs and `ci.yml` |
+| 08-cli-app | The default tool: one bin, one file per command, compact text output, usage(1) artifacts, a skill, and the CLI-only README, AGENTS.md, docs and `ci.yml`. In TypeScript, Rust (with a Cargo workspace) or both, as `--lang` says |
 | 08-app | The tool with a server — single bin, MCP/CLI/TUI/REPL surfaces, dev MCP proxy, 18-assertion stress harness, MCP Resources demo (`example-repo://server/health`, `example-repo://logs/recent/{n}`; `health://` and `logs://recent/<n>` still read), MCPB Desktop bundle |
 | 09-rust-accel | Optional napi-rs v3 crate with hand-mirrored types |
 | 10-docs-readme | Mintlify config + MDX scaffold + reference markdown + public-style README + the guard scripts generated CI invokes (`check-docs-links`, `check-stdout-purity`, `check-release-tokens`, and `mcp-apps` + `for-each-mcp-app`, which select the gated apps by their `@george43g/mcp-kit` dependency rather than by name, and skip with a notice when a repo has no MCP app) |
@@ -88,7 +92,8 @@ Ten phases applied in order. Each phase has 1–5 migrations. 07-shared-types, 0
 
 ```
 mcp-scaffold init [target]              fresh scaffold (defaults to cwd): a CLI and its skill
-                 --mcp stdio --tui      the same plus an MCP server and a TUI
+                 --lang rust|both       the CLI in Rust, or one in each language
+                 --mcp stdio --tui      the TypeScript CLI plus an MCP server and a TUI
 mcp-scaffold add-mcp-app <name>         add an MCP app to an existing repo
 mcp-scaffold apply [--target <dir>]     retrofit an existing repo (dry-run; --execute to apply)
 mcp-scaffold plan  [--target <dir>]     dry-run preview only

@@ -53,6 +53,8 @@ const LIB_TO_CANONICAL: ReadonlyArray<readonly [string, string]> = [
   ["07-shared-types/lib", "packages/shared-types"],
   ["08-app/lib", "apps/example-repo-mcp"],
   ["08-cli-app/lib/app", "apps/example-cli"],
+  ["08-cli-app/lib/app-rs", "apps/example-cli-rs"],
+  ["08-cli-app/lib/cargo/Cargo.lock", "Cargo.lock"],
   ["09-rust-accel/lib", "apps/rust-accel"],
   ["10-docs-readme/lib/docs", "docs"],
   // 10-docs-readme/lib/README.md is the CLONED-TOOL's README (with example-repo
@@ -279,8 +281,11 @@ describe("golden-output drift", () => {
 
   // The walk above goes lib/ → canonical, so a file added to the app alone
   // would never reach a generated repo, and nothing would say so.
-  it("every tracked file of apps/example-cli has a template", async () => {
-    const app = resolve(REPO_ROOT, "apps/example-cli");
+  it.each([
+    ["apps/example-cli", "08-cli-app/lib/app"],
+    ["apps/example-cli-rs", "08-cli-app/lib/app-rs"],
+  ])("every tracked file of %s has a template", async (source, lib) => {
+    const app = resolve(REPO_ROOT, source);
     const tracked = execFileSync(
       "git",
       ["ls-files", "--cached", "--others", "--exclude-standard"],
@@ -293,7 +298,7 @@ describe("golden-output drift", () => {
       .split("\n")
       .filter((path) => path !== "" && existsSync(join(app, path)))
       .filter((path) => {
-        const copy = resolve(PHASES_DIR, "08-cli-app/lib/app", path);
+        const copy = resolve(PHASES_DIR, lib, path);
         return !existsSync(copy) && !existsSync(`${copy}${TEMPLATE_SUFFIX}`);
       });
     expect(missing).toEqual([]);

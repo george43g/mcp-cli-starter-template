@@ -7,7 +7,8 @@
 
 import { Migration, type MigrationContext, type MigrationResult } from "../../core/migration.js";
 import { portPackage } from "../../core/package-port.js";
-import { CLI_REPO_PREFIX, isCliOnly } from "../../core/shape.js";
+import { CLI_REPO_PREFIX, forLanguage, isCliOnly, languageOf } from "../../core/shape.js";
+import { requireRepoName } from "../../core/target-inspection.js";
 import { GITHUB_SLUG_TOKEN, targetGithubSlug } from "../10-docs-readme/m1-docs-readme.js";
 
 export default class CliRepoMigration extends Migration {
@@ -25,8 +26,10 @@ export default class CliRepoMigration extends Migration {
       pkgDir: ".",
       libPrefix: CLI_REPO_PREFIX,
       flags: { "github-remote": slug !== undefined },
-      transform: (path, content) =>
-        path === "README.md" && slug ? content.replaceAll(GITHUB_SLUG_TOKEN, slug) : content,
+      transform: (path, content) => {
+        const text = forLanguage(path, content, languageOf(ctx), requireRepoName(ctx.config));
+        return path === "README.md" && slug ? text.replaceAll(GITHUB_SLUG_TOKEN, slug) : text;
+      },
     });
   }
 }

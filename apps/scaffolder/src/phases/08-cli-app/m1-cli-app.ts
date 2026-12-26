@@ -1,5 +1,5 @@
 /**
- * 08-cli-app/m1-cli-app: the tool a plain `init` makes.
+ * 08-cli-app/m1-cli-app: the tool a plain `init` makes, in TypeScript.
  *
  * `lib/app/` mirrors apps/example-cli/ byte for byte. Its skill moves to the
  * repo root, where every repo skill lives. Phase 11 links it.
@@ -7,7 +7,7 @@
 
 import { Migration, type MigrationContext, type MigrationResult } from "../../core/migration.js";
 import { portPackage } from "../../core/package-port.js";
-import { CLI_APP_PREFIX, isCliOnly } from "../../core/shape.js";
+import { CLI_APP_PREFIX, isCliOnly, languageOf } from "../../core/shape.js";
 import { requireRepoName } from "../../core/target-inspection.js";
 
 export default class CliAppMigration extends Migration {
@@ -16,7 +16,7 @@ export default class CliAppMigration extends Migration {
   readonly appliesTo = "new" as const;
 
   override async shouldRun(ctx: MigrationContext): Promise<boolean> {
-    return isCliOnly(ctx);
+    return isCliOnly(ctx) && languageOf(ctx) !== "rust";
   }
 
   async apply(ctx: MigrationContext): Promise<MigrationResult> {

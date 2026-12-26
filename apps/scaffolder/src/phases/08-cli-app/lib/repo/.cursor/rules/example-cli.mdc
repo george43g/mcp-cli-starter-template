@@ -5,10 +5,24 @@ alwaysApply: true
 
 `AGENTS.md` in the repo root is the guide. The rules every change must follow:
 
+<!-- if:ts -->
 1. One command, one file in `src/commands/`: a Zod input, `run(input, { signal })`, a text form.
+<!-- endif:ts -->
+<!-- if:!ts -->
+1. One command, one file in `src/commands/`: the input as a clap struct, `run`, a text form.
+<!-- endif:!ts -->
 2. Text is the default output, piped or not; `--json` gives the data.
 3. Every command is in the tool's skill, with its cheapest form.
+<!-- if:ts -->
 4. Errors go to stderr with exit code 1. Log through `@george43g/robustness`, never `console.log`.
+<!-- endif:ts -->
+<!-- if:!ts -->
+4. Errors go to stderr with exit code 1. Log through `src/log.rs`, and never a value the user passed.
+<!-- endif:!ts -->
 
 After a change: `pnpm --filter @george43g/example-cli artifacts` if a command or flag
 changed, then `pnpm verify`.
+<!-- if:both -->
+
+`apps/example-cli-rs` is the same tool in Rust: clap structs for input, `src/log.rs` for logs.
+<!-- endif:both -->

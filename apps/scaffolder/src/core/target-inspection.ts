@@ -1,7 +1,12 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { assertValidRepoName, type Config, type PackageManager } from "./config.js";
+import {
+  assertValidRepoName,
+  type Config,
+  type PackageManager,
+  type ToolLanguage,
+} from "./config.js";
 import type { ApplyMode } from "./migration.js";
 
 export type PackageMetadataStatus = "missing" | "malformed" | "nameless" | "invalid-name" | "valid";
@@ -20,6 +25,8 @@ export interface TargetInspection {
   starterLayout: boolean;
   /** An existing repo generated without a server that has not gained one. */
   cliOnly?: boolean;
+  /** What a CLI-only repo's tool is written in. Set with `cliOnly`. */
+  cliLanguage?: ToolLanguage;
   profile: TargetProfile;
   fallbackWarning?: string;
 }
@@ -52,8 +59,8 @@ export async function inspectTarget(options: InspectTargetOptions): Promise<Targ
   const pkg = await readPackageJson(options.cwd);
   const mcpApps = options.mode === "existing" ? mcpAppNames(options.cwd) : [];
   const cliApp =
-    options.mode === "existing" && mcpApps.length === 0 ? cliAppName(options.cwd, pkg) : undefined;
-  const resolvedName = resolveRepoName(options.explicitName, pkg, mcpApps, cliApp);
+    options.mode === "existing" && mcpApps.length === 0 ? findCliApp(options.cwd, pkg) : undefined;
+  const resolvedName = resolveRepoName(options.explicitName, pkg, mcpApps, cliApp?.name);
   const resolvedPackageManager = resolvePackageManager(options, pkg);
   const starterLayout = STARTER_MARKERS.every((marker) => existsSync(join(options.cwd, marker)));
 
@@ -69,7 +76,10 @@ export async function inspectTarget(options: InspectTargetOptions): Promise<Targ
     profile:
       options.mode === "new" ? "fresh" : starterLayout ? "starter-existing" : "generic-existing",
   };
-  if (cliApp !== undefined) inspection.cliOnly = true;
+  if (cliApp !== undefined) {
+    inspection.cliOnly = true;
+    inspection.cliLanguage = cliApp.language;
+  }
   if (pkg.name) inspection.packageName = pkg.name;
   if (resolvedName.warning) inspection.fallbackWarning = resolvedName.warning;
   if (resolvedName.note) inspection.repoNameNote = resolvedName.note;
@@ -102,16 +112,30 @@ function mcpAppNames(cwd: string): Array<{ dir: string; name: string }> {
 
 /**
  * The app of a repo generated CLI-only: root `<name>-workspace`, and an
- * apps/<name> that uses cli-kit. Only asked when no app depends on mcp-kit.
+ * apps/<name> that uses cli-kit, or is a crate that uses clap. Only asked when
+ * no app depends on mcp-kit.
  */
-function cliAppName(cwd: string, pkg: ParsedPackageJson): string | undefined {
+function findCliApp(
+  cwd: string,
+  pkg: ParsedPackageJson,
+): { name: string; language: ToolLanguage } | undefined {
   const name = pkg.name?.match(/^(.+)-workspace$/)?.[1];
   if (name === undefined) return undefined;
+  if (usesClap(cwd, name)) return { name, language: "rust" };
   try {
     const app = JSON.parse(readFileSync(join(cwd, "apps", name, "package.json"), "utf8"));
-    return "@george43g/cli-kit" in (app.dependencies ?? {}) ? name : undefined;
+    if (!("@george43g/cli-kit" in (app.dependencies ?? {}))) return undefined;
+    return { name, language: usesClap(cwd, `${name}-rs`) ? "both" : "ts" };
   } catch {
     return undefined;
+  }
+}
+
+function usesClap(cwd: string, app: string): boolean {
+  try {
+    return /^clap\b/m.test(readFileSync(join(cwd, "apps", app, "Cargo.toml"), "utf8"));
+  } catch {
+    return false;
   }
 }
 

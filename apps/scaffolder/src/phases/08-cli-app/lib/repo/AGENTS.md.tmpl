@@ -9,6 +9,10 @@ Start with [`HANDOFF.md`](HANDOFF.md), then [`docs/README.md`](docs/README.md) (
 ## What this repo is
 
 A Turborepo monorepo with one command-line tool, `example-cli`, and the agent skill that teaches it. There is no server: an agent runs the command and reads its text, so nothing stays in memory between calls.
+<!-- if:both -->
+
+The tool is written twice: `example-cli` in TypeScript and `example-cli-rs` in Rust, with the same commands and output. They are two programs, and neither calls the other.
+<!-- endif:both -->
 
 | Command | What it does |
 |---|---|
@@ -21,63 +25,169 @@ A Turborepo monorepo with one command-line tool, `example-cli`, and the agent sk
 ```
 apps/
   example-cli/       # the tool; src/commands/ holds one file per command
+<!-- if:both -->
+  example-cli-rs/    # the same tool in Rust, laid out the same way
+<!-- endif:both -->
 packages/
+<!-- if:ts -->
   tsconfig/       # shared TypeScript configs
+<!-- endif:ts -->
   biome-config/   # shared Biome config
+<!-- if:ts -->
   vitest-config/  # shared test preset with coverage
   build-config/   # build-identity stamp for the Vite build
+<!-- endif:ts -->
 skills/
+<!-- if:ts -->
   example-cli/       # the skill: how agents learn the tool
 ```
+<!-- endif:ts -->
+<!-- if:!ts -->
+  example-cli/       # the skill: how agents learn the tool
+Cargo.toml        # the Cargo workspace; Cargo.lock is committed
+```
+<!-- endif:!ts -->
+<!-- if:both -->
 
+The Rust tool has its own skill, `skills/example-cli-rs/`. The Cargo workspace is `Cargo.toml` and the committed `Cargo.lock` at the root.
+<!-- endif:both -->
+
+<!-- if:ts -->
 `@george43g/cli-kit` (program builder, colour, output) and `@george43g/robustness` (logger, timeouts, retry) come from npm, not from `packages/`.
+<!-- endif:ts -->
+<!-- if:!ts -->
+`package.json` files here only let pnpm and Turborepo call cargo. The tool has no Node code.
+<!-- endif:!ts -->
 
 ## Stack
 
+<!-- if:ts -->
 Node.js 24 or newer, ESM only, pnpm 10 workspaces with Turborepo, Vite, Biome 2, Vitest, `commander`, Zod 4.
+<!-- endif:ts -->
+<!-- if:!ts -->
+Rust at the version `mise.toml` pins, `clap` 4, `serde`. Node.js 24, pnpm 10, Turborepo and Biome 2 run the repo's checks.
+<!-- endif:!ts -->
+<!-- if:both -->
+
+`example-cli-rs`: Rust at the version `mise.toml` pins, `clap` 4, `serde`.
+<!-- endif:both -->
 
 ## Commands
 
 | Command | Purpose |
 |---|---|
 | `pnpm install` / `pnpm build` | Install; build every workspace |
+<!-- if:ts -->
 | `pnpm verify` | lint, docs, skills and test-project checks, typecheck, test, build |
 | `pnpm test` / `pnpm typecheck` | Tests; `tsc -b` over the root solution |
 | `pnpm lint` / `pnpm lint:fix` | Biome |
+<!-- endif:ts -->
+<!-- if:!ts -->
+| `pnpm verify` | Biome, rustfmt, clippy, docs and skills checks, test, build |
+| `pnpm test` | `cargo test` |
+| `pnpm lint` / `pnpm lint:rust` | Biome on JSON and scripts; rustfmt and clippy, where a warning fails |
+| `pnpm lint:fix` | Biome fixes and `cargo fmt` |
+<!-- endif:!ts -->
+<!-- if:both -->
+| `pnpm lint:rust` | rustfmt and clippy, where a warning fails; part of `verify` |
+<!-- endif:both -->
 | `pnpm check:usage` | Completions, manpage and CLI docs match `.usage.kdl` |
 | `pnpm check:docs` | Relative links, docs index, the `CLAUDE.md` symlink |
 | `pnpm --filter @george43g/example-cli artifacts` | Regenerate `.usage.kdl` and everything built from it |
+<!-- if:ts -->
 | `pnpm --filter @george43g/example-cli dev:cli list .` | Run a command from source |
+<!-- endif:ts -->
+<!-- if:!ts -->
+| `cargo run -p example-cli -- list .` | Run a command from source |
+<!-- endif:!ts -->
+<!-- if:both -->
+| `pnpm --filter @george43g/example-cli-rs artifacts` | The same for the Rust tool |
+| `cargo run -p example-cli-rs -- list .` | Run the Rust tool from source |
+<!-- endif:both -->
 
 ## Rules
 
+<!-- if:ts -->
 1. **One command, one file.** `src/commands/<name>.ts` holds a Zod input, `run(input, { signal })` that returns data, and a text form. `src/cli.ts` only wires them. Commander, stdout and exit codes stay out of command files, so a server added later can wrap the same `run`.
 2. **Text is the default, piped or not.** cli-kit prints JSON whenever stdout is not a terminal unless told otherwise, and for an agent it never is. `src/cli.ts` passes `human: !json`; keep it. JSON costs an agent several times as many tokens.
+<!-- endif:ts -->
+<!-- if:!ts -->
+1. **One command, one file.** `src/commands/<name>.rs` holds the input as a clap struct, `run` that returns data, and a text form. `src/main.rs` only wires them. Stdout and exit codes stay out of command files.
+2. **Text is the default, piped or not.** JSON is for `--json` only, because it costs an agent several times as many tokens.
+<!-- endif:!ts -->
 3. **Keep lists short.** Give a list a limit, and say how many entries it left out and how to get them.
 4. **The skill is the interface.** A command the skill does not name will not be used. Add every command to `skills/example-cli/SKILL.md`, cheapest first. A test fails when the skill names a command or flag that does not exist.
+<!-- if:ts -->
 5. **Stop when the signal says so.** Check `signal` inside long loops, and pass it to anything that takes one.
+<!-- endif:ts -->
+<!-- if:!ts -->
+5. **Few crates.** Each one is compile time and code you did not read. Say in the app's README what a new one is for.
+<!-- endif:!ts -->
 6. **Errors say what to do.** They go to stderr with exit code 1, and stdout stays empty.
+<!-- if:ts -->
 7. **Log to files**, through `@george43g/robustness`, never with `console.log`. The logs are NDJSON; `example-cli doctor` prints the folder. Never log a secret.
+<!-- endif:ts -->
+<!-- if:!ts -->
+7. **Log to files**, through `src/log.rs`. The logs are NDJSON; `example-cli doctor` prints the folder. Nothing redacts them, so never log a secret or a value the user passed.
+<!-- endif:!ts -->
 8. **No top-level `bin/` folder.** Claude's desktop app refuses a plugin that has one.
+<!-- if:both -->
+
+In `example-cli-rs` the same rules hold with Rust's names: `src/commands/<name>.rs` has the input as a clap struct, `src/main.rs` wires it, and `src/log.rs` writes the log. That log is not redacted, so never log a value the user passed.
+<!-- endif:both -->
 
 ## Adding a command
 
+<!-- if:ts -->
 1. Copy `apps/example-cli/src/commands/noop.ts`; change the input, `run` and `text`.
 2. Wire it in `src/cli.ts`.
+<!-- endif:ts -->
+<!-- if:!ts -->
+1. Copy `apps/example-cli/src/commands/noop.rs`, name it in `mod.rs`, and change the input, `run` and `text`.
+2. Wire it in `src/main.rs`.
+<!-- endif:!ts -->
 3. Add it to the skill, with its cheapest form.
 4. Run `pnpm --filter @george43g/example-cli artifacts`, then `pnpm verify`.
+<!-- if:both -->
+
+In Rust: `apps/example-cli-rs/README.md` has the same steps.
+<!-- endif:both -->
 
 ## If something can't run a command
 
 A phone, claude.ai or Claude Desktop has no shell. Only then add a server: `mcp-scaffold add-mcp-app <name>` puts one in `apps/<name>/`, beside the CLI.
 
+<!-- if:ts -->
 ## Env files
 
 `.env`, then `.env.local`; the later one wins. Both are gitignored. `apps/example-cli/.env.example` lists every variable the tool reads.
+<!-- endif:ts -->
+<!-- if:!ts -->
+## Environment
+
+The tool reads only the shell's environment. `apps/example-cli/README.md` lists every variable.
+<!-- endif:!ts -->
+<!-- if:both -->
+
+`example-cli-rs` reads only the shell's environment; its README lists the variables.
+<!-- endif:both -->
 
 ## CI and release
 
+<!-- if:ts -->
 - `.github/workflows/ci.yml`: `pnpm verify`, `pnpm check:usage` and an npm pack dry run.
+<!-- endif:ts -->
+<!-- if:!ts -->
+- `.github/workflows/ci.yml`: a check that `Cargo.lock` is current, `pnpm verify` and `pnpm check:usage`, with the Rust that `mise.toml` pins.
+<!-- endif:!ts -->
 - `.github/workflows/readme-check.yml`: fails when `src/**` changed and the README did not. Bypass with `[skip-readme]`.
+<!-- if:ts -->
 - `.github/workflows/release.yml`: semantic-release, off until you turn it on. See [docs/RELEASE.md](docs/RELEASE.md).
 - `.github/dependabot.yml`: one pull request a week when a shared kit has a newer release.
+<!-- endif:ts -->
+<!-- if:!ts -->
+- No release workflow: `cargo install --locked --path apps/example-cli` installs from a clone. Nothing publishes the binary.
+<!-- endif:!ts -->
+<!-- if:both -->
+- `example-cli-rs` has no release workflow: `cargo install --locked --path apps/example-cli-rs` installs it from a clone.
+<!-- endif:both -->

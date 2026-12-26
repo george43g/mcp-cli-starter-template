@@ -9,7 +9,7 @@
 import { TEMPLATES } from "../generated/templates.js";
 import { type MigrationContext, type MigrationResult, rustAccelGenerated } from "./migration.js";
 import { applyRegistryBoundary } from "./runtime-source.js";
-import { forCliOnly, isCliOnly } from "./shape.js";
+import { forCliOnly, isCliOnly, languageOf } from "./shape.js";
 import { requireRepoName } from "./target-inspection.js";
 import { nameUpperOf, renderFeatureBlocks, substitute } from "./templating.js";
 import { addRootReferences } from "./tsconfig-refs.js";
@@ -31,6 +31,8 @@ export interface PackagePortOptions {
   flags?: Readonly<Record<string, boolean>>;
   /** Target paths to leave unwritten (e.g. a skill already at a legacy path). */
   skip?: (targetPath: string) => boolean;
+  /** First-step rewrite of a template's path and its text, before substitution. */
+  prepare?: (text: string) => string;
   /** Last-step rewrite of one rendered file (target path, content). */
   transform?: (targetPath: string, content: string) => string;
   /**
@@ -43,7 +45,13 @@ export interface PackagePortOptions {
 
 /** Flags every ported template may branch on — what this run actually generates. */
 export function templateFlags(ctx: MigrationContext): Record<string, boolean> {
-  return { "rust-accel": rustAccelGenerated(ctx) };
+  const language = languageOf(ctx);
+  return {
+    "rust-accel": rustAccelGenerated(ctx),
+    ts: language !== "rust",
+    rust: language !== "ts",
+    both: language === "both",
+  };
 }
 
 export async function portPackage(
@@ -96,17 +104,18 @@ export async function portPackage(
     // → `skills/foo/SKILL.md`); content substitution is the standard case.
     // The prefix is already the target's own: `my-example-cli` holds a
     // placeholder, and substituting it again would double the name.
-    const targetPath = `${prefix}${substitute(rel, vars)}`;
+    const prepare = opts.prepare ?? ((text: string) => text);
+    const targetPath = `${prefix}${substitute(prepare(rel), vars)}`;
     if (opts.skip?.(targetPath)) continue;
     // Published packages come from the registry, always. substitute() has
     // already shielded their names from scope rewriting, so this only has to
     // swap the `workspace:*` protocol for the real range — and drop tsconfig
     // references to their source directories, which do not exist here.
     const rendered = renderFeatureBlocks(
-      applyRegistryBoundary(targetPath, substitute(TEMPLATES[key] ?? "", vars)),
+      applyRegistryBoundary(targetPath, substitute(prepare(TEMPLATES[key] ?? ""), vars)),
       flags,
     );
-    const shaped = reshape ? forCliOnly(targetPath, rendered, vars) : rendered;
+    const shaped = reshape ? forCliOnly(targetPath, rendered, vars, languageOf(ctx)) : rendered;
     if (shaped === undefined) continue;
     const content = opts.transform ? opts.transform(targetPath, shaped) : shaped;
     recordOutcome(targetPath, await ctx.fs.writeIfChanged(targetPath, content));
