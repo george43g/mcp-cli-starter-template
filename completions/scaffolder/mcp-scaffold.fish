@@ -14,7 +14,13 @@ about "Programmable scaffolder + migrator for mcp-cli-starter-template"
 flag "-v --verbose" help="Log debug-level info to stderr"
 flag --yes help="Non-interactive: accept defaults for any unset value"
 flag --no-banner help="Suppress the ascii banner"
-cmd init help="Fresh scaffold into <target> (defaults to cwd)" {
+cmd init help="Fresh scaffold into <target> (defaults to cwd): a CLI by default" {
+    flag --mcp help="none (default): a CLI and its skill, no server. stdio: also an MCP server, HTTP mode and the Rust crate" {
+        arg <mode> {
+            choices none stdio
+        }
+    }
+    flag --tui help="Include the Ink/React TUI (needs --mcp stdio)"
     flag --name help="Tool name (kebab-case), used as given: --name foo → apps/foo, bin foo" {
         arg <name>
     }
@@ -77,6 +83,12 @@ cmd apply help="Apply migrations to an existing repo" {
     }
 }
 cmd plan help="Dry-run preview of which migrations would apply" {
+    flag --mcp help="none (default): a CLI and its skill, no server. stdio: also an MCP server, HTTP mode and the Rust crate" {
+        arg <mode> {
+            choices none stdio
+        }
+    }
+    flag --tui help="Include the Ink/React TUI (needs --mcp stdio)"
     flag --target help="Path to target repo" {
         arg <dir>
     }

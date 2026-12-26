@@ -99,6 +99,11 @@ export default mergeConfig(
 );
 `;
 
+export const SHARED_TYPES_REFERENCES = [
+  "./packages/shared-types",
+  "./packages/shared-types/tsconfig.test.json",
+];
+
 export default class SharedTypesMigration extends Migration {
   readonly id = "07-shared-types/m1-shared-types";
   readonly title = "Port packages/shared-types/ (Zod schemas + Rust drift-check)";
@@ -119,7 +124,7 @@ export default class SharedTypesMigration extends Migration {
       vitestConfig: VITEST_CONFIG,
       libPrefix: "07-shared-types/lib/",
       extraFiles: [["packages/shared-types/tsconfig.test.json", TSCONFIG_TEST(scope)]],
-      rootReferences: ["./packages/shared-types", "./packages/shared-types/tsconfig.test.json"],
+      rootReferences: SHARED_TYPES_REFERENCES,
     });
   }
 }

@@ -97,6 +97,36 @@ describe("init without --mcp", () => {
   });
 });
 
+describe("add-mcp-app in a repo with no server", () => {
+  it("brings what the first server needs, and keeps the CLI's own files", async () => {
+    const cwd = await target();
+    await scaffold("init", cwd, "--name", "fresh-tool");
+    const before = tree(cwd);
+    await scaffold("add-mcp-app", "extra", "--target", cwd);
+    const after = tree(cwd);
+
+    const root = JSON.parse(after.get("package.json") as string);
+    expect(root.scripts.stress).toBeDefined();
+    expect(root.scripts.verify).toMatch(/^pnpm check:stdout-purity && pnpm lint/);
+    expect(root.pnpm.overrides).toHaveProperty("fast-uri");
+    expect(Object.keys(JSON.parse(after.get(".mcp.json") as string).mcpServers)).toEqual([
+      "extra-dev",
+    ]);
+    // Both of its projects: a missing one leaves its tests unchecked by tsc.
+    expect(after.get("tsconfig.json")).toContain("./packages/shared-types/tsconfig.test.json");
+    // Every script the root names is in the repo.
+    for (const [, path] of JSON.stringify(root.scripts).matchAll(/node (scripts\/[\w-]+\.mjs)/g)) {
+      expect(after.has(path as string), path).toBe(true);
+    }
+    const changed = [...before].filter(([path, text]) => after.get(path) !== text);
+    expect(changed.map(([path]) => path).sort()).toEqual([
+      ".gitignore",
+      "package.json",
+      "tsconfig.json",
+    ]);
+  }, 30_000);
+});
+
 describe("--mcp and --tui", () => {
   it.each([
     [["--mcp", "hosted"], /http-auth-behind-gateway/],
@@ -110,8 +140,8 @@ describe("--mcp and --tui", () => {
     expect(readdirSync(cwd)).toEqual([]);
   });
 
-  it("--no-tui and --no-http still parse, and stdio without --tui says the TUI stays", () => {
-    expect(resolveShape({ tui: false, http: false })).toEqual({ mcp: "none", notes: [] });
+  it("--no-tui is accepted, and stdio without --tui says the TUI stays", () => {
+    expect(resolveShape({ tui: false })).toEqual({ mcp: "none", notes: [] });
     expect(resolveShape({ mcp: "stdio" }).notes).toHaveLength(1);
     expect(resolveShape({ mcp: "stdio", tui: true })).toEqual({ mcp: "stdio", notes: [] });
   });

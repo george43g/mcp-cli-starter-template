@@ -28,7 +28,7 @@ import {
   writePerAppAgentFiles,
 } from "../commands/add-mcp-app.js";
 import { ensureAppWorkspaceDeps, pnpmWorkspaceLister } from "../commands/add-mcp-app-deps.js";
-import { addFirstServerFiles } from "../commands/first-server.js";
+import { addFirstServerFiles, formatNewFiles } from "../commands/first-server.js";
 import { drawBanner } from "../ui/banner.js";
 import { drawRecap } from "../ui/recap.js";
 import { Config } from "./config.js";
@@ -261,6 +261,8 @@ export function buildProgram(): Command {
       const log = makeLogger({ verbose: globalOpts.verbose === true });
       const perApp = await writePerAppAgentFiles({ fs, cwd, name, scope, log });
       for (const note of [...serverNotes, ...perApp.notes]) process.stdout.write(`  ${note}\n`);
+      const formatNote = await formatNewFiles(makeShell({ cwd, dryRun: false }), cwd, name);
+      if (formatNote) process.stdout.write(`  ${formatNote}\n`);
       const ciWarning = staleCiFilterWarning(cwd, name, scope);
       if (ciWarning) log.warn(ciWarning);
     });

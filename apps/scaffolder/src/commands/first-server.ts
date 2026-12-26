@@ -7,7 +7,10 @@
  * is already there is kept.
  */
 
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import type { FsHelper } from "../core/fs.js";
+import type { ShellHelper } from "../core/shell.js";
 import { TEMPLATES } from "../generated/templates.js";
 import { SERVER_OVERRIDES, SERVER_SCRIPTS } from "../phases/01-bootstrap/m4-monorepo.js";
 import { SERVER_IGNORES } from "../phases/02-toolchain/m4-gitignore.js";
@@ -88,4 +91,21 @@ export async function addFirstServerFiles(fs: FsHelper): Promise<string[]> {
     `HTTP mode and response guardrails: ${DOCS_URL}/HTTP_MODE.md and ${DOCS_URL}/GUARDRAILS_MCP_RESPONSES.md`,
   );
   return notes;
+}
+
+/**
+ * Run the repo's own Biome over what add-mcp-app wrote. Where a line breaks
+ * depends on how long the app's name is, so no template is right for every
+ * name, and `verify` would fail on formatting alone.
+ */
+export async function formatNewFiles(
+  shell: ShellHelper,
+  cwd: string,
+  name: string,
+): Promise<string | undefined> {
+  const paths = [`apps/${name}`, ".mcp.json"].filter((path) => existsSync(join(cwd, path)));
+  const byHand = `run \`biome format --write ${paths.join(" ")}\` before \`verify\``;
+  if (!existsSync(join(cwd, "node_modules", "@biomejs", "biome"))) return byHand;
+  const ran = await shell.tryRun("pnpm", ["exec", "biome", "format", "--write", ...paths], { cwd });
+  return ran.exitCode === 0 ? undefined : byHand;
 }

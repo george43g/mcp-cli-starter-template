@@ -8,13 +8,14 @@
 import { cpSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 
+const skill = join("skills", "example-cli");
 const app = resolve(import.meta.dirname, "..");
 const from = [resolve(app, "../.."), app]
-  .map((root) => join(root, "skills", "example-cli"))
+  .map((root) => join(root, skill))
   .find((dir) => existsSync(dir));
 
 if (from) {
-  cpSync(from, join(app, "dist", "skills", "example-cli"), { recursive: true });
+  cpSync(from, join(app, "dist", skill), { recursive: true });
 } else {
-  process.stderr.write("copy-app-skill: no skills/example-cli; dist carries no skill.\n");
+  process.stderr.write(`copy-app-skill: no ${skill}; dist carries no skill.\n`);
 }
