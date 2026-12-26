@@ -57,7 +57,7 @@ export async function main(argv: readonly string[] = process.argv): Promise<void
   // One bin; subcommands route to MCP/TUI/etc. The name is the bin's own key.
   program
     .name(CLI_NAME)
-    .description("example-repo — single bin; subcommands run the MCP server, TUI, doctor, etc.")
+    .description(`${CLI_NAME} — single bin; subcommands run the MCP server, TUI, doctor, etc.`)
     .version(buildStamp(), "-V, --version")
     .option("--json", "Emit machine-readable JSON")
     .option("-q, --quiet", "Suppress non-error output")

@@ -26,10 +26,11 @@ function loadPackageJson(): PackageJson {
     const raw = readFileSync(path, "utf8");
     return JSON.parse(raw) as PackageJson;
   } catch {
-    // A computed key, so the literal's formatting does not depend on whether
-    // the substituted name needs quotes (`foo` does not, `foo-bar` does).
+    // Constants and a computed key, so the literal's formatting does not depend
+    // on the substituted name's length or on whether it needs quotes.
+    const name = "example";
     const bin = "example";
-    return { name: "example", version: "0.0.0", bin: { [bin]: "./dist/cli.js" } };
+    return { name, version: "0.0.0", bin: { [bin]: "./dist/cli.js" } };
   }
 }
 

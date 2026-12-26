@@ -13,6 +13,8 @@ import { StdioClientTransport as StdioV1 } from "@modelcontextprotocol/sdk/clien
 import { describe, expect, it } from "vitest";
 import { hasWrittenSkill } from "../src/skills.js";
 
+// Alone on its line, so formatting does not depend on the tool's name.
+const SKILL = "example";
 const appRoot = path.resolve(import.meta.dirname, "..");
 const entry = path.join(appRoot, "src/index.ts");
 const tsx = [
@@ -58,11 +60,11 @@ describe("both clients", { timeout: 30_000 }, () => {
       expect(offered).toBe(hasWrittenSkill());
       if (!offered) return;
       const { skills } = await new SkillsClient(client).list();
-      expect(skills.map((skill) => skill.frontmatter.name)).toContain("example");
-      const skill = skills.find((item) => item.frontmatter.name === "example");
-      if (!skill) throw new Error("example skill was not listed");
+      expect(skills.map((skill) => skill.frontmatter.name)).toContain(SKILL);
+      const skill = skills.find((item) => item.frontmatter.name === SKILL);
+      if (!skill) throw new Error(`${SKILL} skill was not listed`);
       const file = await new SkillsClient(client).read(skill);
-      expect(file.text ?? "").toContain("example");
+      expect(file.text ?? "").toContain(SKILL);
     } finally {
       await client.close();
     }
