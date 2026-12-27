@@ -1626,3 +1626,8 @@ Item: mcp-plugin-files
 Author: mcp-starter-template
 At: 2026-12-26T14:00:34Z
 Text: 2026-12-27: trial plugin built in .fleet-local/plugin-trial (git-ignored); one folder carries both manifests. Works in Claude Code 1/1. `codex plugin marketplace add <folder>` then `codex plugin add <plugin>@<marketplace>` installs it with no app click; it is in the real ~/.codex/config.toml now. Remove after the trial: codex plugin remove local-tool-trial@starter-trial; codex plugin marketplace remove starter-trial; delete the zip in Downloads.
+
+Item: mcp-plugin-files
+Author: mcp-starter-template
+At: 2026-12-27T02:47:50Z
+Text: mcp-gateway built the hosted-server half (its commit f16be97, plugins/notebooklm). Layout, proof so far and gaps are in docs/plans/2026-12-cli-first.md, "Layout for a hosted server". Hints are already enforced in scaffolded servers by listingGaps. Still waiting on app-plugin-trial-run.

@@ -81,6 +81,22 @@ George, 2026-12-26: *"sorry by plugin i meant the plugins that can be installed 
 
 - One marketplace repo for all of George's tools would mean adding one address per app, once (browser-tab-mcp's proposal, 2026-12-26). A plugin added in the Claude app also reaches Claude Code.
 
+#### Layout for a hosted server
+
+mcp-gateway built the first one (2026-12-27, its commit `f16be97`, `plugins/notebooklm`). We read the files and `claude plugin validate --strict` passes here; the rest is its report. Generate this shape:
+
+- `.claude-plugin/plugin.json` holds `mcpServers` inline: type `http` and the address, no headers.
+- Root `plugin.json` uses the agent-plugins schema, and `extensions."com.openai".apps` points at `./.app.json`.
+- `.app.json` holds the `plugin_asdk_app_…` id from ChatGPT's form. It belongs to one account, so the scaffolder asks for it and never invents it.
+- No root `.mcp.json` or `mcp.json`: ChatGPT gets the server from `.app.json`, so a second file should list it twice. Reasoned from the docs, not tested.
+- Two marketplace files at the repo root: `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`.
+- A check, like its `bin/plugin.py`: both manifests agree on name, version and description, the address is a real route, there are no headers and no `bin/`, both marketplaces list the plugin, and every file a skill names exists.
+- The skill uses bare tool names, stays short (its own is 6 KB, the upstream one 84 KB), and says what a hosted server can't do: read local files, or save downloads on the user's machine.
+
+Proven so far: the skill loads in Codex and Claude Code, and the tools appear in Codex. No tool call has completed yet, because `codex exec` can't approve one. A direct Codex entry for the same server was switched off for the test; with both on, expect duplicates. Neither desktop app has been tried.
+
+Its server sends no read-only or destructive hints, so an app can't tell a delete from a read. Ours already must: `tests/identity.test.ts` in every scaffolded server fails on a tool without them (`listingGaps`).
+
 Sources: `claude.com/docs/plugins/overview`, `claude.com/docs/plugins/platform-support`, `developers.openai.com/plugins/build/plugins`, `developers.openai.com/plugins/deploy/desktop-only`.
 
 ## Decisions
