@@ -1,14 +1,15 @@
-# itemlog-events: the append-only event log beside itemlog.rec. Folding it# reproduces every Item there (`itemlog check`). Write only through `itemlog`.
+# itemlog-events: the append-only event log beside itemlog.rec. Folding it
+# reproduces every Item there (`itemlog check`). Write only through `itemlog`.
 
 %rec: Change
-%doc: 
+%doc:
 + One append-only history record per write to one item. Fields carry their
 + new values. Repeated values replace the whole list. Cleared names a field
 + to remove and may repeat. Folding sets Updated from At and derives Started,
 + Paused and Ended from status transitions. A header alone updates Updated.
 %mandatory: Item At Agent
-%allowed: Item At Agent Slug Type Status Owner Title Line Definition Created Repo MovedTo BlockedOn Asks AskId Answer AnsweredBy AskedBy ReadAt Trigger DependsOn Parent Plan Priority Due Progress ProgressAt By Evidence Source Link Ref Confirm Cleared
-%unique: Item At Agent Slug Type Status Owner Title Line Definition Created Repo MovedTo BlockedOn Asks AskId Answer AnsweredBy AskedBy ReadAt Trigger Parent Plan Priority Due Progress ProgressAt Evidence Source Confirm
+%allowed: Item At Agent Slug Type Status Owner Title Line Definition Created Repo MovedTo BlockedOn Asks AskId Answer AnsweredBy AskedBy ReadAt Trigger DependsOn Parent Plan Priority Due Progress ProgressAt By Evidence Source Link Ref Confirm Option Recommended Cleared
+%unique: Item At Agent Slug Type Status Owner Title Line Definition Created Repo MovedTo BlockedOn Asks AskId Answer AnsweredBy AskedBy ReadAt Trigger Parent Plan Priority Due Progress ProgressAt Evidence Source Confirm Recommended
 %typedef: Slug_t regexp /^[a-z0-9]+(-[a-z0-9]+)*$/
 %typedef: Agent_t regexp #^[A-Za-z0-9][A-Za-z0-9._-]{0,63}(/[A-Za-z0-9._-]+)?$#
 %typedef: Stamp_t regexp /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/
@@ -29,7 +30,8 @@
 %type: Ref regexp /^(pr:([A-Za-z0-9][A-Za-z0-9._-]{0,63}#)?[1-9][0-9]*|decision:([A-Za-z0-9][A-Za-z0-9._-]{0,63}#)?[A-Z]+-?[0-9]+)$/
 %type: AskedBy enum george
 %type: Confirm enum yes
-%type: Cleared enum Type Status Owner Title Line Definition Created Repo MovedTo BlockedOn Asks AskId Answer AnsweredBy AskedBy ReadAt Trigger DependsOn Parent Plan Priority Due Progress ProgressAt By Evidence Source Link Ref Confirm
+%type: Recommended range 1 9
+%type: Cleared enum Type Status Owner Title Line Definition Created Repo MovedTo BlockedOn Asks AskId Answer AnsweredBy AskedBy ReadAt Trigger DependsOn Parent Plan Priority Due Progress ProgressAt By Evidence Source Link Ref Confirm Option Recommended
 %constraint: #Priority = 0 || Priority >= 1
 
 Item: mcp-kit-3-1
