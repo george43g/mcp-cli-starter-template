@@ -150,6 +150,8 @@ Names and package managers are inspected before migrations run. Existing repos d
 
 Fresh output includes a committed first baseline of CLI help markdown, bash/zsh/fish completions, and a manpage. The `cli-artifacts` skill, installable from this repo, keeps that pipeline portable if the MCP app is later removed, while `workspace-scaffolding` records when to use an official framework generator for a new leaf package. See [Native scaffolder policy](docs/NATIVE_SCAFFOLDERS.md).
 
+A generated repo can also turn its skill into a plugin for Claude and ChatGPT: `pnpm plugin` writes it, `pnpm plugin --install` installs it in Claude Code and Codex, and `verify` fails when it no longer matches the skill. See [`skills.md`](skills.md#as-a-plugin).
+
 ## Repo layout
 
 ```

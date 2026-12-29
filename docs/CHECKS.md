@@ -42,6 +42,14 @@ exception to "a check never exits 0 as skipped". The check matters on the
 machines where skills are written, and those have the skill. Generated repos
 stamp the same `scripts/check-skills.mjs`.
 
+**`pnpm check:plugin`** (generated repos only) — the committed plugin still
+matches the skill it was made from. `scripts/plugin.mjs` writes and checks it;
+a repo with no `plugins/` folder passes. The plugin holds a copy of the skill
+because Codex 0.180.0 drops a symlink without an error and installs an empty
+plugin (measured 2026-12-30). It is a folder of its own because Claude Code
+starts every server in the `.mcp.json` of a plugin rooted at the repo, and an
+empty `mcpServers` in the manifest does not stop that.
+
 **`pnpm check:stdout-purity`** — no `console.*` call in an MCP app's `src/`,
 because JSON-RPC owns stdout once the stdio transport connects. The stamped
 `AGENTS.md` said "CI grep enforces this" for months while nothing did, and the

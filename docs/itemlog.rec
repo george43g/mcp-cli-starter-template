@@ -754,17 +754,19 @@ Ended: 2026-12-16T23:04:54Z
 
 Slug: mcp-conformance-ci
 Type: task
-Status: started
+Status: done
 Owner: mcp-starter-template
 Title: Run the official MCP conformance tests on the template
 Line: Use @modelcontextprotocol/conformance against the template server in CI instead of only our own checks
 Definition: Done: CI runs the server scenarios, skills included, on both protocols, or we record why a scenario does not apply.
 Created: 2026-12-14T08:51:31Z
-Updated: 2026-12-29T16:10:57Z
+Updated: 2026-12-29T16:29:27Z
 Repo: mcp-cli-starter-template
 Parent: mcp-packaging-standards
+Evidence: PR 165 merged as 460ccf2; the ubuntu CI step ran the suite for both protocols on the kit and the template app
 Link: docs/MCP_STANDARDS_2026-12.md
 Started: 2026-12-29T16:10:57Z
+Ended: 2026-12-29T16:29:27Z
 
 Slug: mcp-plugin-files
 Type: task
@@ -1654,3 +1656,8 @@ Item: mcp-plugin-files
 Author: mcp-starter-template
 At: 2026-12-29T16:10:57Z
 Text: paused: mcp-starter-template started mcp-conformance-ci (one started item per owner)
+
+Item: mcp-plugin-files
+Author: mcp-starter-template
+At: 2026-12-29T16:29:28Z
+Text: Built 2026-12-30: scripts/plugin.mjs, stamped into generated repos as `pnpm plugin` and `pnpm check:plugin`. Measured with throwaway config folders on Claude Code 2.1.358 and Codex 0.180.0: one install command works in both, one skill is listed, no server is started, and an edited skill arrives on the next install. Findings: Codex drops a symlinked skill without an error; Claude starts the servers in the .mcp.json of a plugin rooted at the repo. Still open: the desktop apps (app-plugin-trial-run), and the hosted-server manifests, which wait for http-auth-behind-gateway.

@@ -11,6 +11,19 @@ This repo's own skill: [`skills/example-cli/SKILL.md`](skills/example-cli/SKILL.
 And its Rust twin's: [`skills/example-cli-rs/SKILL.md`](skills/example-cli-rs/SKILL.md).
 <!-- endif:both -->
 
+## As a plugin
+
+`pnpm plugin` turns the skill into a plugin for Claude and ChatGPT: a copy in
+`plugins/`, and one marketplace file for each. Commit them, and run it again
+after editing the skill; `pnpm check:plugin` fails when they differ.
+`pnpm plugin --install` installs it in Claude Code and Codex. The Claude app
+has no install command: use Plugins, Add, Add marketplace, and give it this
+repo's GitHub address.
+
+A plugin carries only the skill. Whoever installs it also needs the command
+itself, from [`llms-install.md`](llms-install.md). Use the plugin or a link to
+the skill, not both, or the skill is listed twice.
+
 Guidance shared by every repo built from this template is not copied here. Each
 piece installs on its own:
 

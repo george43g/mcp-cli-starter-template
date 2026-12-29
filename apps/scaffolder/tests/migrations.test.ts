@@ -108,6 +108,7 @@ describe("01-bootstrap/m4-monorepo", () => {
       [
         "build",
         "check:docs",
+        "check:plugin",
         "check:skills",
         "check:stdout-purity",
         "check:test-projects",
@@ -116,6 +117,7 @@ describe("01-bootstrap/m4-monorepo", () => {
         "format",
         "lint",
         "lint:fix",
+        "plugin",
         "stress",
         "test",
         "test:no-native",
@@ -129,7 +131,7 @@ describe("01-bootstrap/m4-monorepo", () => {
     expect(pkg.scripts["check:skills"]).toBe("node scripts/check-skills.mjs");
     expect(pkg.scripts["check:test-projects"]).toBe("node scripts/check-test-projects.mjs");
     expect(pkg.scripts.verify).toMatch(
-      /lint.*check:docs.*check:skills.*check:stdout-purity.*check:test-projects.*typecheck.*test.*build/,
+      /lint.*check:docs.*check:skills.*check:plugin.*check:stdout-purity.*check:test-projects.*typecheck.*test.*build/,
     );
 
     // Root tsconfig resolution requires the workspace config package to be linked here.

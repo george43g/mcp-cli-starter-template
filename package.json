@@ -37,6 +37,7 @@
     "check:registry-boundary": "node scripts/check-registry-boundary.mjs",
     "check:workflows": "actionlint .github/workflows/*.yml apps/scaffolder/src/phases/12-ci-release/lib/.github/workflows/*.yml apps/scaffolder/src/phases/08-cli-app/lib/repo/.github/workflows/*.yml example/.github/workflows/*.yml example-cli/.github/workflows/*.yml",
     "verify": "pnpm lint && pnpm lint:rust && pnpm test:scripts && pnpm check:docs && pnpm check:skills && pnpm check:stdout-purity && pnpm check:stale-plans && pnpm check:stress-count && pnpm check:publishable-manifests && pnpm check:registry-boundary && pnpm check:workflows && pnpm check:turbo-tasks && pnpm check:test-projects && pnpm check:usage && pnpm typecheck && pnpm test:coverage && pnpm --filter @george43g/example-cli-rs test && pnpm build",
+    "plugin": "node scripts/plugin.mjs",
     "regen:example": "node scripts/regen-example.mjs example --mcp stdio --tui --build",
     "regen:example-cli": "node scripts/regen-example.mjs example-cli --build",
     "regen:example-agent": "node scripts/regen-example.mjs example-agent --kind repo-agent --name example-agent --build",

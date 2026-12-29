@@ -1777,3 +1777,9 @@ Definition: Found by the official conformance suite (tools-call-with-progress in
 Created: 2026-12-29T16:16:54Z
 Repo: mcp-cli-starter-template
 Parent: mcp-packaging-standards
+
+Item: mcp-conformance-ci
+At: 2026-12-29T16:29:27Z
+Agent: mcp-starter-template
+Status: done
+Evidence: PR 165 merged as 460ccf2; the ubuntu CI step ran the suite for both protocols on the kit and the template app

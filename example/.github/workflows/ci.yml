@@ -83,6 +83,10 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: pnpm check:docs
 
+      - name: Plugin files match the skill
+        if: matrix.os == 'ubuntu-latest'
+        run: pnpm check:plugin
+
       - name: Stdout purity (no console.* in an MCP app's src — JSON-RPC owns stdout)
         if: matrix.os == 'ubuntu-latest'
         run: pnpm check:stdout-purity

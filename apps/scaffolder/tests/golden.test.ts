@@ -89,6 +89,8 @@ const LIB_TO_CANONICAL: ReadonlyArray<readonly [string, string]> = [
   // budget read only the tree they run in. check-docs-links.mjs (exempt above)
   // imports the chain module, so both repos enforce one implementation.
   ["10-docs-readme/lib/scripts/check-skills.mjs", "scripts/check-skills.mjs"],
+  // Reads the repo's own skills/ and package name, so one copy serves every repo.
+  ["10-docs-readme/lib/scripts/plugin.mjs", "scripts/plugin.mjs"],
   // TypeScript's --showConfig resolves the project graph; one generic guard
   // checks it in both this repo and every generated repo.
   ["10-docs-readme/lib/scripts/check-test-projects.mjs", "scripts/check-test-projects.mjs"],

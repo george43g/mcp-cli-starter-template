@@ -41,6 +41,9 @@ folder into the folder your agent reads:
 - Claude Code: `~/.claude/skills/example`
 - Codex, opencode and Cursor: `~/.agents/skills/example`
 
+When the repo has a `plugins/` folder, `pnpm plugin --install` installs the
+skill as a plugin in Claude Code and Codex instead.
+
 ## Settings
 
 `example` reads environment variables only.
