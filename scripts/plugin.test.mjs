@@ -89,7 +89,7 @@ describe("plugin files", () => {
   it("names the skill it cannot find", () => {
     const result = run(repo(), "absent");
     assert.equal(result.status, 1);
-    assert.match(result.stderr, /no skills\/absent\/SKILL\.md/);
+    assert.match(result.stderr, /no skills\/absent\/SKILL\.md.*Found: tool\./);
   });
 
   it("reads plain and quoted descriptions, and refuses a folded one", () => {

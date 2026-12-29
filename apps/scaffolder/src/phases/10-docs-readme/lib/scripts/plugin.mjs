@@ -64,7 +64,12 @@ export function pluginFiles(root, names) {
   const plugins = names.map((name) => {
     const skill = join(root, "skills", name);
     const skillFile = `skills/${name}/SKILL.md`;
-    if (!existsSync(join(root, skillFile))) throw new Error(`There is no ${skillFile}.`);
+    if (!existsSync(join(root, skillFile))) {
+      const found = foldersIn(join(root, "skills")).join(", ") || "none";
+      throw new Error(
+        `There is no ${skillFile}. Name a skill: pnpm plugin <name>. Found: ${found}.`,
+      );
+    }
     const description = skillDescription(readFileSync(join(root, skillFile), "utf8"), skillFile);
     const folder = `plugins/${name}`;
     for (const file of filesUnder(skill)) {
@@ -120,8 +125,7 @@ function marketplaceName(root) {
   return name.replace(/^@[^/]+\//, "").replace(/-workspace$/, "");
 }
 
-function pluginNames(root) {
-  const dir = join(root, "plugins");
+function foldersIn(dir) {
   if (!existsSync(dir)) return [];
   return readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
@@ -185,7 +189,7 @@ restart it.`);
 
 function main(args) {
   const root = resolve(import.meta.dirname, "..");
-  const existing = pluginNames(root);
+  const existing = foldersIn(join(root, "plugins"));
   if (args.includes("--check") || args.includes("--install")) {
     if (existing.length === 0) {
       console.log("No plugin in this repo. `pnpm plugin` makes one from its skill.");
