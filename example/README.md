@@ -130,6 +130,9 @@ ln -s "$(pwd)/skills/example" ~/.claude/skills/example
 ln -s "$(pwd)/skills/example" ~/.agents/skills/example
 ```
 
+To let other people install it from the Claude or ChatGPT app, run
+`pnpm plugin`. [`skills.md`](skills.md#as-a-plugin) says how it works.
+
 ## Docs
 
 | File | What it covers |

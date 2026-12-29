@@ -88,6 +88,9 @@ ln -s "$(pwd)/skills/example-cli" ~/.agents/skills/example-cli
 `skills/example-cli-rs` is the same for the Rust one.
 <!-- endif:both -->
 
+To let other people install it from the Claude or ChatGPT app, run
+`pnpm plugin`. [`skills.md`](skills.md#as-a-plugin) says how it works.
+
 ## Docs
 
 | File | What it covers |
