@@ -1,8 +1,7 @@
-# itemlog-events: the append-only event log beside itemlog.rec. Folding it
-# reproduces every Item there (`itemlog check`). Write only through `itemlog`.
+# itemlog-events: the append-only event log beside itemlog.rec. Folding it# reproduces every Item there (`itemlog check`). Write only through `itemlog`.
 
 %rec: Change
-%doc:
+%doc: 
 + One append-only history record per write to one item. Fields carry their
 + new values. Repeated values replace the whole list. Cleared names a field
 + to remove and may repeat. Folding sets Updated from At and derives Started,
@@ -1755,3 +1754,26 @@ Repo: mcp-cli-starter-template
 BlockedOn: george
 Asks: Claude app: Plugins, Add, Upload plugin, local-tool-trial.zip in Downloads. ChatGPT: restart. Say 'run the local tool trial'; paste the replies
 Parent: mcp-plugin-files
+
+Item: mcp-conformance-ci
+At: 2026-12-29T16:10:57Z
+Agent: mcp-starter-template
+Status: started
+
+Item: mcp-plugin-files
+At: 2026-12-29T16:10:57Z
+Agent: mcp-starter-template
+Status: paused
+
+Item: kit-tool-progress
+At: 2026-12-29T16:16:54Z
+Agent: mcp-starter-template
+Type: idea
+Status: later
+Owner: mcp-starter-template
+Title: Kit tools can't report progress to the client
+Line: A long tool call shows nothing until it ends: a handler gets its input and an abort signal, no progress callback
+Definition: Found by the official conformance suite (tools-call-with-progress in its baseline). Additive kit API; do it when a consumer has a slow tool, since it needs a release.
+Created: 2026-12-29T16:16:54Z
+Repo: mcp-cli-starter-template
+Parent: mcp-packaging-standards

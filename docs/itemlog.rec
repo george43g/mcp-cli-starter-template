@@ -1,7 +1,7 @@
 # itemlog: this repo's items and their comments. Write only through `itemlog`# (skills/itemlog in g-agent-skills); never recins or recset by hand.# The descriptors below are copied verbatim from the canonical# skills/itemlog/itemlog.descriptor.rec; `itemlog check` fails on drift.
 
 %rec: Item
-%doc:
+%doc: 
 + One fleet item. Slug is unique fleet-wide (itemlog check --fleet), so
 + DependsOn, Parent and a done(<slug>) Trigger may name an item in another
 + repo. needs-you is derived, never stored: BlockedOn = george and Status not
@@ -754,30 +754,32 @@ Ended: 2026-12-16T23:04:54Z
 
 Slug: mcp-conformance-ci
 Type: task
-Status: next
+Status: started
 Owner: mcp-starter-template
 Title: Run the official MCP conformance tests on the template
 Line: Use @modelcontextprotocol/conformance against the template server in CI instead of only our own checks
 Definition: Done: CI runs the server scenarios, skills included, on both protocols, or we record why a scenario does not apply.
 Created: 2026-12-14T08:51:31Z
-Updated: 2026-12-14T08:51:31Z
+Updated: 2026-12-29T16:10:57Z
 Repo: mcp-cli-starter-template
 Parent: mcp-packaging-standards
 Link: docs/MCP_STANDARDS_2026-12.md
+Started: 2026-12-29T16:10:57Z
 
 Slug: mcp-plugin-files
 Type: task
-Status: started
+Status: paused
 Owner: mcp-starter-template
 Title: Write plugin files from one source, proven on browser-tab-mcp
 Line: Script and CI check that write Claude and portable plugin files; trial on one public, local, no-login tool
 Definition: Plan stage 3. Done: one install command works in Claude Code and Codex, and the skill appears once.
 Created: 2026-12-14T08:51:32Z
-Updated: 2026-12-26T13:52:37Z
+Updated: 2026-12-29T16:10:57Z
 Repo: mcp-cli-starter-template
 Parent: cli-first-scaffold
 Link: docs/MCP_STANDARDS_2026-12.md
 Started: 2026-12-26T13:52:37Z
+Paused: 2026-12-29T16:10:57Z
 
 Slug: mcpb-keep-or-drop
 Type: idea
@@ -1163,6 +1165,18 @@ Repo: mcp-cli-starter-template
 BlockedOn: george
 Asks: Claude app: Plugins, Add, Upload plugin, local-tool-trial.zip in Downloads. ChatGPT: restart. Say 'run the local tool trial'; paste the replies
 Parent: mcp-plugin-files
+
+Slug: kit-tool-progress
+Type: idea
+Status: later
+Owner: mcp-starter-template
+Title: Kit tools can't report progress to the client
+Line: A long tool call shows nothing until it ends: a handler gets its input and an abort signal, no progress callback
+Definition: Found by the official conformance suite (tools-call-with-progress in its baseline). Additive kit API; do it when a consumer has a slow tool, since it needs a release.
+Created: 2026-12-29T16:16:54Z
+Updated: 2026-12-29T16:16:54Z
+Repo: mcp-cli-starter-template
+Parent: mcp-packaging-standards
 
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.
@@ -1635,3 +1649,8 @@ Item: mcp-plugin-files
 Author: mcp-starter-template
 At: 2026-12-27T02:47:50Z
 Text: mcp-gateway built the hosted-server half (its commit f16be97, plugins/notebooklm). Layout, proof so far and gaps are in docs/plans/2026-12-cli-first.md, "Layout for a hosted server". Hints are already enforced in scaffolded servers by listingGaps. Still waiting on app-plugin-trial-run.
+
+Item: mcp-plugin-files
+Author: mcp-starter-template
+At: 2026-12-29T16:10:57Z
+Text: paused: mcp-starter-template started mcp-conformance-ci (one started item per owner)

@@ -1,0 +1,36 @@
+# What the kit does not do, on the 2026-07-28 protocol. The run fails if an entry
+# here starts passing, so remove it when the kit gains the feature.
+server:
+  # No prompts.
+  - prompts-list
+  - prompts-get-simple
+  - prompts-get-with-args
+  - prompts-get-embedded-resource
+  - prompts-get-with-image
+  - caching:sep-2549-prompts-list-caching-hints
+  # No argument completion.
+  - completion-complete
+  # Tools return text and images. ContentBlock leaves out audio and embedded
+  # resources until a tool needs one.
+  - tools-call-audio
+  - tools-call-embedded-resource
+  - tools-call-mixed-content
+  # A handler gets its input and an abort signal: no progress channel.
+  - tools-call-with-progress
+  # A tool can't ask the client for more input (elicitation, sampling, roots).
+  - input-required-result-basic-elicitation
+  - input-required-result-basic-sampling
+  - input-required-result-basic-list-roots
+  - input-required-result-request-state
+  - input-required-result-multiple-input-requests
+  - input-required-result-multi-round
+  - input-required-result-missing-input-response
+  - input-required-result-non-tool-request
+  - input-required-result-result-type
+  - input-required-result-tampered-state
+  - input-required-result-capability-check
+  - input-required-result-validate-input
+  # These need a tool that uses sampling, and one that changes the tool list.
+  - server-stateless:sep-2575-server-rejects-undeclared-capability
+  - server-stateless:sep-2575-missing-capability-http-400
+  - server-stateless:sep-2575-server-sends-tools-list-changed-on-subscription

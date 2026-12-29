@@ -23,6 +23,7 @@
     "lint:rust": "cargo fmt --all --check && cargo clippy --workspace --all-targets --locked -- -D warnings",
     "typecheck": "pnpm --filter @george43g/mcp-scaffold build:templates && tsc -b",
     "stress": "turbo run stress",
+    "conformance": "node packages/mcp-kit/conformance/run.mjs && node packages/mcp-kit/conformance/run.mjs --app apps/example-repo-mcp/dist/cli.js",
     "evaluate:retrofit": "node scripts/evaluate-retrofit.mjs",
     "check:robustness-package": "node scripts/check-robustness-package.mjs",
     "smoke:registry-runtime": "node scripts/smoke-registry-runtime.mjs",
