@@ -150,6 +150,13 @@ describe("--mcp, --tui and --lang", () => {
     expect(readdirSync(cwd)).toEqual([]);
   });
 
+  it("--no-http and --no-tui say they do nothing, and only when a server is made", () => {
+    expect(resolveShape({ http: false, tui: false }).notes).toEqual([]);
+    const { notes } = resolveShape({ mcp: "stdio", http: false, tui: false });
+    expect(notes.map((note) => note.split(" ")[0])).toEqual(["--no-tui", "--no-http"]);
+    expect(resolveShape({ mcp: "stdio", tui: true, http: true }).notes).toEqual([]);
+  });
+
   it("--no-tui is accepted, and stdio without --tui says the TUI stays", () => {
     expect(resolveShape({ tui: false })).toEqual({ mcp: "none", lang: "ts", notes: [] });
     expect(resolveShape({ mcp: "stdio" }).notes).toHaveLength(1);

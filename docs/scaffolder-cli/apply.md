@@ -52,7 +52,7 @@ pnpm | npm | bun (fresh scaffolds require pnpm; existing repos auto-detect)
 
 ### `--no-tui`
 
-Skip the Ink/React TUI surface
+No effect yet: an app with a server always has its TUI
 
 ### `--no-install`
 
@@ -60,7 +60,7 @@ Skip the package-manager install after dependencies change
 
 ### `--no-http`
 
-Skip the Streamable HTTP transport
+No effect: an app with a server always has HTTP mode
 
 ### `--no-rust-accel`
 

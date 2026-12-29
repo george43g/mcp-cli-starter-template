@@ -100,10 +100,9 @@ languages the CLI is in, and keeps it that way. `migrate <id> --mode new` writes
 Feature opt-outs (init/apply/plan/migrate):
 
 ```
---no-tui                 accepted; has no effect yet
---no-http                accepted; has no effect yet
 --no-rust-accel          skip napi-rs crate
 --no-semantic-release    skip semantic-release workflow
+--no-tui, --no-http      no effect: an app with a server always has both
 --no-install             skip the package-manager install
 ```
 

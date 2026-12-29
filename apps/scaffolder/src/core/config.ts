@@ -92,10 +92,6 @@ export class Config {
     mcp: ConfigLeaf<McpMode>;
     /** What the tool is written in. Set by `init` only; never prompted. */
     lang: ConfigLeaf<ToolLanguage>;
-    /** Whether to include the Ink/React TUI in the generated scaffold. */
-    tui: ConfigLeaf<boolean>;
-    /** Whether to wire up the Streamable HTTP transport. */
-    http: ConfigLeaf<boolean>;
     /** Whether to include the optional Rust acceleration crate. */
     rustAccel: ConfigLeaf<boolean>;
     /** Whether to enable semantic-release (workflow ships disabled by default). */
@@ -190,30 +186,6 @@ export class Config {
       mcp: configLeaf<McpMode>({ ask: async () => "none" })(this),
 
       lang: configLeaf<ToolLanguage>({ ask: async () => "ts" })(this),
-
-      tui: configLeaf<boolean>({
-        ask: async () =>
-          select({
-            message: "Include the Ink/React TUI surface?",
-            choices: [
-              { name: "Yes — full demo TUI with vim keys + dev stats", value: true },
-              { name: "No — drop the TUI", value: false },
-            ],
-            default: true,
-          }),
-      })(this),
-
-      http: configLeaf<boolean>({
-        ask: async () =>
-          select({
-            message: "Wire up Streamable HTTP transport (in addition to stdio)?",
-            choices: [
-              { name: "Yes — both transports (`--http` flag flips between)", value: true },
-              { name: "No — stdio only", value: false },
-            ],
-            default: true,
-          }),
-      })(this),
 
       rustAccel: configLeaf<boolean>({
         ask: async () =>

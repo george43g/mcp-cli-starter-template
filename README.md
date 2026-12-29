@@ -104,10 +104,9 @@ mcp-scaffold list                       list discovered phases + migrations
 Feature opt-outs (init/apply/plan/migrate):
 
 ```
---no-tui                 accepted; has no effect yet
---no-http                accepted; has no effect yet
 --no-rust-accel          skip napi-rs crate
 --no-semantic-release    skip semantic-release workflow
+--no-tui, --no-http      no effect: an app with a server always has both
 ```
 
 Shared lifecycle code can be consumed from npm or generated as editable source.
