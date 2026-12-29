@@ -103,7 +103,7 @@ Sources: `claude.com/docs/plugins/overview`, `claude.com/docs/plugins/platform-s
 
 | Question | Answer | Why |
 |---|---|---|
-| Flags | `--mcp none\|stdio\|hosted` (default `none`) and `--tui` (default off). `--no-tui` and `--no-http` still work | George: "just a CLI" |
+| Flags | `--mcp none\|stdio\|hosted` (default `none`) and `--tui` (default off). `--no-tui` and `--no-http` are still accepted, and say they do nothing | George: "just a CLI" |
 | CLI app source | A second, small canonical app, not a filtered copy of today's | Acceptance 1; a filter would leave mcp-kit in |
 | Sharing code between CLI and server | Each command is one file: a Zod input, a `run(input, { signal })`, a text form. CLI and MCP tool both wrap it | Adding a server later must not mean rewriting commands |
 | Languages | TypeScript, Rust, or both. Python and Go when a real tool asks | We already ship both, and the usage(1) CLI spec works for either |

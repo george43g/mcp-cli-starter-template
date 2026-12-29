@@ -9,7 +9,8 @@
  *   list                               List discovered phases + migrations
  *
  * Feature flags (attached to init/apply/plan):
- *   --no-tui, --no-http, --no-rust-accel, --no-semantic-release
+ *   --no-rust-accel, --no-semantic-release
+ *   --no-tui and --no-http are accepted and do nothing but say so
  * Shape flags (init, and plan --mode new):
  *   --mcp none|stdio, --tui, --lang ts|rust|both
  *
@@ -48,7 +49,7 @@ import {
   isRoleAgent,
   tildeMemoryDir,
 } from "./scaffold-kind.js";
-import { resolveShape } from "./shape.js";
+import { keptSurfaces, resolveShape } from "./shape.js";
 import { makeShell } from "./shell.js";
 import { inspectTarget } from "./target-inspection.js";
 
@@ -94,9 +95,9 @@ function addCommonFlags(cmd: Command): Command {
       "--package-manager <pm>",
       "pnpm | npm | bun (fresh scaffolds require pnpm; existing repos auto-detect)",
     )
-    .option("--no-tui", "Skip the Ink/React TUI surface")
+    .option("--no-tui", "No effect yet: an app with a server always has its TUI")
     .option("--no-install", "Skip the package-manager install after dependencies change")
-    .option("--no-http", "Skip the Streamable HTTP transport")
+    .option("--no-http", "No effect: an app with a server always has HTTP mode")
     .option("--no-rust-accel", "Skip the optional Rust acceleration crate")
     .option("--no-semantic-release", "Skip the semantic-release workflow")
     .option(
@@ -233,9 +234,9 @@ export function buildProgram(): Command {
       "--scope <scope>",
       "Npm scope, with leading @. Auto-detected from an existing apps/* package if omitted.",
     )
-    .option("--no-tui", "Skip the Ink/React TUI surface for the new app")
+    .option("--no-tui", "No effect yet: the new app always has its TUI")
     .option("--no-install", "Skip the package-manager install after dependencies change")
-    .option("--no-http", "Skip the Streamable HTTP transport for the new app")
+    .option("--no-http", "No effect: the new app always has HTTP mode")
     .option("--no-rust-accel", "Skip the rust-accel workspace dep for the new app")
     .action(async (name: string, opts) => {
       const globalOpts = program.opts<{ verbose?: boolean; banner?: boolean }>();
@@ -336,8 +337,6 @@ function applyCmdOptsToConfig(cmdOpts: Record<string, unknown>, config: Config):
   if (cmdOpts.lang === "ts" || cmdOpts.lang === "rust" || cmdOpts.lang === "both") {
     config.features.lang.set(cmdOpts.lang);
   }
-  if (cmdOpts.tui === false) config.features.tui.set(false);
-  if (cmdOpts.http === false) config.features.http.set(false);
   if (cmdOpts.rustAccel === false) config.features.rustAccel.set(false);
   if (cmdOpts.semanticRelease === false) config.features.semanticRelease.set(false);
 }
@@ -352,6 +351,10 @@ async function runScaffolder(
   force = true,
   preflight?: (ctx: MigrationContext) => Promise<PhaseRunResult>,
 ): Promise<void> {
+  // init and plan --mode new settled the shape, and said this already.
+  if (cmdOpts.mcp === undefined) {
+    for (const note of keptSurfaces(cmdOpts)) process.stderr.write(`${note}\n`);
+  }
   const log = makeLogger({ verbose: globalOpts.verbose === true });
   const shell = makeShell({ cwd, dryRun });
   const fs = makeFs({ cwd, dryRun, force });

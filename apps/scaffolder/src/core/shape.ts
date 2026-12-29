@@ -221,13 +221,27 @@ const SHAPE_HELP = "Use --mcp none (the default: a CLI and its skill) or --mcp s
 
 const CARGO_FOLDERS: ReadonlySet<string> = new Set(["build", "deps", "examples", "incremental"]);
 
+/** What an app with a server includes whatever the flags say. */
+export function keptSurfaces(opts: { tui?: unknown; http?: unknown }): string[] {
+  const seeDocs = 'To remove it, see "Removing surfaces" in docs/ARCHITECTURE.md.';
+  return [
+    ...(opts.tui === false
+      ? [`--no-tui has no effect yet: an app with a server always has its TUI. ${seeDocs}`]
+      : []),
+    ...(opts.http === false
+      ? [`--no-http has no effect: an app with a server always has HTTP mode. ${seeDocs}`]
+      : []),
+  ];
+}
+
 /**
- * Check `init`'s --mcp, --tui and --lang and return the shape. Throws before anything is
+ * Check `init`'s --mcp, --tui, --http and --lang and return the shape. Throws before anything is
  * written. `notes` are for the user: what they asked for and will not get.
  */
 export function resolveShape(opts: {
   mcp?: unknown;
   tui?: unknown;
+  http?: unknown;
   kind?: unknown;
   lang?: unknown;
   name?: unknown;
@@ -280,12 +294,15 @@ export function resolveShape(opts: {
         "Pass both, or drop --tui.",
     );
   }
-  const notes =
-    mcp === "stdio" && opts.tui !== true
-      ? [
-          "The --mcp stdio app still includes its TUI; leaving it out is not built yet. " +
-            'To remove it, see "Removing surfaces" in docs/ARCHITECTURE.md.',
-        ]
-      : [];
+  const notes: string[] = [];
+  if (mcp === "stdio") {
+    if (opts.tui === undefined) {
+      notes.push(
+        "The --mcp stdio app still includes its TUI; leaving it out is not built yet. " +
+          'To remove it, see "Removing surfaces" in docs/ARCHITECTURE.md.',
+      );
+    }
+    notes.push(...keptSurfaces(opts));
+  }
   return { mcp, lang, notes };
 }

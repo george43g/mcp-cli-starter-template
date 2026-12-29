@@ -44,9 +44,9 @@ cmd init help="Fresh scaffold into <target> (defaults to cwd): a CLI by default"
             choices pnpm npm bun
         }
     }
-    flag --no-tui help="Skip the Ink/React TUI surface"
+    flag --no-tui help="No effect yet: an app with a server always has its TUI"
     flag --no-install help="Skip the package-manager install after dependencies change"
-    flag --no-http help="Skip the Streamable HTTP transport"
+    flag --no-http help="No effect: an app with a server always has HTTP mode"
     flag --no-rust-accel help="Skip the optional Rust acceleration crate"
     flag --no-semantic-release help="Skip the semantic-release workflow"
     flag --cli-bin help="Bin name for the standalone usage(1) artifacts pipeline (08-app/m2-cli-artifacts)" {
@@ -82,9 +82,9 @@ cmd apply help="Apply migrations to an existing repo" {
             choices pnpm npm bun
         }
     }
-    flag --no-tui help="Skip the Ink/React TUI surface"
+    flag --no-tui help="No effect yet: an app with a server always has its TUI"
     flag --no-install help="Skip the package-manager install after dependencies change"
-    flag --no-http help="Skip the Streamable HTTP transport"
+    flag --no-http help="No effect: an app with a server always has HTTP mode"
     flag --no-rust-accel help="Skip the optional Rust acceleration crate"
     flag --no-semantic-release help="Skip the semantic-release workflow"
     flag --cli-bin help="Bin name for the standalone usage(1) artifacts pipeline (08-app/m2-cli-artifacts)" {
@@ -133,9 +133,9 @@ cmd plan help="Dry-run preview of which migrations would apply" {
             choices pnpm npm bun
         }
     }
-    flag --no-tui help="Skip the Ink/React TUI surface"
+    flag --no-tui help="No effect yet: an app with a server always has its TUI"
     flag --no-install help="Skip the package-manager install after dependencies change"
-    flag --no-http help="Skip the Streamable HTTP transport"
+    flag --no-http help="No effect: an app with a server always has HTTP mode"
     flag --no-rust-accel help="Skip the optional Rust acceleration crate"
     flag --no-semantic-release help="Skip the semantic-release workflow"
     flag --cli-bin help="Bin name for the standalone usage(1) artifacts pipeline (08-app/m2-cli-artifacts)" {
@@ -170,9 +170,9 @@ cmd migrate help="Run a single migration or one whole phase" {
             choices pnpm npm bun
         }
     }
-    flag --no-tui help="Skip the Ink/React TUI surface"
+    flag --no-tui help="No effect yet: an app with a server always has its TUI"
     flag --no-install help="Skip the package-manager install after dependencies change"
-    flag --no-http help="Skip the Streamable HTTP transport"
+    flag --no-http help="No effect: an app with a server always has HTTP mode"
     flag --no-rust-accel help="Skip the optional Rust acceleration crate"
     flag --no-semantic-release help="Skip the semantic-release workflow"
     flag --cli-bin help="Bin name for the standalone usage(1) artifacts pipeline (08-app/m2-cli-artifacts)" {
@@ -190,9 +190,9 @@ cmd add-mcp-app help="Add a second app to apps/<name>/ (name used as given) insi
     flag --scope help="Npm scope, with leading @. Auto-detected from an existing apps/* package if omitted." {
         arg <scope>
     }
-    flag --no-tui help="Skip the Ink/React TUI surface for the new app"
+    flag --no-tui help="No effect yet: the new app always has its TUI"
     flag --no-install help="Skip the package-manager install after dependencies change"
-    flag --no-http help="Skip the Streamable HTTP transport for the new app"
+    flag --no-http help="No effect: the new app always has HTTP mode"
     flag --no-rust-accel help="Skip the rust-accel workspace dep for the new app"
     arg <name> help="Name for the new app, used as given (foo → apps/foo, bin foo)"
 }
