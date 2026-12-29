@@ -17,9 +17,9 @@ Kit versions: `npm view @george43g/mcp-kit version`. Do not write a version numb
 
 Use skills over MCP when one person runs the server. Adding the server to a client that speaks the skills extension makes the skill appear. That is nearly every server we run.
 
-Use a plugin when the server is public, or a second person installs it. A plugin is a cached copy: every skill edit needs a version bump. A server listed in both a plugin and the client's MCP config is set up twice.
+Use a plugin when the server is public, or a second person installs it. `pnpm plugin` in a generated repo writes one from the skill, with no version in it, so an update follows the commit. A plugin that does carry a version needs a bump for every skill edit. A server listed in both a plugin and the client's MCP config is set up twice.
 
-The app's `skills/` folder is the only source either way. Do not put the same skill in the plugin and on the server. The generated plugin, when you add one later, starts the server with the off switch below.
+The app's `skills/` folder is the only source either way. Do not put the same skill in the plugin and on the server. The generated plugin carries only the skill. If you add a local server to one, start it with the off switch below.
 
 ## Which clients load a served skill
 
