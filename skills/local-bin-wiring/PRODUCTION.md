@@ -25,7 +25,9 @@ For a Claude plugin, use MCPB. It is the existing install that carries Node on m
 
 ## Bun
 
-Bun's runner was not measured (the lab had bun 1.4.2 and did not run it). A bundled Bun is the same cost as a bundled Node: a second ABI, a second patch channel, and a `dist/` that can be stale. Do not bundle Bun for speed until a measurement on this server beats `node --import tsx` by enough to pay that cost. The lab's 10-line program was about 76 ms through the zsh wrapper and about 490 ms through `pnpm start`. That gap is the runner, not the need for another runtime.
+Measured 2026-12-30 on an M-series Mac under load, `--version` of `apps/example-cli`, median of 30 (Bun 1.5.0, Node 24.24.0): Node 78 ms, Node with the CLI packed into one file 44 ms, installed Bun 42 ms, compiled Bun 22 ms (14 ms with bytecode), the Rust twin 3 ms. Our MCP app over stdio sat idle at 73 MB on Node and 51 MB on Bun.
+
+Do not bundle Bun for speed. A compiled tool is 133 MB against a small script or a 1.1 MB Rust binary, and every Bun security fix means a rebuild. Packing the Node CLI into one file gets nearly the same start time as installed Bun. Two things broke when compiled: the CLI reads its version from `package.json`, which is not in the binary, and Ink's optional `react-devtools-core` import does not resolve. Bundle Bun only for a TypeScript tool that must run on a machine with no Node.
 
 ## Public package
 

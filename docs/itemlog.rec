@@ -1160,17 +1160,22 @@ Ended: 2026-12-26T12:48:41Z
 
 Slug: app-plugin-trial-run
 Type: question
-Status: next
+Status: done
 Owner: mcp-starter-template
 Title: Run the plugin trial in the Claude and ChatGPT apps
 Line: Upload one zip in Claude, restart ChatGPT, say 'run the local tool trial' in each and paste the replies
 Definition: Asked because no documented command installs a plugin into the Claude app, and only a run inside each app shows whether a skill there can run a tool installed on the Mac. The answers decide whether mcp-plugin-files makes plugins for CLI-only tools or only for tools with a hosted server. Claude: try one chat and one Cowork session. ChatGPT: one local thread. The plugin is read-only (three commands: uname, find mcp-scaffold, the same in a login shell).
 Created: 2026-12-26T14:00:33Z
-Updated: 2026-12-26T14:00:33Z
+Updated: 2026-12-29T23:26:41Z
 Repo: mcp-cli-starter-template
 BlockedOn: george
 Asks: Claude app: Plugins, Add, Upload plugin, local-tool-trial.zip in Downloads. ChatGPT: restart. Say 'run the local tool trial'; paste the replies
+Answer: is this still relevant? can  you do this for me as computer control?
+AnsweredBy: george
 Parent: mcp-plugin-files
+Evidence: answered by george
+Started: 2026-12-29T23:25:15Z
+Ended: 2026-12-29T23:26:41Z
 
 Slug: kit-tool-progress
 Type: idea
@@ -1207,6 +1212,20 @@ Definition: Done when it scaffolds with today's flags against freshly packed kit
 Created: 2026-12-29T16:48:19Z
 Updated: 2026-12-29T16:48:19Z
 Repo: mcp-cli-starter-template
+
+Slug: cli-one-file-build
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Pack the template's CLIs into one file?
+Line: Pack generated CLIs into one file: starts in 44 ms instead of 78 ms on Node, nothing to publish. Do it?
+Definition: Done when example-cli builds to one file, reads its version correctly, and the samples and tests pass.
+Created: 2026-12-29T23:33:03Z
+Updated: 2026-12-29T23:33:03Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Yes or no: change the template so generated CLIs build to one file
+Parent: cli-first-scaffold
 
 %rec: Comment
 %doc: A note on an item, by an agent or George. Append-only.

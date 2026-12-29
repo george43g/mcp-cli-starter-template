@@ -1821,3 +1821,31 @@ Line: The packed-kit smoke test passes --runtime-source, a flag removed in Augus
 Definition: Done when it scaffolds with today's flags against freshly packed kits and passes, or is deleted with its three mentions. Found 2026-12-30; not fixed then because proving it needs a full install and build.
 Created: 2026-12-29T16:48:19Z
 Repo: mcp-cli-starter-template
+
+Item: app-plugin-trial-run
+At: 2026-12-29T23:25:15Z
+Agent: mcp-starter-template
+Status: started
+
+Item: app-plugin-trial-run
+At: 2026-12-29T23:26:41Z
+Agent: mcp-starter-template
+Status: done
+Answer: is this still relevant? can  you do this for me as computer control?
+AnsweredBy: george
+Evidence: answered by george
+
+Item: cli-one-file-build
+At: 2026-12-29T23:33:03Z
+Agent: mcp-starter-template
+Type: question
+Status: next
+Owner: mcp-starter-template
+Title: Pack the template's CLIs into one file?
+Line: Pack generated CLIs into one file: starts in 44 ms instead of 78 ms on Node, nothing to publish. Do it?
+Definition: Done when example-cli builds to one file, reads its version correctly, and the samples and tests pass.
+Created: 2026-12-29T23:33:03Z
+Repo: mcp-cli-starter-template
+BlockedOn: george
+Asks: Yes or no: change the template so generated CLIs build to one file
+Parent: cli-first-scaffold

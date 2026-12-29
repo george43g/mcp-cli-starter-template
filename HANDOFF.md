@@ -2735,12 +2735,13 @@ Nothing mid-flight. Acts on either Blocked-on-you item, peer evidence, or DEFERR
 
 ## Checkpoint · mcp-starter-template · 2026-12-30
 
-Saved: 2026-12-29T16:48:23.777Z
+Saved: 2026-12-29T23:33:04.740Z
+
 
 Where this block and a conversation summary disagree, this block is correct. Open work lives in `docs/itemlog.rec`; run `itemlog summary --all` first.
 
 ### State
-Nothing is half done and no PR is open. One thing waits on George: `app-plugin-trial-run`. Published kits are unchanged (mcp-kit 3.4.0).
+Nothing is half done and no PR is open. One question waits on George: `cli-one-file-build`. Published kits are unchanged (mcp-kit 3.4.0).
 
 ### Constraints
 - George, 2026-12-26, the CLI-first request: quoted in full in `docs/plans/2026-12-cli-first.md`. Same day: "sorry by plugin i meant the plugins that can be installed into the GUI claude and gpt apps as well".
@@ -2754,10 +2755,12 @@ Nothing is half done and no PR is open. One thing waits on George: `app-plugin-t
 - `scaffold-no-http-noop`: PR 166, `2ba828b`. `--no-http` and `--no-tui` are accepted and say they do nothing.
 - `mcp-plugin-files`: PR 167, `1610925`. Generated repos get `pnpm plugin`, `pnpm plugin --install` and `check:plugin`. Tried in Claude Code 2.1.358 and Codex 0.180.0.
 - Security review request: PR 168, `9369862`. Release workflows pin third-party actions to commits; `scripts/release-pins.test.mjs` keeps it so.
+- `app-plugin-trial-run`: PR 169, `ed4fc9f`. A CLI-only plugin works in the ChatGPT desktop app, not in the Claude app, whose commands run in Linux. Results in `docs/plans/2026-12-cli-first.md`. The trial is removed from Codex and disabled in the Claude app; George can delete it there.
+- Bun measured, not adopted: numbers in `skills/local-bin-wiring/PRODUCTION.md`.
 - Earlier: CLI-first PRs 1 and 3 (`8844cd9`, `d8e071d`), identity (#158, #159), agent scaffolds (#160, #161).
 
 ### Open
-- `app-plugin-trial-run` · mcp-starter-template: George has not tried the zip in the desktop apps yet.
+- `cli-one-file-build` · mcp-starter-template: George has not answered whether to pack generated CLIs into one file.
 - `smoke-registry-runtime-broken` · mcp-starter-template: next. The script passes a removed flag.
 - `http-auth-behind-gateway`, `mcp-kit-light-entry`, `kit-tool-progress`, `kit-peer-majors` · mcp-starter-template: later; each needs a release, so George's yes. Bundle the first two.
 - `template-container-image`, `plugin-hosted-server` · mcp-starter-template: later; each names its trigger.
@@ -2777,17 +2780,18 @@ Nothing is half done and no PR is open. One thing waits on George: `app-plugin-t
 `~/repos/mcp-cli-starter-template` on `main`, level with origin after this commit. No other worktree. Three merged local branches remain (`feat/scaffold-cli-default`, `feat/scaffold-languages`, `fix/template-small-fixes`).
 
 ### Blocked on you
-- `app-plugin-trial-run`: Claude app: Plugins, Add, Upload plugin, `local-tool-trial.zip` in Downloads. ChatGPT: restart. Say "run the local tool trial" in each and paste the replies.
+- `cli-one-file-build`: yes or no to packing generated CLIs into one file (44 ms start instead of 78 ms).
 
 ### Resume
-Nothing is running. When George answers the trial, record both apps' results in the plan, change `scripts/plugin.mjs` if either app needs it, then remove the trial: `codex plugin remove local-tool-trial@starter-trial`, `codex plugin marketplace remove starter-trial`, and the zip. Until then, the next action is `smoke-registry-runtime-broken`, once the Mac's load hold is lifted.
+Nothing is running. If George says yes to `cli-one-file-build`, do that. Otherwise the next action is `smoke-registry-runtime-broken`.
 
 ## History
 
 <!-- BEGIN checkpoint-history (generated; do not edit) -->
+- 2026-12-30 · mcp-starter-template · Nothing is half done and no PR is open. One thing waits on George: `app-plugin-trial-run`. Published kits are unchanged (mcp-kit 3.4.0). · open: `app-plugin-trial-run`, `smoke-registry-runtime-broken`, `kit-peer-majors`, `plugin-hosted-server`, `mcp-skills-uptake`, `skill-cross-machine` · [full text](handoff-archive/mcp-starter-template/2026-12-30.md)
 - 2026-12-15 · mcp-starter-template · Server and resource identity is half done: both halves shipped: mcp-kit 3.4.0 and the template (#159). Nothing waits on George. cli-kit 2.1.0 shipped, and the skill rule is settled and written down. · open: `mcp-server-identity`, `own-repo-skill-from-server`, `mcp-skills-uptake`, `mcp-packaging-standards`, `dev-proxy-windows`, `sdk-v2-lost-abort-upstream`, `skill-cross-machine`, `mcp-reuse-coordination`, `keymap-docs-key-table-drift` · [full text](handoff-archive/mcp-starter-template/2026-12-15-2.md)
 - 2026-12-15 · mcp-starter-template · Two things are running: the cli-kit release, and Grok building server and resource identity into mcp-kit. One question waits on George, `skill-server-first`, and it blocks nothing. · open: `cli-kit-table-columns`, `mcp-server-identity`, `skill-server-first`, `mcp-skills-uptake`, `mcp-packaging-standards`, `dev-proxy-windows`, `sdk-v2-lost-abort-upstream`, `skill-cross-machine`, `mcp-reuse-coordination`, `keymap-docs-key-table-drift` · [full text](handoff-archive/mcp-starter-template/2026-12-15.md)
-- 2026-12-14 · mcp-starter-template · The kit and the template with skills over MCP are shipped. recall has been asked to go first as the real consumer. Nothing is half done. · open: `skill-one-copy-rule`, `mcp-packaging-standards`, `mcp-skills-uptake`, `mcpb-keep-or-drop`, `sdk-v2-lost-abort-upstream`, `dev-proxy-windows`, `mcp-kit-3-acks`, `skill-cross-machine`, `mcp-reuse-coordination`, `keymap-docs-key-table-drift` · [full text](handoff-archive/mcp-starter-template/2026-12-14-4.md)
+- 2026-12-14 · mcp-starter-template · The kit and the template with skills over MCP are shipped. recall has been asked to go first as the real consumer. Nothing is half done. · [full text](handoff-archive/mcp-starter-template/2026-12-14-4.md)
 - 2026-12-14 · mcp-starter-template · George approved the build plan on 2026-12-14. It is in `docs/plans/2026-12-mcp-packaging.md`, section "Build plan" (`d3a72a9`). Grok is writing step 1, the kit, in its own worktree. Nothing is publis… · [full text](handoff-archive/mcp-starter-template/2026-12-14-3.md)
 - 2026-12-14 · mcp-starter-template · George approved the MCP packaging work. Its implementation plan is half written, in `docs/plans/2026-12-mcp-packaging.md` § Implementation draft. No code has changed. The next step is to finish that… · [full text](handoff-archive/mcp-starter-template/2026-12-14-2.md)
 - 2026-12-14 · mcp-starter-template · Nothing needs George. One pull request is open, PR 150 (the cli-usage release job), with its three OS jobs still running at 05:06 AEDT; it is to be merged when they pass. · [full text](handoff-archive/mcp-starter-template/2026-12-14.md)
