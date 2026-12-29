@@ -21,6 +21,8 @@ Use a plugin when the server is public, or a second person installs it. `pnpm pl
 
 The app's `skills/` folder is the only source either way. Do not put the same skill in the plugin and on the server. The generated plugin carries only the skill. If you add a local server to one, start it with the off switch below.
 
+A plugin whose skill runs a local command works in Claude Code, Codex and the ChatGPT desktop app. It does not work in the Claude app: the skill loads, but commands run in a Linux container or VM that can't see the Mac's tools, even with a folder connected (tried 2026-12-30). A tool that must work there needs a hosted server.
+
 ## Which clients load a served skill
 
 It is an open MCP extension, not a Claude feature, but support is young. On 2026-12-14: Claude Code (2.1.331 or later), Claude on the web, and VS Code (1.147 or later) load them. Codex, ChatGPT, Cursor and Grok do not; opencode has it behind a flag. Current list: [implementations](https://github.com/modelcontextprotocol/ext-skills/blob/main/docs/implementations.md). Clients without it still use your tools as before.

@@ -181,9 +181,9 @@ function install(root, names) {
     } else if (result.status !== 0) failed = true;
   }
   console.log(`
-The Claude app has no install command. In it: Plugins, Add, Add marketplace,
-then this repo's GitHub address. The ChatGPT app reads what Codex installed:
-restart it.`);
+The ChatGPT desktop app reads what Codex installed: restart it if it is open.
+The Claude app can load the skill (Plugins, Add, Add marketplace), but its chats
+can't run a command installed on this computer.`);
   return failed ? 1 : 0;
 }
 

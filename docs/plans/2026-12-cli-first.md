@@ -7,6 +7,7 @@
 - 2026-12-26: George asked for this in browser-tab-mcp's session (11:24Z). Plan written, guidance changed the same day. PR 1 goes to Grok next.
 - 2026-12-26: PR 1 (`scaffold-cli-default`, `cli-agent-text-output`) merged as `8844cd9`. PR 3 (`scaffold-languages`) merged as `d8e071d`. PR 4 needs a kit release.
 - 2026-12-30: PR 5 (`mcp-plugin-files`) merged as `1610925`, for the skill only. It works in Claude Code and Codex. The desktop apps wait on `app-plugin-trial-run`; a hosted server's address is `plugin-hosted-server`. Codex drops a symlinked skill without an error, so the plugin holds a copy, and Claude starts the servers of a plugin rooted at the repo, so it has its own folder.
+- 2026-12-30: `app-plugin-trial-run` done in both desktop apps. A CLI-only plugin works in ChatGPT and not in the Claude app. Results are under "Plugins in the Claude and ChatGPT desktop apps".
 - 2026-12-27: PR 3 (`scaffold-languages`) built, waiting for review.
 
 His words, the part for this repo: *"i see almost no point in an MCP server running loopback - if there's no state, why have it use memory? it can simply be a cli tool at that point plus a skill to trigger it and show its most efficient use. and if the mcp can run elsewhere (like on a container), then a https endpoint and mcp makes sense, because mutliple machines and agent sessions can access it at all times - a lot of this wisdom should go back to @mcp-starter-template so that it updates its reccomendations in skills and adjusts its priorities and focus in the repo, ie, maybe the default mcp scaffolding should just be an online https server (generalise code from @mcp-gateway since it learned how to ppublish a real mcp container) and furthermore, it sholdnt even be on as a default option - just a CLI in a monorepo with best practices, a choice of languages (or a mix), the extra OIDC and other metadata that we see in the chatgpt.com add custom connector page - teach it how to ship plugins like EQStack did, and learn how to auto-configure them for tools using other provided official commands"*
@@ -65,20 +66,29 @@ Read on 2026-12-26: wm-stack and fleet-ide are the fleet's Rust CLIs. Both use a
 
 ### Plugins in the Claude and ChatGPT desktop apps
 
-George, 2026-12-26: *"sorry by plugin i meant the plugins that can be installed into the GUI claude and gpt apps as well"*. Read from the vendors' docs that day; nothing has been installed in either app yet.
+George, 2026-12-26: *"sorry by plugin i meant the plugins that can be installed into the GUI claude and gpt apps as well"*. The table was read from the vendors' docs that day; the trial below it was run on 2026-12-30.
 
 | | Claude app | ChatGPT desktop app |
 |---|---|---|
 | How a private plugin gets in | Plugins page: **Add marketplace** (a GitHub repo, private ones included) or **Upload plugin** (a zip) | `codex plugin marketplace add <owner/repo or folder>`, restart the app, then install it from the Plugins Directory |
 | Manifest | `.claude-plugin/plugin.json` | root `plugin.json`; the older `.codex-plugin/plugin.json` still works |
 | Where it then works | Chat, Cowork and Claude Code, through the account. A plugin installed with `claude plugin install` does not reach the app | ChatGPT and Codex |
-| Skill | Loads everywhere | Loads. One that runs local commands works only in threads that run locally, marked with `requires_local_executor` |
+| Skill | Loads everywhere, but can't run a tool installed on the Mac | Loads. One that runs local commands works only in threads that run locally, marked with `requires_local_executor` |
 | Hosted server | Loads; George connects it once on the plugin's page | Registered once in ChatGPT's form; the plugin then names the `plugin_asdk_app…` id it gets |
 | Local server | Ignored in chat; works in Cowork on this computer and in Claude Code | Allowed in a private plugin; public listing is for approved partners only |
 
 - A top-level `bin/` folder makes Claude's chat and Cowork refuse the whole plugin, so the CLI is installed separately and never bundled.
 - No documented command installs a plugin into the Claude app. That step stays a click.
-- Not tested: whether a skill in Cowork, or in a local ChatGPT thread, can run a CLI installed on the Mac. The trial must answer this first, because it decides whether a CLI-only tool is any use in these apps.
+- **Trial, 2026-12-30.** One plugin made by `scripts/plugin.mjs`. Its skill runs `uname -sm` and looks for `mcp-scaffold`, which is installed on the Mac:
+
+  | Where | `uname -sm` | Found the tool |
+  |---|---|---|
+  | ChatGPT desktop 26.1218, a new chat in ChatGPT mode | `Darwin arm64` | Yes |
+  | Claude app 20.3155, a new chat | `Linux x86_64`, Claude's cloud container | No |
+  | Claude app, a new chat with a folder connected (what Cowork was) | `Linux aarch64`, a VM on the Mac | No |
+
+  Codex had installed the plugin on 2026-12-27, before the ChatGPT app was last started. The Claude app took the zip through Plugins, Add, Upload plugin. Not tried: ChatGPT's Codex mode, and Claude's Add marketplace.
+- So a CLI and a skill are enough for ChatGPT, Codex and Claude Code. A tool George wants in the Claude app needs a hosted server (`plugin-hosted-server`), or a local one when it only works on that Mac.
 
 - One marketplace repo for all of George's tools would mean adding one address per app, once (browser-tab-mcp's proposal, 2026-12-26). A plugin added in the Claude app also reaches Claude Code.
 
@@ -94,7 +104,7 @@ mcp-gateway built the first one (2026-12-27, its commit `f16be97`, `plugins/note
 - A check, like its `bin/plugin.py`: both manifests agree on name, version and description, the address is a real route, there are no headers and no `bin/`, both marketplaces list the plugin, and every file a skill names exists.
 - The skill uses bare tool names, stays short (its own is 6 KB, the upstream one 84 KB), and says what a hosted server can't do: read local files, or save downloads on the user's machine.
 
-Proven so far: the skill loads in Codex and Claude Code, and the tools appear in Codex. No tool call has completed yet, because `codex exec` can't approve one. A direct Codex entry for the same server was switched off for the test; with both on, expect duplicates. Neither desktop app has been tried.
+Proven so far: the skill loads in Codex and Claude Code, and the tools appear in Codex. No tool call has completed yet, because `codex exec` can't approve one. A direct Codex entry for the same server was switched off for the test; with both on, expect duplicates. This hosted plugin has not been tried in either desktop app.
 
 Its server sends no read-only or destructive hints, so an app can't tell a delete from a read. Ours already must: `tests/identity.test.ts` in every scaffolded server fails on a tool without them (`listingGaps`).
 
