@@ -18,6 +18,13 @@ Don't enable when:
 - The tool is private and you distribute it via internal mechanisms (GitHub Packages with auth, internal registry, container image)
 - You're not ready to commit to SemVer (semantic-release derives the version from your commit messages — `fix:` = patch, `feat:` = minor, `BREAKING CHANGE:` footer = major)
 
+## Pinned actions
+
+The release workflow can publish to npm, so each third-party action in it is
+pinned to a full commit, with the version in a comment. A tag or a branch can be
+moved by whoever controls the action. To update one, look up the new version's
+commit and change both.
+
 ## How to enable
 
 The shipped workflow has a single trigger — `workflow_dispatch:` — so it never runs automatically; you can also fire it ad-hoc from the Actions tab to test the pipeline. To run it on every push to main:
