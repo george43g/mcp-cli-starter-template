@@ -9,6 +9,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   # The PR-title/body release-token guard used to be a job here. It moved to
   # release-tokens.yml on 2026-09-04 because it has to re-run on the `edited`

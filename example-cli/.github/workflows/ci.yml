@@ -9,6 +9,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   # Linux only: a new repo is private, and GitHub bills macOS minutes at ten
   # times the Linux rate. Add macos-latest to a matrix if the tool does

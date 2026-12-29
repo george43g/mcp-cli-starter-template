@@ -88,7 +88,10 @@ const REWORDED: Readonly<Record<string, ReadonlyArray<readonly [from: string, to
     ["- [ ] Stress harness updated for any new lifecycle-affecting tool\n", ""],
   ],
   ".github/workflows/release.yml": [
-    ["      - name: Setup Rust\n        uses: dtolnay/rust-toolchain@stable\n\n", ""],
+    [
+      "      - name: Setup Rust\n        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1\n        with:\n          toolchain: stable\n\n",
+      "",
+    ],
   ],
   "docs/RELEASE.md": [
     ["the user-facing CLI / MCP / TUI bin (most common)", "the command-line tool (most common)"],
@@ -116,7 +119,7 @@ const REWORDED_FOR_BOTH: typeof REWORDED = {
   ".github/workflows/release.yml": [
     [
       "      - name: Verify (lint + typecheck",
-      "      - name: Install the Rust version mise.toml pins\n        uses: jdx/mise-action@v4\n\n" +
+      "      - name: Install the Rust version mise.toml pins\n        uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0\n\n" +
         "      - name: Verify (lint + typecheck",
     ],
   ],
