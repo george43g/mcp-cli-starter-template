@@ -73,6 +73,7 @@
     "@george43g/tsconfig": "workspace:*",
     "@george43g/vitest-config": "workspace:*",
     "@modelcontextprotocol/client": "2.5.0",
+    "@modelcontextprotocol/conformance": "0.2.0",
     "@semantic-release/changelog": "^6.0.3",
     "@semantic-release/git": "^10.0.1",
     "@semantic-release/npm": "^13.1.5",

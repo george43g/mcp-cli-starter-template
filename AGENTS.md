@@ -93,6 +93,7 @@ Why each check exists: [`docs/CHECKS.md`](docs/CHECKS.md).
 | `pnpm check:deps-stale` | Registry freshness of first-party deps. **Not in `verify`** (network); weekly workflow. Exit 2 = unreachable, not a pass |
 | `pnpm verify` | Everything above except `check:deps-stale` (the CI shape) |
 | `pnpm stress` | 18-assertion MCP stress harness against `apps/example-repo-mcp/` |
+| `pnpm conformance` | The official MCP suite against the kit and the template app; needs a build |
 | `pnpm regen:example` / `regen:example-cli` | Rebuild the tracked `example/` / `example-cli/` from the scaffolder |
 
 Scaffolder-only commands are in [`apps/scaffolder/AGENTS.md`](apps/scaffolder/AGENTS.md).

@@ -138,7 +138,7 @@ Most of these control George's own Mac, so the internet form will never fit them
 | 1 | `skill-server-first` | Claude Code takes a tool's skill from its server; the file stays for the other apps | Decided 2026-12-15. Applied to each tool after it moves |
 | 2 | `mcp-skill-dup-dev-server` | Template's dev server entry sets the off switch, so a generated repo doesn't list its own skill twice | Done in PR 154 |
 | 3 | `mcp-server-identity` | Kit passes title, description, icon and website for the server, and title, icon, size and annotations for each resource; every tool has a `title`; the template's addresses get a path | Done: mcp-kit 3.4.0 (PR 158) and the template (PR 159) |
-| 4 | `mcp-conformance-ci` | Run the [official conformance tests](https://github.com/modelcontextprotocol/conformance) on the template | After PR 154 |
+| 4 | `mcp-conformance-ci` | Run the [official conformance tests](https://github.com/modelcontextprotocol/conformance) on the kit and the template | Built: `pnpm conformance`, in CI |
 | 5 | `mcp-plugin-files` | The script that writes plugin files, proven on one public, local, no-login tool. browser-tab-mcp fits: its repo is public | After recall's trial |
 | 6 | `mcpb-keep-or-drop` | Drop the MCPB repair in favour of plugins? | With 5 |
 | 7 | `mcp-remote-login` | Internet logins (OAuth) live only in the mcp-gateway Worker, in front of every server; our servers deploy behind it. A kit option only if a server must face the internet without the gateway | Decided 2026-12-26 with mcp-gateway: its `docs/decisions/mcp-repo-boundaries.md` @ `68a4306`, items 3 and 4 |

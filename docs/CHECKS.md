@@ -59,6 +59,22 @@ being *true*. It reads plans, never code (DEFERRED #50).
 
 ## Counts and manifests
 
+**`pnpm conformance`** (not in `verify`: it needs a build; CI runs it) — the
+[official MCP suite](https://github.com/modelcontextprotocol/conformance),
+pinned, on protocols 2025-11-25 and 2026-07-28. It runs twice, because the suite
+calls test tools by name and a real app has none of them:
+
+- **A fixture server built on mcp-kit** (`packages/mcp-kit/conformance/`) faces
+  every scenario each protocol requires, plus the three for skills. The
+  `baseline-*.yml` files list what the kit leaves out and why. A new failure
+  fails the run, and so does an entry that starts passing.
+- **The template app** faces the scenarios that need no test tool. Its own skill
+  isn't checked: the scaffold's placeholder is never offered to a client.
+
+Our runner adds one rule of its own. An "unknown tool" reply is itself text
+marked as an error, so `tools-call-simple-text` and `tools-call-error` pass on a
+server that has neither tool. A pass like that fails the run.
+
 **`pnpm check:stress-count`** — the stress harness's `EXPECTED_ASSERTIONS`
 against every prose site that quotes it. The harness asserts the constant
 against its own run, so the chain is `results.length` → constant → docs.

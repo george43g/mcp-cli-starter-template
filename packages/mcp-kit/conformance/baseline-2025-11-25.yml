@@ -1,0 +1,30 @@
+# What the kit does not do, on the 2025-11-25 protocol. The run fails if an entry
+# here starts passing, so remove it when the kit gains the feature.
+server:
+  # No prompts.
+  - prompts-list
+  - prompts-get-simple
+  - prompts-get-with-args
+  - prompts-get-embedded-resource
+  - prompts-get-with-image
+  # No argument completion.
+  - completion-complete
+  # Tools return text and images. ContentBlock leaves out audio and embedded
+  # resources until a tool needs one.
+  - tools-call-audio
+  - tools-call-embedded-resource
+  - tools-call-mixed-content
+  # A handler gets its input and an abort signal: no channel to the client for
+  # progress, logging, sampling or questions.
+  - tools-call-with-progress
+  - tools-call-with-logging
+  - logging-set-level
+  - tools-call-sampling
+  - tools-call-elicitation
+  - elicitation-sep1034-defaults
+  - elicitation-sep1330-enums
+  # No resource subscriptions.
+  - resources-subscribe
+  - resources-unsubscribe
+  # A warning only: HTTP mode keeps no sessions, so there is none to test.
+  - server-sse-multiple-streams

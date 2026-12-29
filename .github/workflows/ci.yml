@@ -294,6 +294,12 @@ jobs:
       - name: Stress harness (18 assertions including HTTP)
         run: node scripts/for-each-mcp-app.mjs stress
 
+      - name: Official MCP conformance suite (the kit, then the template app)
+        if: matrix.os == 'ubuntu-latest'
+        # A judge we did not write. What the kit leaves out is listed, with
+        # reasons, in packages/mcp-kit/conformance/baseline-*.yml.
+        run: pnpm conformance
+
       - name: Example output stays in sync with scaffolder
         if: matrix.os == 'ubuntu-latest'
         # Regenerate into a tempdir and diff against the committed copies.
